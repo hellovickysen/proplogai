@@ -1,5 +1,6 @@
 'use client';
 
+import { fmtMoney, pnlResult } from '@/lib/stats';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createAccount, updateAccount, archiveAccount, restoreAccount } from '@/app/dashboard/accounts/actions';
@@ -18,12 +19,6 @@ const PHASE_BADGES = {
   funded: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
   payout: 'bg-cyan-500/15 text-cyan-300 border-cyan-400/30',
 };
-
-function fmtMoney(v) {
-  const n = Number(v) || 0;
-  const sign = n >= 0 ? '+' : '-';
-  return sign + '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
 
 function fmtCreatedDate(value) {
   if (!value) return '';
@@ -117,7 +112,7 @@ export default function AccountManager({ accounts = [], archivedAccounts = [], s
         <div className="grid grid-cols-3 gap-3">
           <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-2.5">
             <div className="font-mono text-[10px] uppercase text-white/35">Total P&L</div>
-            <div className={'mt-1 font-mono text-sm font-semibold ' + ((allAccountsStats.totalPnl || 0) >= 0 ? 'text-emerald-400' : 'text-red-400')}>
+            <div className={'mt-1 font-mono text-sm font-semibold ' + pnlResult(allAccountsStats.totalPnl).text}>
               {fmtMoney(allAccountsStats.totalPnl || 0)}
             </div>
           </div>
@@ -234,7 +229,7 @@ export default function AccountManager({ accounts = [], archivedAccounts = [], s
                     <div className="grid grid-cols-2 gap-3 mb-4">
                       <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-2.5">
                         <div className="font-mono text-[10px] uppercase text-white/35">Total P&L</div>
-                        <div className={'mt-1 font-mono text-sm font-semibold ' + ((s.totalPnl || 0) >= 0 ? 'text-emerald-400' : 'text-red-400')}>
+                        <div className={'mt-1 font-mono text-sm font-semibold ' + pnlResult(s.totalPnl).text}>
                           {fmtMoney(s.totalPnl || 0)}
                         </div>
                       </div>
@@ -367,7 +362,7 @@ export default function AccountManager({ accounts = [], archivedAccounts = [], s
                     <div className="grid grid-cols-2 gap-3 mb-4">
                       <div className="rounded-lg border border-white/[0.04] bg-white/[0.01] p-2.5">
                         <div className="font-mono text-[10px] uppercase text-white/25">Total P&L</div>
-                        <div className={'mt-1 font-mono text-sm font-semibold ' + ((s.totalPnl || 0) >= 0 ? 'text-emerald-400/60' : 'text-red-400/60')}>
+                        <div className={'mt-1 font-mono text-sm font-semibold ' + pnlResult(s.totalPnl).text}>
                           {fmtMoney(s.totalPnl || 0)}
                         </div>
                       </div>

@@ -1,11 +1,12 @@
+import StudioSurface from '@/components/layout/StudioSurface';
 import Link from 'next/link';
-import { PLANS, FEATURES, ELITE_FEATURES } from '@/lib/plans';
+import { FEATURES } from '@/lib/plans';
 import LandingFooter from '@/components/landing/LandingFooter';
 import LandingNav from '@/components/landing/LandingNav';
 
 export const metadata = {
   title: 'Pricing — PropLogAI',
-  description: 'Simple pricing for serious traders. Start free, upgrade to Elite for unlimited AI coaching.',
+  description: 'Compare the free Basic journal and Elite. See monthly coaching limits, trading accounts, screenshots and pricing for prop firm traders.',
 };
 
 const gradientText = { background: 'linear-gradient(120deg,#a78bfa,#22d3ee)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' };
@@ -41,14 +42,6 @@ const ELITE_FULL = [
 
 const FAQ = [
   {
-    q: 'Can I try Elite for free?',
-    a: 'Yes! Every Elite subscription starts with a 14-day free trial. No charge until the trial ends, and you can cancel anytime.',
-  },
-  {
-    q: 'What happens when my trial ends?',
-    a: 'If you don\'t cancel during the trial, your subscription starts at $9.99/mo (or $7.99/mo yearly). You\'ll get an email reminder before the trial ends.',
-  },
-  {
     q: 'Can I cancel anytime?',
     a: 'Yes. Cancel from Settings → Billing. You keep Elite access until the end of your current billing period.',
   },
@@ -61,15 +54,16 @@ const FAQ = [
     a: 'Yes. All payments are processed by Razorpay, a PCI-DSS compliant payment gateway. We never store your card details.',
   },
   {
-    q: 'What if I\'m on the beta?',
-    a: 'Beta users get full Elite access for free while the beta lasts. When we launch pricing, you\'ll have the option to subscribe or move to the Basic plan.',
+    q: 'How many Propol reviews can I run?',
+    a: `Basic includes ${FEATURES.coach_report.basic} coach review and ${FEATURES.ai_analysis.basic} individual trade analyses per month. Elite includes ${FEATURES.coach_report.elite} coach reviews and ${FEATURES.ai_analysis.elite} trade analyses per month.`,
   },
 ];
 
 export default function PricingPage() {
   return (
-    <>
-    <LandingNav />
+    <StudioSurface kind="marketing">
+      <>
+    <LandingNav ctaLabel="Start free" pricingHref="#feature-comparison" />
     <div className="min-h-screen bg-[#07070b] text-white">
       {/* Header */}
       <div className="border-b border-white/10">
@@ -86,7 +80,7 @@ export default function PricingPage() {
           Simple pricing for <span style={gradientText}>serious traders</span>
         </h1>
         <p className="mx-auto mt-4 max-w-lg text-sm text-white/55">
-          Start free. Upgrade when the AI becomes indispensable — and it will.
+          Start with the free journal. Compare coaching reviews, trading accounts and screenshot limits before choosing Elite.
         </p>
       </div>
 
@@ -112,7 +106,6 @@ export default function PricingPage() {
 
           {/* Elite */}
           <div className="relative rounded-2xl border border-violet-400/25 bg-gradient-to-b from-violet-500/[0.08] to-cyan-500/[0.03] p-8">
-            <div className="absolute -top-3 right-6 rounded-full px-3 py-1 text-[10px] font-bold text-[#08080f]" style={gradientBtn}>MOST POPULAR</div>
             <div className="font-mono text-xs uppercase tracking-wider text-violet-300/60">Elite</div>
             <div className="mt-2 flex items-baseline gap-1">
               <span className="font-display text-3xl font-bold" style={gradientText}>$9.99</span>
@@ -120,7 +113,7 @@ export default function PricingPage() {
             </div>
             <div className="mt-1 text-sm text-white/40">or $7.99/mo billed yearly ($95.88/yr)</div>
             <Link href="/login?mode=signup" className="mt-6 block w-full rounded-xl py-3 text-center text-sm font-bold text-[#08080f]" style={gradientBtn}>
-              Start 14-day free trial →
+              Create an account →
             </Link>
             <ul className="mt-8 space-y-3">
               {ELITE_FULL.map((f, i) => (
@@ -133,7 +126,7 @@ export default function PricingPage() {
         </div>
 
         {/* Feature comparison table */}
-        <div className="mt-16">
+        <div id="feature-comparison" className="mt-16 scroll-mt-6">
           <h2 className="text-center font-display text-xl font-bold mb-8">Feature comparison</h2>
           <div className="rounded-2xl border border-white/10 bg-white/[0.03] overflow-hidden">
             <table className="w-full text-sm">
@@ -150,6 +143,7 @@ export default function PricingPage() {
                   ['Journal entries', '✓', '✓'],
                   ['P&L Calendar', '✓', '✓'],
                   ['Dashboard & stats', '✓', '✓'],
+                  ['Trading accounts', FEATURES.accounts_limit.basic, FEATURES.accounts_limit.elite],
                   ['AI trade analyses', '3/month', '100/month'],
                   ['AI coach reviews', '1/month', '4/month'],
                   ['Calendar insights', '—', '✓'],
@@ -189,16 +183,16 @@ export default function PricingPage() {
 
         {/* CTA */}
         <div className="mt-16 text-center">
-          <h2 className="font-display text-2xl font-bold mb-2">Ready to level up?</h2>
-          <p className="text-white/50 text-sm mb-6">Start your 14-day free trial. No credit card required upfront.</p>
+          <h2 className="font-display text-2xl font-bold mb-6">Ready to level up?</h2>
           <Link href="/login?mode=signup" className="inline-block rounded-xl px-8 py-3 text-sm font-bold text-[#08080f]" style={gradientBtn}>
             Get started free →
           </Link>
         </div>
       </div>
 
-<LandingFooter />
+      <LandingFooter showGuides />
     </div>
     </>
+    </StudioSurface>
   );
 }

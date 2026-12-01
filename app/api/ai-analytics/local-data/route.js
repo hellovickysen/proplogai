@@ -108,6 +108,7 @@ export async function GET() {
     {
       source: "authenticated-account",
       accountScope: scope.accountScope,
+      accountName: scope.accountName,
       evaluationStoreAvailable: !evaluationsTableMissing,
       trades: tradesWithEvidence,
       setupNames: (setups || []).map((setup) => setup.name).filter((name) => name !== "No Setup"),

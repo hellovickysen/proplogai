@@ -24,6 +24,7 @@ const NAV = [
 
 export default function MobileNav({ email, avatarUrl, isAdmin, adminNotifCount = 0, credits, fullName = '', planAccess = null }) {
   const [open, setOpen] = useState(false);
+  const drawerRef = useRef(null);
   const [accountOpen, setAccountOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
@@ -33,9 +34,26 @@ export default function MobileNav({ email, avatarUrl, isAdmin, adminNotifCount =
   useEffect(() => { setMounted(true); }, []);
 
   useEffect(() => {
-    if (open) document.body.style.overflow = 'hidden';
-    else document.body.style.overflow = '';
-    return () => { document.body.style.overflow = ''; };
+    if (!open) return;
+    const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const drawer = drawerRef.current;
+    drawer?.querySelector('[aria-label="Close menu"]')?.focus();
+    function onKey(event) {
+      if (event.key === 'Escape') { event.preventDefault(); setOpen(false); return; }
+      if (event.key !== 'Tab' || !drawer) return;
+      const items = Array.from(drawer.querySelectorAll('a[href], button:not([disabled])')).filter(el => el.getClientRects().length);
+      const first = items[0], last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+      if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+    }
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', onKey);
+      if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
+    };
   }, [open]);
 
   // Collapse account menu when drawer closes
@@ -71,6 +89,7 @@ export default function MobileNav({ email, avatarUrl, isAdmin, adminNotifCount =
       <Link
         href={item.href}
         onClick={close}
+        aria-current={active ? 'page' : undefined}
         className={
           'flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition-all ' +
           (active
@@ -107,8 +126,12 @@ export default function MobileNav({ email, avatarUrl, isAdmin, adminNotifCount =
 
       {/* Slide-from-left drawer */}
       <div
+        ref={drawerRef}
         role="dialog"
-        aria-modal="true"
+        aria-modal={open || undefined}
+        aria-hidden={!open}
+        inert={open ? undefined : ''}
+        className="ws-drawer"
         aria-label="Navigation menu"
         style={{
           position: 'fixed',
@@ -258,7 +281,7 @@ export default function MobileNav({ email, avatarUrl, isAdmin, adminNotifCount =
       {/* Hamburger button — stays in the header */}
       <button
         onClick={() => setOpen(true)}
-        aria-label="Menu"
+        aria-label="Menu" aria-expanded={open}
         className="grid h-11 w-11 place-items-center rounded-lg border border-white/10 bg-white/5 text-lg text-white/70"
       >
         &#9776;

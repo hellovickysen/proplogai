@@ -1,69 +1,19 @@
+import StudioSurface from '@/components/layout/StudioSurface';
+import { fmtMoney, pnlResult } from '@/lib/stats';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import PnlCalendar from '@/components/calendar/PnlCalendar';
 import ProfileTradeList from '@/components/profile/ProfileTradeList';
-import { LogoMark } from '@/components/Logo';
+import Link from 'next/link';
+import Logo from '@/components/Logo';
+import { categoryLabel, milestoneDate } from '@/lib/trophy-display';
 
 export const dynamic = 'force-dynamic';
 
-export async function generateMetadata({ params }) {
-  const code = params.code;
-  const supabase = createClient();
-  const { data: prefs } = await supabase
-    .from('user_preferences')
-    .select('user_id, calendar_rolling_days')
-    .eq('share_code', code)
-    .maybeSingle();
-
-  if (!prefs) return { title: 'Profile Not Found' };
-
-  const days = prefs.calendar_rolling_days || 30;
-  const from = new Date();
-  from.setDate(from.getDate() - days);
-  const { data: trades } = await supabase
-    .from('trades')
-    .select('pnl')
-    .eq('user_id', prefs.user_id)
-    .gte('trade_date', from.toISOString().slice(0, 10));
-  const { data: payouts } = await supabase
-    .from('payouts')
-    .select('amount')
-    .eq('user_id', prefs.user_id);
-
-  const list = trades || [];
-  const pnl = list.reduce((a, t) => a + (Number(t.pnl) || 0), 0);
-  const wins = list.filter((t) => (Number(t.pnl) || 0) > 0).length;
-  const wr = list.length > 0 ? Math.round((wins / list.length) * 100) : 0;
-  const totalPayout = (payouts || []).reduce((a, p) => a + (Number(p.amount) || 0), 0);
-
-  const abs = Math.abs(pnl);
-  const sign = pnl >= 0 ? '+' : '-';
-  const pnlStr = abs >= 10000 ? sign + '$' + (abs / 1000).toFixed(1) + 'K' : sign + '$' + abs.toFixed(2);
-
-  const desc = `${pnlStr} P&L | ${wr}% Win Rate | ${list.length} Trades` + (totalPayout > 0 ? ` | $${totalPayout.toLocaleString()} Payouts` : '') + ` — Last ${days} days`;
-
-  return {
-    title: 'Trader Profile — PropLogAI',
-    description: desc,
-    openGraph: {
-      title: 'Trader Profile — PropLogAI',
-      description: desc,
-      siteName: 'PropLogAI',
-      type: 'profile',
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: 'Trader Profile — PropLogAI',
-      description: desc,
-    },
-  };
-}
-
-function fmtCurrency(v) {
-  const n = Number(v) || 0;
-  const sign = n >= 0 ? '+' : '-';
-  return sign + '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
+export const metadata = {
+  title: 'Trader Profile — PropLogAI',
+  description: 'The journal entries and milestones this trader has chosen to share.',
+};
 
 function fmtDate(d) {
   if (!d) return '';
@@ -71,7 +21,6 @@ function fmtDate(d) {
   catch { return ''; }
 }
 
-const CATEGORY_LABELS = { payout: 'Payout', challenge_pass: 'Challenge Pass', funded: 'Funded', other: 'Achievement' };
 
 export default async function PublicProfilePage({ params }) {
   const code = params.code;
@@ -91,12 +40,14 @@ export default async function PublicProfilePage({ params }) {
 
   if (!show_calendar && !show_trades && !show_payouts && !show_trophies) {
     return (
-      <div className="min-h-screen bg-[#07070b] text-white">
+      <StudioSurface kind="share">
+        <div className="min-h-screen">
         <div className="mx-auto max-w-3xl px-4 py-16 text-center">
           <h1 className="font-display text-2xl font-bold">This profile is private</h1>
           <p className="mt-2 text-sm text-white/55">The trader hasn't shared any information publicly yet.</p>
         </div>
       </div>
+      </StudioSurface>
     );
   }
 
@@ -120,7 +71,7 @@ export default async function PublicProfilePage({ params }) {
   if (show_calendar || show_trades) {
     let query = supabase
       .from('trades')
-      .select('id, pair, direction, pnl, entry_price, exit_price, trade_date, session, created_at')
+      .select(show_trades ? 'id, pair, direction, pnl, entry_price, exit_price, trade_date, session, created_at' : 'pnl, trade_date')
       .eq('user_id', userId)
       .order('trade_date', { ascending: false })
       .order('created_at', { ascending: false });
@@ -144,7 +95,7 @@ export default async function PublicProfilePage({ params }) {
   if (show_trophies) {
     const { data } = await supabase
       .from('trophies')
-      .select('id, category, file_url, title, description')
+      .select('id, share_id, category, file_url, title, trophy_date, created_at, description')
       .eq('user_id', userId)
       .eq('is_public', true)
       .order('created_at', { ascending: false });
@@ -154,121 +105,56 @@ export default async function PublicProfilePage({ params }) {
   // Stats
   const totalPnl = trades.reduce((a, t) => a + (Number(t.pnl) || 0), 0);
   const totalPayout = payouts.reduce((a, p) => a + (Number(p.amount) || 0), 0);
-  const payoutCerts = trophies.filter((t) => t.category === 'payout');
-  const payoutCertCount = payoutCerts.length;
-  const rollingLabel = prefs.calendar_mode === 'fixed'
-    ? fmtDate(prefs.calendar_start) + ' — ' + fmtDate(prefs.calendar_end)
+  const period = prefs.calendar_mode === 'fixed'
+    ? [fmtDate(dateFrom), fmtDate(dateTo)].filter(Boolean).join(' – ')
     : 'Last ' + (prefs.calendar_rolling_days || 30) + ' days';
+  const hasTrading = show_trades || show_calendar;
 
   return (
-    <div className="min-h-screen bg-[#07070b] text-white">
-      <div className="mx-auto max-w-4xl px-4 py-12">
-
-        {/* Hero Header */}
-        <div className="mb-10 text-center">
-          <LogoMark size={64} rounded="rounded-2xl" className="mx-auto mb-4" style={{ boxShadow: '0 0 40px rgba(139,92,246,0.3), 0 0 15px rgba(34,211,238,0.2)' }} />
-          <h1 className="font-display text-3xl font-bold">Trader Profile</h1>
-          <div className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1">
-            <span className="h-2 w-2 rounded-full bg-emerald-400"></span>
-            <span className="font-mono text-xs text-white/50">PropLogAI Verified</span>
-          </div>
-          <p className="mt-2 font-mono text-xs text-white/30">{rollingLabel}</p>
-        </div>
-
-        {/* 3 Hero Stat Cards */}
-        <div className="mb-10 grid gap-4 sm:grid-cols-3">
-          {(show_calendar || show_trades) && (
-            <div className={'rounded-2xl border p-6 text-center ' + (totalPnl >= 0 ? 'border-emerald-400/20' : 'border-red-400/20')} style={{ background: totalPnl >= 0 ? 'rgba(52,211,153,0.05)' : 'rgba(248,113,113,0.05)' }}>
-              <div className="font-mono text-xs uppercase tracking-wider text-white/45">Total P&L</div>
-              <div className={'mt-2 font-display text-3xl font-bold ' + (totalPnl >= 0 ? 'text-emerald-400' : 'text-red-400')}>
-                {fmtCurrency(totalPnl)}
-              </div>
-              <div className="mt-1 font-mono text-[11px] text-white/30">{trades.length} trades</div>
-            </div>
-          )}
-          {show_payouts && (
-            <div className="rounded-2xl border border-emerald-400/20 p-6 text-center" style={{ background: 'rgba(52,211,153,0.05)' }}>
-              <div className="font-mono text-xs uppercase tracking-wider text-white/45">Payouts Received</div>
-              <div className="mt-2 font-display text-3xl font-bold text-emerald-400">
-                +${Math.abs(totalPayout).toLocaleString('en-US', { minimumFractionDigits: 2 })}
-              </div>
-              <div className="mt-1 font-mono text-[11px] text-white/30">{payouts.length} payout{payouts.length !== 1 ? 's' : ''}</div>
-            </div>
-          )}
-          {show_payouts && (
-            <div className="rounded-2xl border border-violet-400/20 p-6 text-center" style={{ background: 'rgba(139,92,246,0.05)' }}>
-              <div className="font-mono text-xs uppercase tracking-wider text-white/45">No. of Payouts</div>
-              <div className="mt-2 font-display text-3xl font-bold" style={{ background: 'linear-gradient(120deg,#a78bfa,#22d3ee)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>
-                {payouts.length}
-              </div>
-              <div className="mt-1 font-mono text-[11px] text-white/30">received</div>
-            </div>
-          )}
-        </div>
-
-        {/* P&L Calendar */}
-        {show_calendar && trades.length > 0 && (
-          <div className="mb-8 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
-            <h2 className="mb-4 font-display text-lg font-semibold">P&L Calendar</h2>
-            <PnlCalendar trades={trades} />
-          </div>
-        )}
-
-        {/* Trade List */}
-        {show_trades && trades.length > 0 && (
-          <div className="mb-8 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
-            <h2 className="mb-4 font-display text-lg font-semibold">Recent Trades</h2>
-            <ProfileTradeList trades={trades} />
-          </div>
-        )}
-
-        {/* Payouts */}
-        {show_payouts && payouts.length > 0 && (
-          <div className="mb-8 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
-            <h2 className="mb-4 font-display text-lg font-semibold">Payouts</h2>
-            <div className="space-y-2">
-              {payouts.map((p) => (
-                <div key={p.id} className="flex items-center justify-between rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3">
-                  <div>
-                    <div className="text-sm font-semibold">{p.firm_name}</div>
-                    <div className="font-mono text-[11px] text-white/40">{fmtDate(p.payout_date)}</div>
-                    {/* Notes intentionally hidden from public profile */}
-                  </div>
-                  <div className="font-mono text-base font-bold text-emerald-400">+${Math.abs(Number(p.amount)).toLocaleString('en-US', { minimumFractionDigits: 2 })}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Payout Certificates */}
-        {show_trophies && payoutCerts.length > 0 && (
-          <div className="mb-8 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
-            <h2 className="mb-4 font-display text-lg font-semibold">Payout Certificates</h2>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {payoutCerts.map((t) => (
-                <div key={t.id} className="overflow-hidden rounded-xl border border-white/10 bg-white/[0.03]">
-                  <div className="relative aspect-[4/3] overflow-hidden bg-black/40">
-                    <img src={t.file_url} alt={t.title} className="h-full w-full object-cover" />
-                    <div className="absolute left-2 top-2">
-                      <span className="rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300 backdrop-blur-sm">Payout Certificate</span>
-                    </div>
-                  </div>
-                  <div className="p-3">
-                    <div className="text-sm font-semibold">{t.title}</div>
-                    {t.description && <p className="mt-0.5 text-xs text-white/40">{t.description}</p>}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Footer */}
-        <div className="pt-4 text-center">
-          <p className="font-mono text-[11px] text-white/20">Shared via PropLogAI — AI Trading Journal for Prop Firm Traders</p>
-        </div>
-      </div>
-    </div>
+    <StudioSurface kind="share">
+      <main className="profile-wrap min-h-screen">
+        <header className="profile-head">
+          <Link href="/" aria-label="PropLogAI home"><Logo size={32} /></Link>
+          <h1>Trader profile</h1>
+        </header>
+        <dl className="profile-stats">
+          {hasTrading && <div className="profile-stat">
+            <dt>Trading P&amp;L</dt><dd className={pnlResult(totalPnl).text}>{fmtMoney(totalPnl)}</dd>
+            <small>{trades.length} trades · {period}</small>
+          </div>}
+          {show_payouts && <div className="profile-stat">
+            <dt>Payouts received</dt><dd className={pnlResult(totalPayout).text}>{fmtMoney(totalPayout)}</dd>
+            <small>{payouts.length} logged · All time</small>
+          </div>}
+          {show_trophies && <div className="profile-stat">
+            <dt>Shared milestones</dt><dd>{trophies.length}</dd><small>Trophy Wall</small>
+          </div>}
+        </dl>
+        {show_calendar && <section className="profile-block" aria-label="P&L calendar">
+          <PnlCalendar trades={trades.map(({ trade_date, pnl }) => ({ trade_date, pnl }))} referenceDate={dateTo || trades[0]?.trade_date} />
+        </section>}
+        {show_trades && <section className="profile-block">
+          <h2>Recent trades</h2>
+          {trades.length ? <ProfileTradeList trades={trades} /> : <p className="profile-empty">No trades in this period.</p>}
+        </section>}
+        {show_payouts && <section className="profile-block">
+          <h2>Payouts</h2>
+          {payouts.length === 0 && <p className="profile-empty">No payouts shared yet.</p>}
+          {payouts.map(p => <div className="profile-payout" key={p.id}>
+            <div><strong>{p.firm_name}</strong><div className="text-sm text-white/55">{fmtDate(p.payout_date)}</div></div>
+            <span className={'font-mono ' + pnlResult(p.amount).text}>{fmtMoney(p.amount)}</span>
+          </div>)}
+        </section>}
+        {show_trophies && <section className="profile-block">
+          <h2>Trophy Wall</h2>
+          {trophies.length === 0 && <p className="profile-empty">No milestones shared yet.</p>}
+          <div className="profile-certs">{trophies.map(t => {
+            const content = <><img src={t.file_url} alt="" loading="lazy" /><strong>{t.title}</strong>
+              <time>{categoryLabel(t.category)} · {milestoneDate(t)}</time>{t.description && <p>{t.description}</p>}</>;
+            return t.share_id ? <Link key={t.id} href={'/trophy/' + encodeURIComponent(t.share_id)}>{content}</Link> : <div key={t.id}>{content}</div>;
+          })}</div>
+        </section>}
+      </main>
+    </StudioSurface>
   );
 }

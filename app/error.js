@@ -6,9 +6,9 @@ export default function Error({ error, reset }) {
   return (
     <div
       className="min-h-screen flex items-center justify-center px-6"
-      style={{ backgroundColor: "#07070b" }}
+      style={{ background: "radial-gradient(ellipse at 75% 10%, #1a2940, #0a101c 62%)" }}
     >
-      <div className="text-center max-w-md w-full">
+      <div className="w-full max-w-md rounded-2xl border border-slate-700 bg-[#121c2b] p-7 text-center">
         <h1
           className="text-3xl font-bold text-white mb-3"
           style={{ fontFamily: "Poppins, sans-serif" }}

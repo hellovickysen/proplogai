@@ -428,7 +428,7 @@ export default function SupportPage({ tickets }) {
   // List view
   return (
     <div className="px-4 sm:px-6 py-8">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <div className="studio-mast flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold">Support</h1>
           <p className="mt-1 text-sm text-white/55">Submit a ticket or report an issue</p>

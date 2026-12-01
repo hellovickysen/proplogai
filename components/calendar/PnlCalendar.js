@@ -1,18 +1,19 @@
 'use client';
 
 import { useState } from 'react';
-import { num } from '@/lib/stats';
+import { num, fmtCalendarPnl, fmtMoney, pnlResult } from '@/lib/stats';
 
 const DOW_ALL = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const DOW_WEEKDAY = ['M', 'T', 'W', 'T', 'F'];
 
-export default function PnlCalendar({ trades, monthPnl }) {
+export default function PnlCalendar({ trades, monthPnl, referenceDate }) {
   const [showWeekends, setShowWeekends] = useState(false);
 
-  const now = new Date();
+  const now = referenceDate ? new Date(referenceDate) : new Date();
   const year = now.getUTCFullYear();
   const month = now.getUTCMonth();
-  const today = now.getUTCDate();
+  const current = new Date();
+  const today = current.getUTCFullYear() === year && current.getUTCMonth() === month ? current.getUTCDate() : 0;
   const monthName = now.toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
   /* ── aggregate trades by day ── */
@@ -56,8 +57,8 @@ export default function PnlCalendar({ trades, monthPnl }) {
   function cellBg(pnl) {
     if (pnl === undefined) return {};
     const a = Math.min(0.4, 0.12 + Math.abs(pnl) / 1500);
-    const c = pnl >= 0 ? '52,211,153' : '248,113,113';
-    return { background: 'rgba(' + c + ',' + a + ')' };
+    const alpha = Math.round(a * 255).toString(16).padStart(2, '0');
+    return { backgroundColor: pnlResult(pnl).color + alpha };
   }
 
   return (
@@ -70,17 +71,10 @@ export default function PnlCalendar({ trades, monthPnl }) {
             <span
               className={
                 'rounded-lg border px-2.5 py-1 font-mono text-xs font-bold ' +
-                (monthPnl >= 0
-                  ? 'border-emerald-400/20 bg-emerald-500/10 text-emerald-400'
-                  : 'border-red-400/20 bg-red-500/10 text-red-400')
+                pnlResult(monthPnl).surface + ' ' + pnlResult(monthPnl).text
               }
             >
-              {(monthPnl >= 0 ? '+' : '-') +
-                '$' +
-                Math.abs(monthPnl).toLocaleString('en-US', {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}
+              {fmtMoney(monthPnl)}
             </span>
           )}
         </div>
@@ -103,7 +97,7 @@ export default function PnlCalendar({ trades, monthPnl }) {
             const isToday = !isOverflow && d === today;
             const pnl = !isOverflow && byDay[d] ? byDay[d].net : undefined;
             const has = pnl !== undefined;
-            const win = has && pnl >= 0;
+            const result = pnlResult(pnl);
 
             return (
               <div
@@ -132,8 +126,8 @@ export default function PnlCalendar({ trades, monthPnl }) {
                   </span>
                 </div>
                 {has ? (
-                  <div className={'truncate font-mono text-[10px] font-semibold ' + (win ? 'text-emerald-300' : 'text-red-300')}>
-                    {(pnl >= 0 ? '+' : '-') + '$' + Math.abs(Math.round(pnl))}
+                  <div className={'truncate font-mono text-[10px] font-semibold ' + result.text}>
+                    {fmtCalendarPnl(pnl)}
                   </div>
                 ) : null}
               </div>
@@ -184,7 +178,7 @@ export default function PnlCalendar({ trades, monthPnl }) {
             const entry = !isOverflow ? byDay[d] : undefined;
             const has = entry !== undefined;
             const pnl = has ? entry.net : undefined;
-            const win = has && pnl >= 0;
+            const result = pnlResult(pnl);
 
             return (
               <div
@@ -214,8 +208,8 @@ export default function PnlCalendar({ trades, monthPnl }) {
                 </div>
                 {has && (
                   <div className="mt-auto">
-                    <div className={'truncate font-mono text-xs font-bold leading-tight ' + (win ? 'text-emerald-300' : 'text-red-300')}>
-                      {(pnl >= 0 ? '+' : '-') + '$' + Math.abs(Math.round(pnl))}
+                    <div className={'truncate font-mono text-xs font-bold leading-tight ' + result.text}>
+                      {fmtCalendarPnl(pnl)}
                     </div>
                     <div className="truncate font-mono text-[11px] leading-tight text-white/35">
                       {entry.count} trade{entry.count !== 1 ? 's' : ''}

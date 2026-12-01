@@ -1,3 +1,4 @@
+import StudioSurface from '@/components/layout/StudioSurface';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { getUserAccess, PLANS } from '@/lib/plans';
@@ -28,7 +29,8 @@ export default async function UpgradePage({ searchParams }) {
     : '';
 
   return (
-    <CheckoutClient
+    <StudioSurface kind="account">
+      <CheckoutClient
       priceMonthly={PLANS.elite.priceMonthly}
       priceYearly={PLANS.elite.priceYearly}
       yearlyTotal={Math.round(PLANS.elite.priceYearly * 12 * 100) / 100}
@@ -39,5 +41,6 @@ export default async function UpgradePage({ searchParams }) {
       trialAutoConfigured={!!discount.trialAutoOfferUpi}
       trialAutoCode={discount.trialAutoCode}
     />
+    </StudioSurface>
   );
 }

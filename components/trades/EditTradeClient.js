@@ -19,24 +19,6 @@ export default function EditTradeClient({ tradeId, trade, prefs, setups, journal
   const onJournalDirtyChange = useCallback((d) => setJournalDirty(d), []);
   const onJournalPreviewChange = useCallback((preview) => setJournalPreview(preview), []);
 
-  // Track trade form changes
-  useEffect(() => {
-    const form = document.getElementById('trade-form');
-    if (!form) return;
-    function markDirty() { setTradeDirty(true); }
-    function onClickInForm(e) {
-      if (e.target.closest('button[type="button"]')) markDirty();
-    }
-    form.addEventListener('input', markDirty);
-    form.addEventListener('change', markDirty);
-    form.addEventListener('click', onClickInForm);
-    return () => {
-      form.removeEventListener('input', markDirty);
-      form.removeEventListener('change', markDirty);
-      form.removeEventListener('click', onClickInForm);
-    };
-  }, []);
-
   const isDirty = tradeDirty || journalDirty;
 
   // Browser tab close/refresh warning
@@ -83,7 +65,7 @@ export default function EditTradeClient({ tradeId, trade, prefs, setups, journal
           </div>
         </div>
       )}
-      <TradeForm mode="edit" tradeId={tradeId} initial={trade} prefs={prefs} setups={setups || []} accounts={accounts || []} activeAccountId={activeAccountId} previewJournal={journalPreview} hideButtons onSaveError={() => setSaving(false)} />
+      <TradeForm mode="edit" tradeId={tradeId} initial={trade} prefs={prefs} setups={setups || []} accounts={accounts || []} activeAccountId={activeAccountId} previewJournal={journalPreview} hideButtons onDirtyChange={setTradeDirty} onSaveError={() => setSaving(false)} />
 
       <div className="mt-6 lg:pr-[324px]">
         <JournalInlineEdit

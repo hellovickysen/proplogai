@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { fmtMoney, fmtMoneyCompact, num } from '@/lib/stats';
+import { fmtMoneyCompact, pnlResult } from '@/lib/stats';
 
 function fmtDate(d) {
   if (!d) return '—';
@@ -23,11 +23,11 @@ export default function TradeTable({ rows, showFilters = false, compact = false,
       {/* Mobile card list — visible only below sm breakpoint */}
       <div className="space-y-2 sm:hidden">
         {rows.map((t, idx) => {
-          const win = num(t.pnl) >= 0;
+          const result = pnlResult(t.pnl);
           const hasNote = t._journal && t._journal.hasNote;
           const hasImages = t._journal && t._journal.hasImages;
           const hasJournal = hasNote || hasImages;
-          const leftBorderColor = win ? 'border-l-emerald-400/50' : 'border-l-red-400/50';
+          const leftBorderColor = result.edge;
           const tradeNum = t._tradeNum || (totalCount > 0 ? totalCount - idx : rows.length - idx);
           return (
             <Link
@@ -48,7 +48,7 @@ export default function TradeTable({ rows, showFilters = false, compact = false,
                     <span className="text-xs text-amber-400/60">📝</span>
                   )}
                 </div>
-                <span className={'font-mono text-base font-bold ' + (win ? 'text-emerald-400' : 'text-red-400')}>
+                <span className={'font-mono text-base font-bold ' + result.text}>
                   {fmtMoneyCompact(t.pnl)}
                 </span>
               </div>
@@ -69,7 +69,7 @@ export default function TradeTable({ rows, showFilters = false, compact = false,
 
       {/* Desktop table — hidden below sm breakpoint */}
       <div className="hidden sm:block overflow-x-auto">
-      <table className="w-full min-w-[900px] border-collapse text-sm">
+      <table className="ws-trade-table w-full min-w-[900px] border-collapse text-sm">
         <caption className="sr-only">Trade history</caption>
         <thead>
           <tr className="text-left font-mono text-xs uppercase tracking-wider text-white/55">
@@ -79,7 +79,7 @@ export default function TradeTable({ rows, showFilters = false, compact = false,
             <th scope="col" className="px-3 pb-3">Date</th>
             <th scope="col" className="px-3 pb-3">Session</th>
             <th scope="col" className="px-3 pb-3">Result</th>
-            <th scope="col" className="px-3 pb-3">P&amp;L</th>
+            <th scope="col" className="px-3 pb-3 text-right">P&amp;L</th>
             <th scope="col" className="px-3 pb-3">Entry</th>
             <th scope="col" className="px-3 pb-3">Exit</th>
             {!compact && <th scope="col" className="px-3 pb-3">Setup</th>}
@@ -91,16 +91,14 @@ export default function TradeTable({ rows, showFilters = false, compact = false,
         </thead>
         <tbody>
           {rows.map((t, idx) => {
-            const win = num(t.pnl) >= 0;
+            const result = pnlResult(t.pnl);
             const emotions = (t._journal && t._journal.emotions) || [];
             const hasNote = t._journal && t._journal.hasNote;
             const hasImages = t._journal && t._journal.hasImages;
             const hasJournal = hasNote || hasImages;
             const confidence = t._journal && t._journal.confidence != null ? t._journal.confidence : null;
             const zebra = idx % 2 === 1 ? 'bg-white/[0.02]' : '';
-            const leftBorder = win
-              ? 'border-l-[3px] border-l-emerald-400/40'
-              : 'border-l-[3px] border-l-red-400/40';
+            const leftBorder = 'border-l-[3px] ' + result.edge;
 
             const setupNames = t.setup ? t.setup.split(', ').filter(Boolean) : [];
             const tradeNum = t._tradeNum || (totalCount > 0 ? totalCount - idx : rows.length - idx);
@@ -149,13 +147,13 @@ export default function TradeTable({ rows, showFilters = false, compact = false,
 
                 {/* Result */}
                 <td className="px-3 py-3.5">
-                  <span className={'rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold ' + (win ? 'bg-emerald-500/15 text-emerald-300' : 'bg-red-500/15 text-red-300')}>
-                    {win ? 'WIN' : 'LOSS'}
+                  <span className={'rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold ' + result.surface + ' ' + result.text}>
+                    {result.label.toUpperCase()}
                   </span>
                 </td>
 
                 {/* P&L */}
-                <td className={'px-3 py-3.5 font-mono text-base font-bold ' + (win ? 'text-emerald-400' : 'text-red-400')}>{fmtMoneyCompact(t.pnl)}</td>
+                <td className={'px-3 py-3.5 text-right font-mono text-base font-bold ' + result.text}>{fmtMoneyCompact(t.pnl)}</td>
 
                 {/* Entry */}
                 <td className="px-3 py-3.5 font-mono text-white/60">{t.entry_price != null ? t.entry_price : '—'}</td>

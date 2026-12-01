@@ -95,7 +95,7 @@ export default async function AffiliateDashboard() {
       {/* Recent commissions */}
       <section className="mt-8">
         <h2 className="mb-3 font-mono text-xs uppercase tracking-wider text-white/55">Recent commissions</h2>
-        <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
+        <div className="overflow-x-auto rounded-2xl border border-white/10 bg-white/[0.03]">
           {(commissions || []).length === 0 ? (
             <p className="px-5 py-6 text-sm text-white/45">No commissions yet. Share your coupon code to start earning.</p>
           ) : (
@@ -127,7 +127,7 @@ export default async function AffiliateDashboard() {
       {(payouts || []).length > 0 && (
         <section className="mt-8">
           <h2 className="mb-3 font-mono text-xs uppercase tracking-wider text-white/55">Payout requests</h2>
-          <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
+          <div className="overflow-x-auto rounded-2xl border border-white/10 bg-white/[0.03]">
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-white/10 font-mono text-[11px] uppercase tracking-wider text-white/45">

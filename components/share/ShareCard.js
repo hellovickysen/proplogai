@@ -1,34 +1,20 @@
 "use client";
 
+import { fmtMoney, pnlResult } from '@/lib/stats';
 import { forwardRef } from 'react';
 
 // Open Journal mark (raster PNG so html2canvas captures it reliably)
 const LOGO_MARK = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAABmJLR0QA/wD/AP+gvaeTAAACtUlEQVR4nO3Zv2sTYRgH8O/zps09V5K+qbYKtYugYl0Eg61SXETcFaWIk4OCFP8CRZwFBRUXdwcnNycROvijhYAOijrpUERbWmKVXK7JPQ4K1utV7CW5t7XPB7LkTZ583+8lOZIDlFJKKaWUUkptPjnXAdLpL/p+fiKXy4/n82wbjfob14kyNFBgtu+ZrSy73Us7zbQzWhaYw3EAu2N3ny8UCtvSzNtoBRgiXEpaCMPu7akGtpYnW75fui2C/QlLc2G48DbNzA1TAHPpmohMrFyRzwCdArCUeaiseJ69GPvSE2ZbZ+47C4Bc5+so3y+dYLaN2Oabvm9Pu87Wccz2KLMN4kff83oTvwj/K55njzPbxYS3/mXX2TrNMPdeZbbN+OZ9v3TLdbiOKhaLW5nto4SjLsz2PtbZWctr5zDf7x1hth9X2fwDAN2dyJL6FMJsPwGYAfBYxDyt12kSmP+actYFAHcA5GNLDSJcqdWq1wHI77sHe3y/dgCIxkRwDMBwEFSH0rx2KwXMAuhfHhbAK6ypkCGfefEugHMJi18AnAmC6pOEDR/Bn0d9LgiqA2n20c4C4v5aiOcV9xDlHgKyL+G5k8bQTREZXmXDceuygLhlhdAzIrkBYFfsMQLgA4BBrO1znbqArjRPSqkLQBlAmUhWewwB2JlZIqyz04oLWoDrAK5pAa4DuKYFuA7gmhbgOoBrWoDrAK5t+gJa+DFkThJFh6MIh4gwAmBH21L9mxkRTBuDFyLmedohbbuo0NPTP9hsNstEUiZCWUTGAPS1afx3gF4SoSKCShSZShjOv27H4E5eVcnl81v2GhP9KgRlQA5i5d9ecU2A3gE/N2sMVWq1hWkAYSdCZnxZaaDAvFQmktEowigRRgFABFPGYEqEpoKguwLMfss2l1JKKaWUUkoppTaTH/eK6MSpCDdTAAAAAElFTkSuQmCC';
 
-function fmtMoney(v) {
-  const n = Number(v) || 0;
-  const sign = n >= 0 ? '+' : '-';
-  const abs = Math.abs(n);
-  return sign + '$' + abs.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-}
-
 function fmtPnlCard(v, isStory) {
-  const n = Number(v) || 0;
-  const sign = n >= 0 ? '+' : '-';
-  const abs = Math.abs(n);
+  const formatted = fmtMoney(v);
+  if (formatted === '—') return { prefix: '', whole: '—', decimal: '' };
+  const sign = pnlResult(v).sign;
+  const abs = Math.abs(Number(v));
   if (isStory && abs >= 10000) return { prefix: sign + '$', whole: (abs / 1000).toFixed(1) + 'K', decimal: '' };
   if (abs >= 100000) return { prefix: sign + '$', whole: (abs / 1000).toFixed(1) + 'K', decimal: '' };
-  const wholeNum = Math.floor(abs);
-  const dec = Math.round((abs - wholeNum) * 100).toString().padStart(2, '0');
-  return { prefix: sign + '$', whole: wholeNum.toLocaleString('en-US'), decimal: '.' + dec };
-}
-
-function fmtMoneyShort(v) {
-  const n = Number(v) || 0;
-  const sign = n >= 0 ? '+' : '-';
-  const abs = Math.abs(n);
-  if (abs >= 1000) return sign + '$' + (abs / 1000).toFixed(1) + 'K';
-  return sign + '$' + abs.toFixed(0);
+  const [whole, cents] = formatted.slice(sign.length + 1).split('.');
+  return { prefix: sign + '$', whole, decimal: '.' + cents };
 }
 
 function fmtDate(d) {
@@ -39,20 +25,16 @@ function fmtDate(d) {
 }
 
 const ShareCard = forwardRef(function ShareCard({ type, ratio, data, quote, avatarUrl, fullName }, ref) {
-  const pnl = Number(data.pnl) || 0;
-  const isWin = pnl >= 0;
+  const accentColor = pnlResult(data.pnl).color;
   const isStory = ratio === '9:16';
   const isSquare = ratio === '1:1';
 
   const w = isSquare ? 480 : isStory ? 360 : 640;
   const h = isSquare ? 480 : isStory ? 640 : 360;
 
-  const accentColor = isWin ? '#34d399' : '#f87171';
-  const accentGlow = isWin ? 'rgba(52,211,153,0.4)' : 'rgba(248,113,113,0.35)';
-  const secondaryGlow = isWin ? 'rgba(34,211,238,0.25)' : 'rgba(251,191,36,0.2)';
-  const accentGradient = isWin
-    ? 'linear-gradient(120deg, #34d399, #22d3ee)'
-    : 'linear-gradient(120deg, #f87171, #fbbf24)';
+  const accentGlow = accentColor + '64';
+  const secondaryGlow = accentColor + '30';
+  const accentGradient = 'linear-gradient(115deg, #b1a3ff, #80dfdf)';
 
   const cleanQuote = quote ? quote.replace(/[\u{1F600}-\u{1F6FF}\u{1F900}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{1FA00}-\u{1FA6F}\u{1FA70}-\u{1FAFF}\u{FE00}-\u{FE0F}\u{200D}\u{20E3}\u{E0020}-\u{E007F}\u{1F1E0}-\u{1F1FF}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{1F700}-\u{1F77F}\u{1F780}-\u{1F7FF}\u{1F800}-\u{1F8FF}\u{2702}-\u{27B0}\u{FE0E}]/gu, '').trim() : '';
 
@@ -67,7 +49,7 @@ const ShareCard = forwardRef(function ShareCard({ type, ratio, data, quote, avat
       style={{
         width: w,
         height: h,
-        background: '#07070b',
+        background: '#0b1422',
         fontFamily: "'Inter', 'Helvetica Neue', sans-serif",
         color: '#fff',
         position: 'relative',
@@ -209,7 +191,7 @@ const ShareCard = forwardRef(function ShareCard({ type, ratio, data, quote, avat
 function StatChip({ label, value, accent, isStory }) {
   return (
     <div style={{
-      background: 'rgba(255,255,255,0.06)',
+      background: '#182639',
       border: '1px solid rgba(255,255,255,0.12)',
       borderRadius: 10,
       padding: isStory ? '10px 12px' : '8px 16px',

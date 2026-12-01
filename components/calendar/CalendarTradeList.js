@@ -2,7 +2,7 @@
 
 import React, { useState, useCallback, useEffect } from 'react';
 import Link from 'next/link';
-import { num, fmtMoneyCompact } from '@/lib/stats';
+import { fmtMoneyCompact, pnlResult } from '@/lib/stats';
 
 /* ─── Lightbox Carousel ──────────────────────────────────────── */
 function ImageCarousel({ images, startIndex, onClose }) {
@@ -162,9 +162,9 @@ export default function CalendarTradeList({ trades }) {
       {/* ── Mobile cards ── */}
       <div className="space-y-2 sm:hidden">
         {trades.map((t) => {
-          const win = num(t.pnl) >= 0;
+          const result = pnlResult(t.pnl);
           const isOpen = expandedId === t.id;
-          const leftBorderColor = win ? 'border-l-emerald-400/50' : 'border-l-red-400/50';
+          const leftBorderColor = result.edge;
           return (
             <div key={t.id} className={'rounded-xl border border-white/10 bg-white/[0.03] border-l-[3px] overflow-hidden ' + leftBorderColor}>
               <button
@@ -178,7 +178,7 @@ export default function CalendarTradeList({ trades }) {
                     <span className={'inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-semibold ' + (t.direction === 'long' ? 'border-emerald-400/25 bg-emerald-500/10 text-emerald-300' : 'border-red-400/25 bg-red-500/10 text-red-300')}>
                       {t.direction === 'long' ? 'Long' : 'Short'}
                     </span>
-                    <span className={'font-mono text-sm font-bold ' + (win ? 'text-emerald-400' : 'text-red-400')}>
+                    <span className={'font-mono text-sm font-bold ' + result.text}>
                       {fmtMoneyCompact(t.pnl)}
                     </span>
                   </div>
@@ -270,10 +270,10 @@ export default function CalendarTradeList({ trades }) {
           </thead>
           <tbody>
             {trades.map((t, idx) => {
-              const win = num(t.pnl) >= 0;
+              const result = pnlResult(t.pnl);
               const isOpen = expandedId === t.id;
               const zebra = idx % 2 === 1 ? 'bg-white/[0.02]' : '';
-              const leftBorder = win ? 'border-l-[3px] border-l-emerald-400/40' : 'border-l-[3px] border-l-red-400/40';
+              const leftBorder = 'border-l-[3px] ' + result.edge;
               const setupNames = t.setup ? t.setup.split(', ').filter(Boolean) : [];
               const hasJournal = t._journal && (t._journal.hasNote || t._journal.hasImages);
 
@@ -308,13 +308,13 @@ export default function CalendarTradeList({ trades }) {
 
                     {/* Result */}
                     <td className="px-3 py-3.5">
-                      <span className={'rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold ' + (win ? 'bg-emerald-500/15 text-emerald-300' : 'bg-red-500/15 text-red-300')}>
-                        {win ? 'WIN' : 'LOSS'}
+                      <span className={'rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold ' + result.surface + ' ' + result.text}>
+                        {result.label.toUpperCase()}
                       </span>
                     </td>
 
                     {/* P&L */}
-                    <td className={'px-3 py-3.5 font-mono text-base font-bold ' + (win ? 'text-emerald-400' : 'text-red-400')}>{fmtMoneyCompact(t.pnl)}</td>
+                    <td className={'px-3 py-3.5 font-mono text-base font-bold ' + result.text}>{fmtMoneyCompact(t.pnl)}</td>
 
                     {/* Entry */}
                     <td className="px-3 py-3.5 font-mono text-white/60">{t.entry_price != null ? t.entry_price : '—'}</td>

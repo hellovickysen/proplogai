@@ -7,5 +7,5 @@ export default async function AdminLeadGenPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
-  return <LeadsTab adminEmail={user?.email} />;
+  return <section><header className="studio-mast"><h1>Lead generation</h1></header><LeadsTab adminEmail={user?.email} /></section>;
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import StudioSurface from '@/components/layout/StudioSurface';
 import AnalyzerPage from '@/app/dashboard/tools/probability-analyzer/AnalyzerPage';
 import Link from 'next/link';
 import LandingNav from '@/components/landing/LandingNav';
@@ -7,7 +8,8 @@ import LandingFooter from '@/components/landing/LandingFooter';
 
 export default function PublicProbabilityAnalyzerPage() {
   return (
-    <>
+    <StudioSurface kind="public-tools">
+      <>
       <LandingNav />
       <div className="min-h-screen bg-[#07070b]">
         <div className="mx-auto max-w-3xl p-4 md:p-8">
@@ -24,5 +26,6 @@ export default function PublicProbabilityAnalyzerPage() {
       </div>
       <LandingFooter />
     </>
+    </StudioSurface>
   );
 }

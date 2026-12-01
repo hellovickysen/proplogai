@@ -1,5 +1,7 @@
 "use client";
 
+import { fmtMoney } from '@/lib/stats';
+import useCardPreview from './useCardPreview';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import ShareCard from '@/components/share/ShareCard';
 import { getQuote } from '@/lib/quotes';
@@ -10,45 +12,10 @@ export default function ShareModal({ type, data, onClose }) {
   const [sharing, setSharing] = useState(false);
   const [canShare, setCanShare] = useState(false);
   const [quote] = useState(() => getQuote(data.pnl));
-  const [previewUrl, setPreviewUrl] = useState(null);
-  const [rendering, setRendering] = useState(true);
   const cardRef = useRef(null);
-  const canvasRef = useRef(null);
+  const { canvas, previewUrl, rendering, retry } = useCardPreview(cardRef, ratio);
 
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      if (!window.html2canvas) {
-        const script = document.createElement('script');
-        script.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
-        script.async = true;
-        script.onload = () => renderPreview();
-        document.head.appendChild(script);
-      }
-      setCanShare(!!navigator.share && !!navigator.canShare);
-    }
-  }, []);
-
-  const renderPreview = useCallback(async () => {
-    if (!cardRef.current || !window.html2canvas) return;
-    setRendering(true);
-    try {
-      const canvas = await window.html2canvas(cardRef.current, {
-        scale: 3,
-        useCORS: true,
-        backgroundColor: '#07070b',
-      });
-      canvasRef.current = canvas;
-      setPreviewUrl(canvas.toDataURL('image/png'));
-    } catch (e) {
-      console.error('Preview render failed:', e);
-    }
-    setRendering(false);
-  }, []);
-
-  useEffect(() => {
-    const timer = setTimeout(() => renderPreview(), 100);
-    return () => clearTimeout(timer);
-  }, [ratio, renderPreview]);
+  useEffect(() => { setCanShare(!!navigator.share && !!navigator.canShare); }, []);
 
   useEffect(() => {
     function onKey(e) { if (e.key === 'Escape') onClose(); }
@@ -62,14 +29,9 @@ export default function ShareModal({ type, data, onClose }) {
   }, [ratio, type, data]);
 
   const download = useCallback(async () => {
+    if (!canvas) return;
     setDownloading(true);
     try {
-      if (!cardRef.current || !window.html2canvas) return;
-      const canvas = await window.html2canvas(cardRef.current, {
-        scale: 3,
-        useCORS: true,
-        backgroundColor: '#07070b',
-      });
       const link = document.createElement('a');
       link.download = getFilename();
       link.href = canvas.toDataURL('image/png');
@@ -78,17 +40,12 @@ export default function ShareModal({ type, data, onClose }) {
       console.error('Download failed:', e);
     }
     setDownloading(false);
-  }, [getFilename]);
+  }, [getFilename, canvas]);
 
   const share = useCallback(async () => {
+    if (!canvas) return;
     setSharing(true);
     try {
-      if (!cardRef.current || !window.html2canvas) return;
-      const canvas = await window.html2canvas(cardRef.current, {
-        scale: 3,
-        useCORS: true,
-        backgroundColor: '#07070b',
-      });
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
       const file = new File([blob], getFilename(), { type: 'image/png' });
 
@@ -97,8 +54,8 @@ export default function ShareModal({ type, data, onClose }) {
           files: [file],
           title: 'My PropLogAI P&L',
           text: type === 'daily'
-            ? 'Today\'s P&L: ' + (data.pnl >= 0 ? '+' : '-') + '$' + Math.abs(data.pnl || 0).toFixed(2)
-            : (data.pair || 'Trade') + ' P&L: ' + (data.pnl >= 0 ? '+' : '-') + '$' + Math.abs(data.pnl || 0).toFixed(2),
+            ? 'Today\'s P&L: ' + fmtMoney(data.pnl)
+            : (data.pair || 'Trade') + ' P&L: ' + fmtMoney(data.pnl),
         });
       } else {
         const link = document.createElement('a');
@@ -110,7 +67,7 @@ export default function ShareModal({ type, data, onClose }) {
       if (e.name !== 'AbortError') console.error('Share failed:', e);
     }
     setSharing(false);
-  }, [getFilename, type, data]);
+  }, [getFilename, type, data, canvas]);
 
   const isStory = ratio === '9:16';
   const isSquare = ratio === '1:1';
@@ -118,9 +75,9 @@ export default function ShareModal({ type, data, onClose }) {
   const previewH = isSquare ? 400 : isStory ? 544 : 306;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm" onClick={onClose}>
-      <div className="relative flex max-h-[95vh] w-full max-w-3xl flex-col items-center gap-5 overflow-y-auto p-4 sm:p-6" onClick={(e) => e.stopPropagation()}>
-        <button onClick={onClose} className="absolute right-2 top-2 grid h-10 w-10 place-items-center rounded-full border border-white/20 bg-black/60 text-white/70 hover:text-white">&#10005;</button>
+    <div role="dialog" aria-modal="true" aria-label="Share your results" className="fixed inset-0 z-50 flex items-center justify-center bg-[#060b14]/95 backdrop-blur-sm" onClick={onClose}>
+      <div className="relative flex rounded-2xl border border-slate-700 bg-[#101a29] max-h-[95vh] w-full max-w-3xl flex-col items-center gap-5 overflow-y-auto p-4 sm:p-6" onClick={(e) => e.stopPropagation()}>
+        <button aria-label="Close preview" onClick={onClose} className="absolute right-2 top-2 grid h-10 w-10 place-items-center rounded-full border border-white/20 bg-black/60 text-white/70 hover:text-white">&#10005;</button>
 
         <div className="text-center">
           <h2 className="font-display text-lg font-bold">Share your results</h2>
@@ -135,6 +92,7 @@ export default function ShareModal({ type, data, onClose }) {
           ].map((opt) => (
             <button
               key={opt.r}
+              aria-pressed={ratio === opt.r}
               onClick={() => setRatio(opt.r)}
               className={'rounded-md px-3 py-2 text-xs font-semibold transition-colors ' + (ratio === opt.r ? 'bg-white/10 text-white' : 'text-white/40 hover:text-white/60')}
             >
@@ -164,7 +122,7 @@ export default function ShareModal({ type, data, onClose }) {
               className="flex max-w-full items-center justify-center bg-white/[0.03]"
               style={{ width: previewW, height: previewH }}
             >
-              <span className="text-sm text-white/40">{rendering ? 'Rendering...' : 'Loading...'}</span>
+              <span className="text-sm text-white/40">{rendering ? 'Rendering…' : <button type="button" onClick={retry}>Retry preview</button>}</span>
             </div>
           )}
         </div>
@@ -173,7 +131,7 @@ export default function ShareModal({ type, data, onClose }) {
           {canShare && (
             <button
               onClick={share}
-              disabled={sharing}
+              disabled={sharing || !canvas}
               className="rounded-xl px-6 py-3 text-sm font-semibold text-[#08080f] disabled:opacity-60 transition-transform hover:-translate-y-0.5"
               style={{ background: 'linear-gradient(120deg,#a78bfa,#22d3ee)' }}
             >
@@ -183,7 +141,7 @@ export default function ShareModal({ type, data, onClose }) {
 
           <button
             onClick={download}
-            disabled={downloading}
+            disabled={downloading || !canvas}
             className={'rounded-xl px-6 py-3 text-sm font-semibold disabled:opacity-60 transition-transform hover:-translate-y-0.5 ' +
               (canShare
                 ? 'border border-white/15 bg-white/5 text-white/80 hover:bg-white/10'

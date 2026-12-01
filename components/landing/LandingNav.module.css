@@ -1,0 +1,128 @@
+.brand,
+.signIn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.signIn {
+  padding-inline: 12px;
+  color: #d9deeb;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: #e5ecfa;
+}
+
+.toggle[aria-expanded="true"] {
+  border-color: #354252;
+  background: #141b27;
+}
+
+.backdrop,
+.panel {
+  position: absolute;
+  top: 100%;
+}
+
+.backdrop {
+  inset-inline: 0;
+  height: 100vh;
+  height: 100dvh;
+  background: rgb(4 7 14 / 63%);
+  backdrop-filter: blur(3px);
+  touch-action: none;
+}
+
+.panel {
+  inset-inline: 16px;
+  z-index: 1;
+  margin-top: 4px;
+  /* The percentage is the height of the navigation bar above the panel. */
+  max-height: calc(100vh - 100% - 16px);
+  max-height: calc(100dvh - 100% - max(16px, env(safe-area-inset-bottom)));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #354355;
+  border-radius: 16px;
+  background: radial-gradient(ellipse at 0 0, #20243a, transparent 72%), #101722;
+  box-shadow: 0 18px 50px #01040c70;
+}
+
+.destinations {
+  margin: 0;
+  padding: 4px 18px 0;
+  list-style: none;
+}
+
+.destinations a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 51px;
+  padding: 0 5px;
+  color: #edf1fa;
+  font-size: 16px;
+  font-weight: 550;
+  line-height: 1.35;
+}
+
+.destinations li + li a {
+  border-top: 1px solid #2b3546;
+}
+
+.destinations a:hover,
+.signIn:hover {
+  color: #98ece5;
+}
+
+.chevron {
+  width: 7px;
+  height: 7px;
+  margin-right: 3px;
+  border: solid #93a6ba;
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+}
+
+.external {
+  color: #93a6ba;
+  line-height: 1;
+}
+
+.action {
+  padding: 13px 17px 15px;
+  border-top: 1px solid #354052;
+  background: #0c1420;
+}
+
+.action a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 48px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  color: #080e19;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.action a span { font-size: 16px; line-height: 1; }
+
+.signIn:focus-visible,
+.toggle:focus-visible,
+.brand:focus-visible,
+.panel a:focus-visible {
+  outline: 2px solid #9df5ed;
+  outline-offset: 2px;
+}

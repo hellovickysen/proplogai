@@ -252,20 +252,6 @@ function ProfileTab({ user, prefs }) {
         </button>
       </div>
 
-      {/* Reset onboarding checklist */}
-      <div className={card}>
-        <div className="mb-2 font-display text-base font-semibold">Getting Started Checklist</div>
-        <p className="mb-3 text-sm text-white/55">Show the onboarding checklist on your dashboard again.</p>
-        <button
-          onClick={() => {
-            try { localStorage.removeItem('pl_checklist_dismissed'); } catch {}
-            toast('Checklist restored — check your dashboard', 'success');
-          }}
-          className="rounded-xl border border-white/15 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white/70 hover:bg-white/10 transition-colors"
-        >
-          Show checklist
-        </button>
-      </div>
     </div>
   );
 }
@@ -452,9 +438,9 @@ export default function SettingsTabs({ user, prefs: initialPrefs, planAccess, su
 
   return (
     <div>
-      <div className="mb-6 flex gap-1 rounded-xl border border-white/10 bg-white/[0.03] p-1 overflow-x-auto">
+      <div aria-label="Settings sections" role="group" className="studio-tabs mb-6 flex gap-1 rounded-xl border border-white/10 bg-white/[0.03] p-1 overflow-x-auto">
         {tabs.map((t) => (
-          <button key={t.id} onClick={() => setTab(t.id)} className={'flex-1 whitespace-nowrap rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold transition-colors ' + (tab === t.id ? 'bg-white/10 text-white' : 'text-white/55 hover:text-white/70')}>
+          <button key={t.id} aria-pressed={tab === t.id} onClick={() => setTab(t.id)} className={'flex-1 whitespace-nowrap rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold transition-colors ' + (tab === t.id ? 'bg-white/10 text-white' : 'text-white/55 hover:text-white/70')}>
             {t.label}
           </button>
         ))}

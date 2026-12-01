@@ -139,30 +139,6 @@ main.flex-1 > * {
   transform: translateY(0);
 }
 
-.landing-card {
-  position: relative;
-  overflow: hidden;
-}
-
-.landing-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg, rgba(167, 139, 250, 0.11), rgba(34, 211, 238, 0.06));
-  opacity: 0;
-  transition: opacity 220ms ease;
-  pointer-events: none;
-}
-
-.landing-card:hover {
-  border-color: rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.045);
-}
-
-.landing-card:hover::before {
-  opacity: 1;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .hero-particle-canvas { display: none; }
   .gradient-shimmer, .cta-glow, .floating-card { animation: none; }

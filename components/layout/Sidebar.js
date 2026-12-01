@@ -69,6 +69,7 @@ export default function Sidebar({ email = '', fullName = '', avatarUrl = '', pla
         key={item.href}
         href={item.href}
         title={item.label}
+        aria-current={active ? 'page' : undefined}
         {...(item.tourId ? { 'data-tour': item.tourId } : {})}
         className={
           'flex items-center gap-2.5 rounded-xl whitespace-nowrap text-sm transition-all ' +

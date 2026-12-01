@@ -26,7 +26,7 @@ export default function CookieBanner() {
   if (!visible) return null;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-white/10 bg-[#0b0b14]/95 px-4 py-3 backdrop-blur-md sm:px-6">
+    <div className="landing-cookie-banner fixed bottom-0 left-0 right-0 z-50 border-t border-white/10 bg-[#0b0b14]/95 px-4 py-3 backdrop-blur-md sm:px-6">
       <div className="mx-auto flex max-w-4xl flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs leading-relaxed text-white/55">
           We use cookies to improve PropLogAI and measure site performance.

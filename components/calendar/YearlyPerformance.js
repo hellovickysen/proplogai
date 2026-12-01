@@ -1,4 +1,4 @@
-import { num } from '@/lib/stats';
+import { num, fmtCalendarPnl, pnlResult } from '@/lib/stats';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -27,21 +27,6 @@ export default function YearlyPerformance({ trades }) {
   }
 
   const sortedYears = [...years].sort((a, b) => b - a);
-
-  function pnlColor(v) {
-    if (v > 0) return 'text-emerald-400';
-    if (v < 0) return 'text-red-400';
-    return 'text-white/30';
-  }
-
-  function fmtPnl(v) {
-    if (v === 0) return '-';
-    const sign = v > 0 ? '+' : '';
-    const abs = Math.abs(v);
-    if (abs >= 10000) return sign + '$' + (v / 1000).toFixed(1).replace('.0', '') + 'K';
-    if (abs >= 1000) return sign + '$' + (v / 1000).toFixed(1) + 'K';
-    return sign + '$' + Math.round(v).toLocaleString('en-US');
-  }
 
   return (
     <div className="hidden sm:block mt-8">
@@ -87,8 +72,8 @@ export default function YearlyPerformance({ trades }) {
                       return (
                         <td key={m} className="py-4 text-center">
                           <div className={`flex flex-col items-center rounded-xl px-3 py-2.5 ${cell ? 'border border-white/8 bg-white/[0.03]' : ''}`}>
-                            <span className={`font-mono text-sm font-bold ${cell ? pnlColor(cell.pnl) : 'text-white/15'}`}>
-                              {cell ? fmtPnl(cell.pnl) : '-'}
+                            <span className={`font-mono text-sm font-bold ${cell ? pnlResult(cell.pnl).text : 'text-white/15'}`}>
+                              {cell ? fmtCalendarPnl(cell.pnl) : '-'}
                             </span>
                             <span className="font-mono text-[11px] text-white/30 mt-1">
                               {cell ? `${cell.count} trade${cell.count !== 1 ? 's' : ''}` : ' '}
@@ -99,8 +84,8 @@ export default function YearlyPerformance({ trades }) {
                     })}
                     <td className="px-4 py-4 text-center">
                       <div className="inline-flex flex-col items-center rounded-xl border border-cyan-400/15 bg-cyan-400/[0.05] px-4 py-2.5 min-w-[84px]">
-                        <span className={`font-mono text-sm font-bold ${pnlColor(ytdPnl)}`}>
-                          {fmtPnl(ytdPnl)}
+                        <span className={`font-mono text-sm font-bold ${pnlResult(ytdPnl).text}`}>
+                          {fmtCalendarPnl(ytdPnl)}
                         </span>
                         <span className="font-mono text-[11px] text-white/30 mt-1">
                           {ytdCount} trade{ytdCount !== 1 ? 's' : ''}

@@ -1,0 +1,137 @@
+/* This palette and motion apply only to the public homepage. */
+.trader-landing {
+  --ice: #82f3eb;
+  --lilac: #b99aff;
+  background: #07090f;
+  color: #f1f3fa;
+}
+.trader-landing > nav {
+  background: radial-gradient(ellipse at 50% 100%, #21203a 0, #0b0c15 45%, #080a12 80%);
+}
+@media (min-width: 640px) and (max-width: 939px) {
+  .trader-landing .landing-nav-wide { display: none; }
+  .trader-landing .landing-nav-compact { display: flex; }
+}
+.trader-landing :is(a, button):focus-visible {
+  outline: 2px solid #9df5ed;
+  outline-offset: 4px;
+}
+.trader-landing section[id] { scroll-margin-top: 16px; }
+.landing-page-controls { display: flex; flex-direction: column; }
+.landing-page-controls[data-floating="true"] {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 50;
+  pointer-events: none;
+}
+.landing-page-controls[data-floating="true"] > .landing-cookie-banner { position: static; pointer-events: auto; }
+.landing-back-to-top {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0 max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) 0;
+  padding: 0 15px;
+  border: 1px solid #587477;
+  border-radius: 999px;
+  background: #121e2a;
+  color: #e4f3f3;
+  box-shadow: 0 4px 18px #02060b66;
+  font-size: 13px;
+  font-weight: 600;
+  pointer-events: auto;
+}
+.back-to-top-arrow { color: var(--story-mint); font: 19px/1 var(--story-type); }
+.landing-back-to-top:hover { background: #1c303c; border-color: var(--story-mint); }
+@media (max-width: 1023px) {
+  .landing-back-to-top { width: 44px; padding: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.trader-landing:target) { scroll-behavior: smooth; }
+}
+.screen-detail,.product-frame figcaption small,.screen-stats dt {
+  font-family: var(--font-jetbrains-mono),ui-monospace,monospace;
+}
+.hero-primary,.hero-secondary {
+  display: inline-flex; justify-content: center; align-items: center; position: relative; overflow: hidden;
+  min-height: 48px; border-radius: 11px; padding: 11px 22px; font-size: 15px; font-weight: 700; line-height: 1.4;
+}
+.hero-primary { color: #080c16; }
+.hero-secondary { border: 1px solid #4b526d; background: #151a29d9; color: #e7effa; }
+.hero-secondary:hover { border-color: #91abca; background: #20283c; }
+.trader-landing [data-reveal],.trader-landing [data-reveal].is-visible {
+  opacity: 1; transform: none; transition-delay: 0s;
+}
+.trader-landing .cta-glow,.trader-landing .gradient-shimmer { animation: none; }
+.trader-landing .cta-glow { position: relative; isolation: isolate; overflow: hidden; }
+.trader-landing .cta-glow::after {
+  content: ''; pointer-events: none; position: absolute; inset: 0; opacity: 0;
+  background: linear-gradient(112deg,transparent 37%,#ffffff80 52%,transparent 65%);
+  transform: translateX(-115%);
+}
+.trader-landing #pricing {
+  background: radial-gradient(ellipse at 82% 50%,#1d354031,transparent 57%),#0d111b;
+  border-block: 1px solid #99b0dd12;
+}
+.trader-landing section h2 { letter-spacing: -.047em; }
+.billing-choice { display: inline-flex; gap: 3px; padding: 3px; border: 1px solid #66708480; background: #101521; margin-top: 9px; border-radius: 7px; }
+.billing-choice button { padding: 4px 9px; color: #aab8cc; border-radius: 4px; font-size: 11px; }
+.billing-choice button[aria-pressed=true] { color: #e9f8f8; background: #304153; }
+.elite-price { color: #abe4ee; }
+.product-frame {
+  --screen-accent: #89dcef; min-width: 0; position: relative; overflow: hidden; border-radius: 15px;
+  border: 1px solid #394759; background: linear-gradient(140deg,#1a2332,#10151f 58%);
+  box-shadow: 0 20px 42px #02050d5e,0 0 32px #5182c40d;
+}
+.product-frame[data-tone=violet] { --screen-accent: #c4adff; border-color: #493f60; background: linear-gradient(140deg,#222033,#121620 64%); }
+.product-frame[data-tone=mint] { --screen-accent: #90e7d3; border-color: #344b4e; }
+.product-frame::before {
+  content: ''; inset: 0 4% auto; position: absolute; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg,transparent,var(--screen-accent),transparent); opacity: .52;
+}
+.product-frame figcaption,.dialog-top {
+  display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #a1afd724;
+}
+.product-frame figcaption b { font-size: 13px; letter-spacing: -.025em; }
+.product-frame figcaption small { margin-left: auto; font-size: 9px; color: var(--screen-accent); }
+.screen-lights { display: inline-flex; gap: 3px; }
+.screen-lights i { height: 5px; width: 5px; border-radius: 50%; background: #5e6b86; }
+.screen-lights i:first-child { background: #9c83d7; }
+.screen-lights i:last-child { background: #72b3b0; }
+.screen-stats { display: flex; gap: 10%; padding: 13px 17px 0; margin: 0; }
+.screen-stats dt { font-size: 9px; color: #adbacd; }
+.screen-stats dd { font-size: clamp(19px,2.1vw,28px); font-weight: 700; letter-spacing: -.047em; }
+.screen-stats > div:first-child dd { color: var(--screen-accent); }
+.screen-open {
+  display: grid; place-items: center; margin: 12px; padding: 5px; cursor: zoom-in; position: relative;
+  overflow: hidden; border: 1px solid #8492ae32; border-radius: 7px; background: #090b13;
+}
+.product-image { width: 100%; height: auto; display: block; }
+.compact-screen .product-image { width: min(100%,320px); }
+.screen-zoom { position: absolute; right: 5px; bottom: 5px; padding: 0 5px; background: #17202eea; border: 1px solid #4c5c72; border-radius: 4px; line-height: 20px; color: #d6e1ef; }
+.screen-detail { margin: 0; padding: 0 16px 13px; font-size: 10px; line-height: 1.6; color: #b9c6d8; }
+.screen-dialog { position: fixed; inset: 0; width: max-content; max-width: 94vw; max-height: 88vh; margin: auto; padding: 0; border: 1px solid #586980; border-radius: 12px; background: #0b1019; color: #f0f4fb; }
+.screen-dialog::backdrop { background: #02050be8; }
+.dialog-top { justify-content: space-between; gap: 16px; font-size: 13px; background: #17202e; }
+.dialog-top button { padding: 5px 10px; border-radius: 6px; border: 1px solid #4b596c; }
+.dialog-pan { max-width: 92vw; overflow: auto; }
+.dialog-pan img { max-width: min(92vw,1160px); max-height: 71vh; width: auto; height: auto; margin: auto; }
+body:has(.screen-dialog[open]) { overflow: hidden; }
+@keyframes trade-shine { from { opacity: .7; transform: translateX(-110%); } to { opacity: .7; transform: translateX(110%); } }
+@media (hover: hover) and (pointer: fine) {
+  .trader-landing[data-motion=on] .cta-glow:hover::after { animation: trade-shine .64s ease-out; }
+  .trader-landing[data-motion=on] .product-frame:hover { border-color: var(--screen-accent); }
+}
+@media (max-width: 550px) {
+  .hero-primary,.hero-secondary { font-size: 12px; min-height: 43px; padding: 10px 12px; }
+  .screen-stats { padding-left: 12px; }
+  .product-frame figcaption { padding-inline: 11px; }
+  .screen-open { margin: 8px; padding: 3px; }
+  .dialog-pan img { max-width: none; max-height: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trader-landing .cta-glow::after { animation: none; }
+}

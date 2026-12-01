@@ -1,3 +1,4 @@
+import StudioSurface from '@/components/layout/StudioSurface';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import TradeForm from '@/components/trades/TradeForm';
@@ -37,12 +38,14 @@ export default async function NewTradePage() {
   }
 
   return (
-    <div className="px-4 py-6 sm:px-6 sm:py-8">
-      <div className="mb-6 flex items-center gap-3">
-        <Link href="/dashboard/trades" className="grid h-10 w-10 place-items-center rounded-lg border border-white/10 bg-white/5 text-white/60">&larr;</Link>
+    <StudioSurface kind="journal">
+      <div className="px-4 py-6 sm:px-6 sm:py-8">
+      <div className="studio-mast flex items-center gap-3">
+        <Link href="/dashboard/trades" aria-label="Back to trades" className="studio-back grid h-10 w-10 place-items-center rounded-lg border border-white/10 bg-white/5 text-white/60">&larr;</Link>
         <h1 className="font-display text-2xl font-bold">Log new trade</h1>
       </div>
       <TradeForm mode="create" prefs={prefs} setups={setups || []} accounts={tradeAccounts} activeAccountId={activeAccountId} />
     </div>
+    </StudioSurface>
   );
 }

@@ -1,3 +1,4 @@
+import StudioSurface from '@/components/layout/StudioSurface';
 import Link from 'next/link';
 import LandingFooter from '@/components/landing/LandingFooter';
 import LandingNav from '@/components/landing/LandingNav';
@@ -20,7 +21,8 @@ function Section({ title, children }) {
 
 export default function RefundPolicyPage() {
   return (
-    <>
+    <StudioSurface kind="reading">
+      <>
     <LandingNav />
     <div className="min-h-screen bg-[#07070b] text-white">
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
@@ -113,5 +115,6 @@ export default function RefundPolicyPage() {
       </div>
     </div>
     </>
+    </StudioSurface>
   );
 }

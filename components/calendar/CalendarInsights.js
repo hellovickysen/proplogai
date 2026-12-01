@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { num } from '@/lib/stats';
+import { num, fmtMoney, pnlResult, pnlTones } from '@/lib/stats';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const SHORT_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -73,7 +73,7 @@ function TradeWinGauge({ wins, losses, breakeven, total, winPct }) {
             <path
               d={`M ${cx - R} ${cy} A ${R} ${R} 0 0 1 ${cx + R} ${cy}`}
               fill="none"
-              stroke="#f87171"
+              stroke={pnlTones.loss.color}
               strokeWidth={STROKE}
               strokeLinecap="round"
               strokeDasharray={`${halfCirc} ${halfCirc}`}
@@ -99,7 +99,7 @@ function TradeWinGauge({ wins, losses, breakeven, total, winPct }) {
             <path
               d={`M ${cx - R} ${cy} A ${R} ${R} 0 0 1 ${cx + R} ${cy}`}
               fill="none"
-              stroke="#34d399"
+              stroke={pnlTones.gain.color}
               strokeWidth={STROKE}
               strokeLinecap="round"
               strokeDasharray={`${winLen} ${halfCirc}`}
@@ -113,28 +113,28 @@ function TradeWinGauge({ wins, losses, breakeven, total, winPct }) {
           <span className="font-display text-2xl font-bold text-white">{winPct}%</span>
         </div>
       </div>
-      {/* Count badges */}
-      <div className="mt-4 flex items-center gap-8">
-        <span className="grid h-9 w-9 place-items-center rounded-full bg-emerald-500/20 font-mono text-sm font-bold text-emerald-400">{wins}</span>
-        <span className="grid h-9 w-9 place-items-center rounded-full bg-white/10 font-mono text-sm font-bold text-white/50">{breakeven}</span>
-        <span className="grid h-9 w-9 place-items-center rounded-full bg-red-500/20 font-mono text-sm font-bold text-red-400">{losses}</span>
-      </div>
+      <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
+        {[
+          { label: 'Wins', count: wins, tone: pnlTones.gain },
+          { label: 'Break-even', count: breakeven, tone: pnlTones.flat },
+          { label: 'Losses', count: losses, tone: pnlTones.loss },
+        ].map(({ label, count, tone }) => (
+          <div key={label} className="flex flex-col items-center gap-1.5">
+            <dt className="order-2 text-[10px] text-slate-400">{label}</dt>
+            <dd className={'grid h-9 w-9 place-items-center rounded-full border font-mono text-sm font-bold ' + tone.surface + ' ' + tone.text}>{count}</dd>
+          </div>
+        ))}
+      </dl>
     </div>
   );
 }
 
 /* ─── Formatting helpers ───────────────────────────────────── */
 
-function fmtPnl(v) {
-  const n = num(v);
-  const sign = n >= 0 ? '+' : '-';
-  return sign + '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-
 function fmtCompact(v) {
   const n = num(v);
   const abs = Math.abs(n);
-  const sign = n >= 0 ? '+' : '-';
+  const sign = pnlResult(n).sign;
   if (abs >= 1000) return sign + '$' + (abs / 1000).toFixed(1) + 'K';
   return sign + '$' + abs.toFixed(2);
 }
@@ -325,7 +325,6 @@ export default function CalendarInsights({ monthTrades, allTrades }) {
   const data = useMemo(() => computeInsights(trades, view), [trades, view]);
   if (!data) return null;
 
-  const pnlColor = (v) => num(v) >= 0 ? 'text-emerald-400' : 'text-red-400';
   const avgLabel = data.isAllTime ? 'avg' : '';
 
   const cards = [
@@ -341,16 +340,16 @@ export default function CalendarInsights({ monthTrades, allTrades }) {
       label: 'Most Profitable',
       tooltip: data.isAllTime ? 'Day with highest average P&L per occurrence' : 'Day with highest total P&L this month',
       value: data.mostProfitable?.day || '—',
-      sub: data.mostProfitable ? fmtPnl(data.mostProfitable.pnl) : null,
-      subColor: data.mostProfitable ? pnlColor(data.mostProfitable.pnl) : null,
+      sub: data.mostProfitable ? fmtMoney(data.mostProfitable.pnl) : null,
+      subColor: data.mostProfitable ? pnlResult(data.mostProfitable.pnl).text : null,
       subSuffix: data.isAllTime && data.mostProfitable ? ` avg per ${data.mostProfitable.shortDay}` : null,
     },
     {
       label: 'Least Profitable',
       tooltip: data.isAllTime ? 'Day with lowest average P&L per occurrence' : 'Day with lowest total P&L this month',
       value: data.leastProfitable?.day || '—',
-      sub: data.leastProfitable ? fmtPnl(data.leastProfitable.pnl) : null,
-      subColor: data.leastProfitable ? pnlColor(data.leastProfitable.pnl) : null,
+      sub: data.leastProfitable ? fmtMoney(data.leastProfitable.pnl) : null,
+      subColor: data.leastProfitable ? pnlResult(data.leastProfitable.pnl).text : null,
       subSuffix: data.isAllTime && data.leastProfitable ? ` avg per ${data.leastProfitable.shortDay}` : null,
     },
     {
@@ -363,16 +362,16 @@ export default function CalendarInsights({ monthTrades, allTrades }) {
       label: 'Best Session',
       tooltip: data.isAllTime ? 'Session with highest average P&L' : 'Session with highest P&L this month',
       value: data.bestSession?.name || '—',
-      sub: data.bestSession ? fmtPnl(data.bestSession.pnl) : null,
-      subColor: data.bestSession ? pnlColor(data.bestSession.pnl) : null,
+      sub: data.bestSession ? fmtMoney(data.bestSession.pnl) : null,
+      subColor: data.bestSession ? pnlResult(data.bestSession.pnl).text : null,
       subSuffix: data.isAllTime ? ' avg' : null,
     },
     {
       label: 'Best Pair',
       tooltip: data.isAllTime ? 'Pair with highest average P&L' : 'Pair with highest P&L this month',
       value: data.bestPair?.name || '—',
-      sub: data.bestPair ? fmtPnl(data.bestPair.pnl) : null,
-      subColor: data.bestPair ? pnlColor(data.bestPair.pnl) : null,
+      sub: data.bestPair ? fmtMoney(data.bestPair.pnl) : null,
+      subColor: data.bestPair ? pnlResult(data.bestPair.pnl).text : null,
       subSuffix: data.isAllTime ? ' avg' : null,
     },
   ];
@@ -382,13 +381,13 @@ export default function CalendarInsights({ monthTrades, allTrades }) {
       label: 'Profit Factor',
       tooltip: 'Gross profits divided by gross losses. Above 1.0 means profitable overall.',
       value: data.profitFactor,
-      valueColor: Number(data.profitFactor) >= 1 ? 'text-emerald-400' : Number(data.profitFactor) > 0 ? 'text-red-400' : 'text-white',
+      valueColor: Number(data.profitFactor) >= 1 ? 'text-emerald-400' : Number(data.profitFactor) > 0 ? 'text-rose-400' : 'text-white',
     },
     {
       label: 'Trade Expectancy',
       tooltip: 'Average expected profit/loss per trade. Positive means your system is profitable.',
       value: fmtCompact(data.expectancy),
-      valueColor: pnlColor(data.expectancy),
+      valueColor: pnlResult(data.expectancy).text,
       sub: 'per trade',
     },
     {
@@ -420,7 +419,7 @@ export default function CalendarInsights({ monthTrades, allTrades }) {
       </div>
 
       {/* Row 1-2: Win Rate gauge + 6 cards */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {/* Win Rate gauge — spans 2 rows on desktop */}
         <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:row-span-2 flex flex-col items-center justify-center">
           <div className="flex w-full items-center">
@@ -458,7 +457,7 @@ export default function CalendarInsights({ monthTrades, allTrades }) {
       </div>
 
       {/* Row 3: Performance metrics */}
-      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="mt-3 grid grid-cols-2 gap-3 xl:grid-cols-4">
         {bottomCards.map((card) => (
           <div key={card.label} className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
             <div className="flex items-center">
@@ -468,8 +467,8 @@ export default function CalendarInsights({ monthTrades, allTrades }) {
 
             {card.label === 'Avg Win / Loss' ? (
               <div className="mt-2 space-y-1">
-                <div className="font-display text-lg font-bold text-emerald-400">{fmtCompact(data.avgWin)}</div>
-                <div className="font-display text-lg font-bold text-red-400">{fmtCompact(-data.avgLoss)}</div>
+                <div className={'font-display text-lg font-bold ' + pnlResult(data.avgWin).text}>{fmtCompact(data.avgWin)}</div>
+                <div className={'font-display text-lg font-bold ' + pnlResult(-data.avgLoss).text}>{fmtCompact(-data.avgLoss)}</div>
               </div>
             ) : card.label === 'Day Streak' ? (
               <div className="mt-2">
@@ -481,7 +480,7 @@ export default function CalendarInsights({ monthTrades, allTrades }) {
                       <span className="text-sm text-white/40">best win streak</span>
                     </div>
                     <div className="mt-1 flex items-baseline gap-2">
-                      <span className="font-display text-2xl font-bold text-red-400">{data.maxLossStreak}</span>
+                      <span className="font-display text-2xl font-bold text-rose-400">{data.maxLossStreak}</span>
                       <span className="text-sm text-white/40">worst loss streak</span>
                     </div>
                     {data.currentStreak > 0 && (
@@ -501,7 +500,7 @@ export default function CalendarInsights({ monthTrades, allTrades }) {
                       <span className="rounded-md bg-emerald-500/20 px-2 py-0.5 font-mono text-xs font-bold text-emerald-400">
                         {data.maxWinStreak}W
                       </span>
-                      <span className="rounded-md bg-red-500/20 px-2 py-0.5 font-mono text-xs font-bold text-red-400">
+                      <span className="rounded-md bg-rose-500/20 px-2 py-0.5 font-mono text-xs font-bold text-rose-400">
                         {data.maxLossStreak}L
                       </span>
                     </div>

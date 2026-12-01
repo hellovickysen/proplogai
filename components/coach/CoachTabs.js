@@ -1,34 +1,28 @@
-"use client";
+'use client';
 
-const TABS = [
-  { id: 'overview', label: 'Overview', icon: '◎' },
-  { id: 'analysis', label: 'Trade Analysis', icon: '✦' },
-  { id: 'review', label: 'Monthly Review', icon: '📊' },
-  { id: 'playbook', label: 'Growth Plan', icon: '📋' },
+const tabs = [
+  ['overview', 'Overview'], ['analysis', 'Trade analysis'], ['review', 'Reviews'], ['playbook', 'Growth plan'],
 ];
 
-export default function CoachTabs({ active, onChange }) {
-  return (
-    <div className="flex gap-1 rounded-xl border border-white/10 bg-white/[0.02] p-1">
-      {TABS.map((tab) => {
-        const className =
-          'flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-all ' +
-          (active === tab.id
-            ? 'bg-white/10 text-white'
-            : 'text-white/45 hover:bg-white/[0.04] hover:text-white/70');
-        const content = (
-          <>
-            <span className="text-xs">{tab.icon}</span>
-            <span className="hidden sm:inline">{tab.label}</span>
-          </>
-        );
+export default function CoachTabs({ active, onChange, interactive }) {
+  function handleKey(event, index) {
+    let next;
+    switch (event.key) {
+      case 'ArrowRight': next = (index + 1) % tabs.length; break;
+      case 'ArrowLeft': next = (index + tabs.length - 1) % tabs.length; break;
+      case 'Home': next = 0; break;
+      case 'End': next = tabs.length - 1; break;
+      default: return;
+    }
+    event.preventDefault();
+    onChange(tabs[next][0], true);
+  }
 
-        return (
-          <button key={tab.id} type="button" onClick={() => onChange(tab.id)} className={className}>
-            {content}
-          </button>
-        );
-      })}
-    </div>
-  );
+  return <div className="coach-tabs" role="tablist" aria-label="Coach sections">
+    {tabs.map(([id, label], index) => <button key={id} type="button" role="tab" disabled={!interactive}
+      id={'coach-tab-' + id} aria-controls={'coach-panel-' + id} aria-selected={active === id}
+      tabIndex={active === id ? 0 : -1} onKeyDown={event => handleKey(event, index)} onClick={() => onChange(id)}>
+      {label}
+    </button>)}
+  </div>;
 }

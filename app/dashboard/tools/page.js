@@ -1,3 +1,4 @@
+import StudioSurface from '@/components/layout/StudioSurface';
 import ToolCard from '@/components/tools/ToolCard';
 
 export const metadata = { title: 'Tools | PropLogAI' };
@@ -24,7 +25,8 @@ const TOOLS = [
 
 export default function ToolsPage() {
   return (
-    <div className="min-h-screen p-4 md:p-8">
+    <StudioSurface kind="tools">
+      <div className="min-h-screen p-4 md:p-8">
       <div className="mx-auto max-w-6xl">
         <header className="mb-8">
           <h1 className="font-display text-2xl font-bold text-white md:text-3xl">
@@ -42,5 +44,6 @@ export default function ToolsPage() {
         </div>
       </div>
     </div>
+    </StudioSurface>
   );
 }

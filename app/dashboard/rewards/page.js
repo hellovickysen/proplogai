@@ -1,3 +1,4 @@
+import StudioSurface from '@/components/layout/StudioSurface';
 import { createClient } from '@/lib/supabase/server';
 import RewardsTabs from '@/components/rewards/RewardsTabs';
 
@@ -42,11 +43,13 @@ export default async function RewardsPage({ searchParams }) {
   const initialTab = searchParams?.tab === 'partners' ? 'partners' : 'refer';
 
   return (
-    <RewardsTabs
+    <StudioSurface kind="account">
+      <RewardsTabs
       initialTab={initialTab}
       referral={{ code: refCode?.code || null, referrals: referrals || [], balance: prefs?.referral_balance || 0 }}
       affiliate={affiliate}
       userEmail={user.email || ''}
     />
+    </StudioSurface>
   );
 }

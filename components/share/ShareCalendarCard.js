@@ -1,5 +1,6 @@
 'use client';
 
+import { fmtCalendarPnl, pnlResult } from '@/lib/stats';
 import { forwardRef } from 'react';
 
 const LOGO_MARK =
@@ -16,18 +17,9 @@ var MONO = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation M
 /* Poppins stack — matches the app's next/font display face; used for the share header */
 var POPPINS = "'Poppins', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 
-function fmtPnlShort(v) {
-  if (v === 0) return '$0';
-  const sign = v < 0 ? '-' : '+';
-  const abs = Math.abs(v);
-  if (abs >= 10000) return sign + '$' + (abs / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
-  if (abs >= 1000) return sign + '$' + (abs / 1000).toFixed(1) + 'K';
-  return sign + '$' + Math.round(abs);
-}
-
 function fmtPnlHeader(v) {
   if (v === 0) return '$0';
-  const sign = v < 0 ? '-' : '+';
+  const sign = pnlResult(v).sign;
   const abs = Math.abs(v);
   if (abs >= 100000) return sign + '$' + (abs / 1000).toFixed(0) + 'K';
   if (abs >= 1000) return sign + '$' + (abs / 1000).toFixed(2).replace(/0$/, '').replace(/\.$/, '') + 'K';
@@ -111,14 +103,11 @@ const ShareCalendarCard = forwardRef(function ShareCalendarCard(
     monthlyPnl != null
       ? monthlyPnl
       : Object.values(byDay).reduce(function (s, e) { return s + e.net; }, 0);
-  var isWin = totalPnl >= 0;
+  var accentColor = pnlResult(totalPnl).color;
 
-  var accentColor = isWin ? '#34d399' : '#f87171';
-  var accentGlow = isWin ? 'rgba(52,211,153,0.25)' : 'rgba(248,113,113,0.2)';
-  var secondaryGlow = isWin ? 'rgba(34,211,238,0.15)' : 'rgba(251,191,36,0.12)';
-  var accentGradient = isWin
-    ? 'linear-gradient(120deg, #34d399, #22d3ee)'
-    : 'linear-gradient(120deg, #f87171, #fbbf24)';
+  var accentGlow = accentColor + '40';
+  var secondaryGlow = accentColor + '24';
+  const accentGradient = 'linear-gradient(115deg, #b1a3ff, #80dfdf)';
 
   /* ── layout sizing ── */
   var pad = isSquare ? 20 : 24;
@@ -138,7 +127,7 @@ const ShareCalendarCard = forwardRef(function ShareCalendarCard(
       style={{
         width: w,
         height: h,
-        background: '#07070b',
+        background: '#0b1422',
         color: '#fff',
         position: 'relative',
         overflow: 'hidden',
@@ -326,9 +315,7 @@ const ShareCalendarCard = forwardRef(function ShareCalendarCard(
                       var cellBg = 'rgba(255,255,255,0.02)';
                       if (e) {
                         var intensity = Math.min(0.35, 0.1 + Math.abs(e.net) / 2500);
-                        cellBg = e.net >= 0
-                          ? 'rgba(34, 197, 94, ' + intensity + ')'
-                          : 'rgba(239, 68, 68, ' + intensity + ')';
+                        cellBg = pnlResult(e.net).color + Math.round(intensity * 255).toString(16).padStart(2, '0');
                       }
 
                       return (
@@ -369,11 +356,11 @@ const ShareCalendarCard = forwardRef(function ShareCalendarCard(
                                   fontSize: isSquare ? 14 : 14,
                                   fontWeight: 700,
                                   fontFamily: POPPINS,
-                                  color: e.net >= 0 ? '#34d399' : '#f87171',
+                                  color: pnlResult(e.net).color,
                                   whiteSpace: 'nowrap', lineHeight: 1,
                                 }}
                               >
-                                {fmtPnlShort(e.net)}
+                                {fmtCalendarPnl(e.net)}
                               </div>
                               <div
                                 style={{
@@ -433,14 +420,12 @@ const ShareCalendarCard = forwardRef(function ShareCalendarCard(
                       color:
                         ws.count === 0
                           ? 'rgba(255,255,255,0.2)'
-                          : ws.net >= 0
-                          ? '#34d399'
-                          : '#f87171',
+                          : pnlResult(ws.net).color,
                       lineHeight: 1.3,
                       marginTop: 2,
                     }}
                   >
-                    {ws.count === 0 ? '$0' : fmtPnlShort(ws.net)}
+                    {ws.count === 0 ? '$0' : fmtCalendarPnl(ws.net)}
                   </div>
                   <div
                     style={{

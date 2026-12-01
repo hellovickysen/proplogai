@@ -21,9 +21,24 @@ async function getCtx() {
 
 const VALID_CATEGORIES = ['payout', 'challenge_pass', 'funded', 'other'];
 
+function savedTrophy(id) {
+  revalidatePath('/dashboard/trophies');
+  revalidatePath('/dashboard/prop-expenses');
+  return { ok: true, id };
+}
+
 export async function createTrophy(payload) {
   const { supabase, user } = await getCtx();
   if (!user) return { error: 'Not signed in.' };
+
+  const draftId = typeof payload.draft_id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(payload.draft_id) ? payload.draft_id : null;
+  // A lost response can be retried after the last Basic slot was filled.
+  if (draftId) {
+    const { data: previous, error } = await supabase.from('trophies').select('id, file_url')
+      .eq('user_id', user.id).eq('id', draftId).maybeSingle();
+    if (error) return { error: 'Could not check the previous save. Please retry.', keepFile: true };
+    if (previous) return previous.file_url === payload.file_url ? savedTrophy(previous.id) : { error: 'Choose the certificate again.' };
+  }
 
   // Plan-based trophy limit check
   const access = await getUserAccess(supabase, user);
@@ -41,7 +56,8 @@ export async function createTrophy(payload) {
   const firmName = sanitize(payload.firm_name, 100);
   if (!firmName) return { error: 'Prop firm name is required.' };
 
-  const { error } = await supabase.from('trophies').insert({
+  const { data, error } = await supabase.from('trophies').insert({
+    ...(draftId ? { id: draftId } : {}),
     user_id: user.id,
     title,
     category: VALID_CATEGORIES.includes(payload.category) ? payload.category : 'other',
@@ -51,13 +67,19 @@ export async function createTrophy(payload) {
     trophy_date: payload.trophy_date || null,
     is_public: false,
     share_id: null,
-  });
+  }).select('id').single();
 
-  if (error) return { error: error.message };
+  if (error) {
+    // A concurrent retry may already have stored this very same draft.
+    if (draftId && error.code === '23505') {
+      const { data: saved } = await supabase.from('trophies').select('id')
+        .eq('id', draftId).eq('user_id', user.id).eq('file_url', payload.file_url).maybeSingle();
+      if (saved) return savedTrophy(saved.id);
+    }
+    return { error: error.message, keepFile: !error.code || error.code === '23505' };
+  }
 
-  revalidatePath('/dashboard/trophies');
-  revalidatePath('/dashboard/prop-expenses');
-  return { ok: true };
+  return savedTrophy(data.id);
 }
 
 export async function deleteTrophy(id) {

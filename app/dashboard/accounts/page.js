@@ -1,3 +1,4 @@
+import StudioSurface from '@/components/layout/StudioSurface';
 import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 import { getUserAccess } from '@/lib/plans';
@@ -49,11 +50,12 @@ export default async function AccountsPage() {
   const allAccountsStats = { totalPnl, tradeCount: totalTradeCount };
 
   return (
-    <div className="px-4 py-6 sm:px-6 sm:py-8">
-      <div className="mb-6">
+    <StudioSurface kind="account">
+      <div className="px-4 py-6 sm:px-6 sm:py-8">
+      <header className="studio-mast">
         <h1 className="font-display text-2xl font-bold">Accounts</h1>
         <p className="mt-1 text-sm text-white/40">Manage your prop firm trading accounts</p>
-      </div>
+      </header>
 
       <BlurGate feature="multi_account" access={planAccess}>
         <AccountManager
@@ -64,5 +66,6 @@ export default async function AccountsPage() {
         />
       </BlurGate>
     </div>
+    </StudioSurface>
   );
 }

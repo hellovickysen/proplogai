@@ -1,3 +1,4 @@
+import { fmtMoneyCompact, pnlResult } from '@/lib/stats';
 import { ImageResponse } from 'next/og';
 import { createClient } from '@/lib/supabase/server';
 
@@ -8,15 +9,6 @@ export const contentType = 'image/png';
 
 const MARK = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><polygon points="22,42 50,49 50,75 22,69" fill="#08080f"/><polygon points="78,42 50,49 50,75 78,69" fill="#08080f"/><polyline points="50,49 63,39 74,27" fill="none" stroke="#08080f" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="74" cy="27" r="4.5" fill="#08080f"/></svg>';
 const MARK_URI = 'data:image/svg+xml;base64,' + btoa(MARK);
-
-function fmtMoney(v) {
-  const n = Number(v) || 0;
-  const abs = Math.abs(n);
-  const sign = n < 0 ? '-' : '+';
-  if (abs >= 1000000) return sign + '$' + (abs / 1000000).toFixed(1) + 'M';
-  if (abs >= 10000) return sign + '$' + (abs / 1000).toFixed(1) + 'K';
-  return sign + '$' + abs.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
 
 export default async function OGImage({ params }) {
   const code = params.code;
@@ -71,7 +63,7 @@ export default async function OGImage({ params }) {
   const wins = tradeList.filter((t) => (Number(t.pnl) || 0) > 0).length;
   const winRate = totalTrades > 0 ? Math.round((wins / totalTrades) * 100) : 0;
   const totalPayout = payoutList.reduce((a, p) => a + (Number(p.amount) || 0), 0);
-  const pnlColor = totalPnl >= 0 ? '#34d399' : '#f87171';
+  const pnlColor = pnlResult(totalPnl).color;
 
   return new ImageResponse(
     (
@@ -123,8 +115,8 @@ export default async function OGImage({ params }) {
               flexDirection: 'column',
               flex: 1,
               borderRadius: 20,
-              border: `1px solid ${totalPnl >= 0 ? 'rgba(52,211,153,0.25)' : 'rgba(248,113,113,0.25)'}`,
-              background: totalPnl >= 0 ? 'rgba(52,211,153,0.06)' : 'rgba(248,113,113,0.06)',
+              border: `1px solid ${pnlColor}40`,
+              background: pnlColor + '10',
               padding: 32,
             }}
           >
@@ -132,7 +124,7 @@ export default async function OGImage({ params }) {
               Total P&L
             </div>
             <div style={{ fontSize: 52, fontWeight: 700, color: pnlColor, marginTop: 8 }}>
-              {fmtMoney(totalPnl)}
+              {fmtMoneyCompact(totalPnl)}
             </div>
           </div>
 
@@ -192,8 +184,8 @@ export default async function OGImage({ params }) {
               <div style={{ fontSize: 14, color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase', letterSpacing: 2 }}>
                 Payouts
               </div>
-              <div style={{ fontSize: 52, fontWeight: 700, color: '#34d399', marginTop: 8 }}>
-                {fmtMoney(totalPayout)}
+              <div style={{ fontSize: 52, fontWeight: 700, color: pnlResult(totalPayout).color, marginTop: 8 }}>
+                {fmtMoneyCompact(totalPayout)}
               </div>
             </div>
           )}

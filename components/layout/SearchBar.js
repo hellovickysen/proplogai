@@ -1,5 +1,6 @@
 "use client";
 
+import { pnlResult } from '@/lib/stats';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 
@@ -191,7 +192,7 @@ export default function SearchBar({ planAccess }) {
   function formatPnl(pnl) {
     if (pnl == null) return null;
     const val = Number(pnl);
-    const sign = val >= 0 ? '+' : '-';
+    const sign = pnlResult(val).sign;
     return `${sign}$${Math.abs(val).toFixed(0)}`;
   }
 
@@ -199,7 +200,7 @@ export default function SearchBar({ planAccess }) {
   const showDropdown = open && query.trim().length > 0;
 
   return (
-    <div ref={wrapRef} className="relative flex-1 max-w-[600px] mx-auto hidden sm:block">
+    <div ref={wrapRef} className="relative min-w-0 flex-1 max-w-[600px] mx-auto hidden sm:block">
       {/* Search input */}
       <div className="relative">
         <svg className="absolute left-3 top-1/2 -translate-y-1/2 text-white/25 pointer-events-none" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -213,9 +214,9 @@ export default function SearchBar({ planAccess }) {
           onFocus={() => { if (query.trim()) setOpen(true); }}
           onKeyDown={handleKeyDown}
           placeholder="Search trades, journal, setups… or ask a question"
-          className="w-full h-9 bg-white/[0.04] border border-white/[0.08] rounded-[10px] pl-9 pr-14 font-[Poppins] text-[13px] text-white placeholder:text-white/25 outline-none transition-all focus:border-violet-400/40 focus:bg-white/[0.06] focus:shadow-[0_0_0_3px_rgba(167,139,250,0.08)]"
+          className="w-full h-9 bg-white/[0.04] border border-white/[0.08] rounded-[10px] pl-9 pr-2 lg:pr-14 font-[Poppins] text-[13px] text-white placeholder:text-white/25 outline-none transition-all focus:border-violet-400/40 focus:bg-white/[0.06] focus:shadow-[0_0_0_3px_rgba(167,139,250,0.08)]"
         />
-        <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex gap-1">
+        <div className="absolute right-2.5 top-1/2 -translate-y-1/2 hidden gap-1 lg:flex">
           <kbd className="font-mono text-[9px] px-1.5 py-0.5 rounded bg-white/[0.06] border border-white/[0.08] text-white/25">⌘K</kbd>
         </div>
       </div>
@@ -344,7 +345,7 @@ export default function SearchBar({ planAccess }) {
                             </div>
                             {item.pnl != null && (
                               <span className={`flex-shrink-0 font-mono text-[11px] font-medium ${
-                                Number(item.pnl) >= 0 ? 'text-emerald-400' : 'text-red-400'
+                                pnlResult(item.pnl).text
                               }`}>
                                 {formatPnl(item.pnl)}
                               </span>

@@ -15,13 +15,13 @@ export default function ShareCard({ report }) {
     canvas.height = H;
 
     // Background
-    ctx.fillStyle = '#07070b';
+    ctx.fillStyle = '#0b1422';
     ctx.fillRect(0, 0, W, H);
 
     // Gradient accent bar
     const grad = ctx.createLinearGradient(0, 0, W, 0);
-    grad.addColorStop(0, '#a78bfa');
-    grad.addColorStop(1, '#22d3ee');
+    grad.addColorStop(0, '#b1a3ff');
+    grad.addColorStop(1, '#80dfdf');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, 6);
 

@@ -43,7 +43,7 @@ export default function GlobalError({ error, reset }) {
     <html lang="en">
       <body
         style={{
-          backgroundColor: "#07070b",
+          background: "radial-gradient(ellipse at 75% 10%, #1a2940, #0a101c 62%)",
           color: "#fff",
           fontFamily: "Poppins, system-ui, sans-serif",
           margin: 0,

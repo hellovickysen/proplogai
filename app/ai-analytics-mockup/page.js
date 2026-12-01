@@ -1,8 +1,6 @@
 "use client";
 
 import {
-  createContext,
-  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -14,10 +12,19 @@ import {
   buildMockPeriodAnalytics,
   buildPeriodAnalyticsFromTrades,
 } from "./mock-analytics-adapter.mjs";
+import Link from "next/link";
 import PerformanceHistory from "@/components/analytics/PerformanceHistory";
 import PerformanceTable from "@/components/analytics/PerformanceTable";
 import { loggedSetupStatus } from "@/app/api/ai-analytics/local-data/rule-evidence.mjs";
-const IntroMotionContext = createContext(false);
+import WorkspaceParticles from "@/components/dashboard/WorkspaceParticles";
+import "./analytics-workspace.css";
+
+const analyticsViews = [
+  ["overview", "Overview"],
+  ["days", "Weekdays"],
+  ["setups", "Setups"],
+  ["performance", "Performance"],
+];
 const INTRO_SESSION_KEY = "proplogai:ai-analytics:intro-v1";
 const PERIOD_SESSION_KEY = "proplogai:ai-analytics:period-v1";
 const REPORTING_TIME_ZONE = "Asia/Kolkata";
@@ -574,41 +581,6 @@ function getSetupsForPeriod(period, analytics) {
 
 const sortByEvidence = compareSetupEvidence;
 
-function AnimatedNumber({ value, prefix = "", suffix = "", duration = 1050 }) {
-  const valueRef = useRef(null);
-  const animate = useContext(IntroMotionContext);
-
-  useEffect(() => {
-    const element = valueRef.current;
-    if (!element) return undefined;
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const formatter = new Intl.NumberFormat("en-US");
-    const renderValue = (number) => {
-      element.textContent = `${prefix}${formatter.format(number)}${suffix}`;
-    };
-    if (!animate || reducedMotion) {
-      renderValue(value);
-      return undefined;
-    }
-    let frameId;
-    const start = performance.now();
-    const advanceNumber = (now) => {
-      const progress = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      renderValue(Math.round(value * eased));
-      if (progress < 1) frameId = requestAnimationFrame(advanceNumber);
-    };
-    frameId = requestAnimationFrame(advanceNumber);
-    return () => cancelAnimationFrame(frameId);
-  }, [animate, duration, prefix, suffix, value]);
-
-  return (
-    <span ref={valueRef} aria-label={`${prefix}${value}${suffix}`}>
-      {prefix}{animate ? 0 : value}{suffix}
-    </span>
-  );
-}
-
 function Panel({ children, className = "", ...props }) {
   return (
     <section
@@ -699,165 +671,68 @@ function PillTabs({ value, onChange, items, textSize = "text-xs" }) {
   );
 }
 
-function PeriodSelect({ value, onChange, className = "" }) {
+function PeriodSelect({ value, onChange }) {
   return (
     <select
-      aria-label="Analytics period"
       value={value}
       onChange={(event) => onChange(event.target.value)}
-      className={`max-w-full rounded-lg border border-white/25 bg-[#0b111b] px-3 py-2 text-xs text-white/80 sm:px-4 sm:py-2.5 sm:text-sm ${className}`}
+      className="max-w-full"
     >
-      <option value="all">▣ All time</option>
-      <option value="thisMonth">▣ {periodProfiles.thisMonth.label}</option>
-      <option value="thisWeek">▣ This week</option>
-      <option value="lastWeek">▣ Last week</option>
-      <option value="lastMonth">▣ {periodProfiles.lastMonth.label}</option>
+      <option value="all">All time</option>
+      <option value="thisMonth">{periodProfiles.thisMonth.label}</option>
+      <option value="thisWeek">This week</option>
+      <option value="lastWeek">Last week</option>
+      <option value="lastMonth">{periodProfiles.lastMonth.label}</option>
     </select>
   );
 }
 
-function Ring({ value, delta, provisional = false }) {
+function DisciplineScore({ value, delta, provisional }) {
+  const available = Number.isFinite(value);
   return (
-    <div className="analytics-gauge analytics-ring-enter relative grid h-[222px] w-[222px] shrink-0 place-items-center rounded-full">
-      <svg viewBox="0 0 222 222" className={`absolute inset-0 h-full w-full ${kpiValueTone(value)}`} aria-hidden="true">
-        <defs>
-          <linearGradient id="disciplineRingGradient" gradientUnits="userSpaceOnUse" x1="35" y1="190" x2="190" y2="20">
-            <stop stopColor="currentColor" stopOpacity=".65" />
-            <stop offset="1" stopColor="currentColor" />
-          </linearGradient>
-        </defs>
-        <circle
-          cx="111"
-          cy="111"
-          r="103"
-          fill="none"
-          stroke="#25303d"
-          strokeWidth="15"
-          strokeLinecap="round"
-          pathLength="360"
-          strokeDasharray="254 106"
-          strokeDashoffset="-120"
-        />
-        <circle
-          cx="111"
-          cy="111"
-          r="103"
-          fill="none"
-          stroke="url(#disciplineRingGradient)"
-          strokeWidth="15"
-          strokeLinecap="round"
-          pathLength="360"
-          strokeDasharray={Number.isFinite(value) ? `${254 * Math.max(0, Math.min(100, value)) / 100} 360` : "0 360"}
-          strokeDashoffset="-120"
-        />
-      </svg>
-      <div className="relative grid h-[86%] w-[86%] place-items-center rounded-full bg-[#0b111b] text-center">
-        <div>
-          <div className={`font-mono text-[68px] font-bold leading-none tracking-[-.06em] ${kpiValueTone(value)}`}>
-            {Number.isFinite(value) ? <AnimatedNumber value={value} /> : <span aria-label="Insufficient rule evidence">—</span>}
-          </div>
-          <div className="mt-1 text-xs tracking-wide text-white/55">
-            DISCIPLINE / 100
-          </div>
-          {provisional && <div className="mt-2 text-[10px] font-medium text-violet-300">Provisional score</div>}
-          <PeriodDelta delta={delta} />
-        </div>
+    <Panel className="ws-an-score">
+      <div className={`ws-an-ring ${kpiValueTone(value)}`}>
+        <svg viewBox="0 0 104 104" aria-hidden="true">
+          <circle cx="52" cy="52" r="46" className="ws-an-ring-track" />
+          <circle cx="52" cy="52" r="46" pathLength="100" stroke="currentColor"
+            strokeDasharray={`${available ? Math.max(0, Math.min(100, value)) : 0} 100`} />
+        </svg>
+        <div><strong>{available ? value : "—"}</strong><small>out of 100</small></div>
       </div>
-    </div>
+      <div className="ws-an-score-copy">
+        <h2>Discipline score</h2>
+        {provisional && <span className="ws-an-provisional">Provisional score</span>}
+        <p>{available ? "Based on the rule checks and setup evidence in your journal." : "More rule evidence is needed to calculate this score."}</p>
+        <PeriodDelta delta={delta} />
+      </div>
+    </Panel>
   );
 }
-function ComplianceDome({ data }) {
+
+function SetupExecution({ data }) {
   const segments = setupComposition(data);
+  const labels = ["Followed", "Partial", "Not followed", "Needs review"];
+  const deltas = [data.cleanDelta, data.partialDelta, data.notFollowedDelta, data.needsEvidenceDelta];
   return (
-    <div className="analytics-gauge relative mx-auto h-[195px] w-full min-w-0 max-w-[430px] shrink-0 overflow-hidden sm:h-auto sm:min-h-[215px] sm:aspect-[300/160] sm:justify-self-center sm:shrink">
-      <svg
-        viewBox="0 0 300 160"
-        className="absolute inset-x-0 top-0 h-[78%] w-full"
-        aria-label={`${data.totalTrades} total trades: ${data.clean} setups fully followed, ${data.partial || 0} partially followed, ${data.notFollowed} not followed, and ${data.needsEvidence} need setup review`}
-      >
-        <path
-          className="analytics-arc-draw"
-          pathLength="1"
-          d="M30 130 A120 120 0 0 1 270 130"
-          fill="none"
-          stroke="#23303d"
-          strokeWidth="12"
-          strokeLinecap="round"
-        />
-        <path
-          className="analytics-arc-draw analytics-arc-delay-1"
-          pathLength="1"
-          d="M30 130 A120 120 0 0 1 246 57"
-          fill="none"
-          stroke="url(#dome)"
-          strokeWidth="12"
-          strokeLinecap="round"
-        />
-        <path
-          className="analytics-arc-draw analytics-arc-delay-2"
-          pathLength="1"
-          d="M257 70 A120 120 0 0 1 270 130"
-          fill="none"
-          stroke="#f45b72"
-          strokeOpacity=".75"
-          strokeWidth="12"
-          strokeLinecap="round"
-        />
-        <path d="M40 130 A110 110 0 0 1 260 130" fill="none" stroke="#91a0ba" strokeOpacity=".38" strokeWidth="1" strokeDasharray="3 4" />
-
-        <g stroke="#4f78bd" strokeOpacity=".55" strokeWidth="1">
-          <path d="M82 72v8m-4-4h8" />
-          <path d="M150 42v9m-4.5-4.5h9" />
-          <path d="M218 71v8m-4-4h8" />
-          <path d="M62 91v37" strokeDasharray="3 4" strokeOpacity=".35" />
-          <path d="M238 91v37" strokeDasharray="3 4" strokeOpacity=".35" />
-        </g>
-        <defs>
-          <linearGradient id="dome">
-            <stop stopColor="#7c5cff" />
-            <stop offset="1" stopColor="#40c8e9" />
-          </linearGradient>
-        </defs>
-      </svg>
-      <div className="absolute inset-x-0 top-[36%] -translate-y-1/2 text-center sm:top-[40%]">
-        <div className="font-mono text-[30px] font-bold leading-none sm:text-[38px]"><AnimatedNumber value={data.totalTrades} /></div>
-        <div className="mt-1 text-sm text-white/60 sm:mt-2 sm:text-base">Total trades</div>
-        <div className="mt-1 flex justify-center">
-          <PeriodDelta delta={data.totalTradesDelta} sentiment="neutral" compact />
-        </div>
+    <Panel className="ws-an-execution">
+      <div className="ws-an-panel-head">
+        <h2>Setup execution</h2>
+        <div className="ws-an-trade-count">{data.totalTrades} {data.totalTrades === 1 ? "trade" : "trades"} <PeriodDelta delta={data.totalTradesDelta} sentiment="neutral" compact /></div>
       </div>
-      <div className="absolute inset-x-0 top-[55%] flex justify-center sm:top-[58%]">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-300/15 bg-slate-300/[0.05] px-2 py-1 text-[9px] leading-none text-slate-300/75">
-          {data.partial > 0 && <><span className="text-amber-300">Partial <b className="font-mono"><AnimatedNumber value={data.partial} /></b></span><span aria-hidden="true">·</span></>}
-          Needs setup review <b className="font-mono text-slate-200"><AnimatedNumber value={data.needsEvidence} /></b>
-          <PeriodDelta delta={data.needsEvidenceDelta} sentiment="neutral" compact />
-        </span>
+      <div className="ws-an-composition" aria-hidden="true">
+        {segments.map(({share}, i) => <span key={labels[i]} data-part={i} style={{width: share + "%"}} />)}
       </div>
-      <div className="absolute inset-x-[7%] top-[63.4%] grid grid-cols-2 items-start gap-4 sm:inset-x-[7%]">
-        <div className="min-w-0 text-left">
-          <div className="flex h-9 items-center gap-1.5 sm:h-10">
-            <PeriodDelta delta={data.cleanDelta} compact />
-            <b className="font-mono text-[27px] leading-none text-[#7ee45f] sm:text-[31px]"><AnimatedNumber value={data.clean} /></b>
-
+      <dl className="ws-an-legend">
+        {segments.map(({count, percent}, i) => (
+          <div key={labels[i]}>
+            <dt><i aria-hidden="true" data-part={i} />{labels[i]}</dt>
+            <dd><b>{count}</b><span>{percent}%</span>
+              <PeriodDelta delta={deltas[i]} sentiment={i === 0 ? "auto" : i === 2 ? (deltas[i] < 0 ? "positive" : "negative") : "neutral"} compact />
+            </dd>
           </div>
-          <span className="mb-1 block font-mono text-[10px] leading-none text-[#7ee45f]/75">({segments[0].percent}%)</span>
-          <span className="block text-xs leading-tight text-white/60 sm:text-sm">Setup followed</span>
-        </div>
-        <div className="min-w-0 text-right">
-          <div className="flex h-9 items-center justify-end gap-1.5 sm:h-10">
-            <b className="font-mono text-[27px] leading-none text-rose-400 sm:text-[31px]"><AnimatedNumber value={data.notFollowed} /></b>
-
-            <PeriodDelta
-              delta={data.notFollowedDelta}
-              sentiment={data.notFollowedDelta < 0 ? "positive" : "negative"}
-              compact
-            />
-          </div>
-          <span className="mb-1 block font-mono text-[10px] leading-none text-rose-400/75">({segments[2].percent}%)</span>
-          <span className="block text-xs leading-tight text-white/60 sm:text-sm">Not followed</span>
-        </div>
-      </div>
-    </div>
+        ))}
+      </dl>
+    </Panel>
   );
 }
 
@@ -1384,7 +1259,7 @@ function MiniDayChart({ onExplore, analytics }) {
     <Panel className="flex min-h-[330px] min-w-0 flex-1 flex-col p-4">
       <div className="flex items-start justify-between gap-3">
         <h2 className="text-base font-semibold leading-5">Setup adherence &amp; win rate by weekday</h2>
-        <button onClick={onExplore} className="shrink-0 rounded-lg border border-violet-400 px-2.5 py-1.5 text-xs text-violet-300 hover:bg-violet-500/10">EDGE →</button>
+        <button onClick={onExplore} className="shrink-0 rounded-lg border border-violet-400 px-2.5 py-1.5 text-xs text-violet-300 hover:bg-violet-500/10">Explore weekdays →</button>
       </div>
       <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-white/65">
         {series.map((item) => <span key={item.key} className="inline-flex items-center gap-1.5"><i className="h-2 w-2 rounded-sm" style={{ backgroundColor: item.color }} aria-hidden="true" />{item.label}</span>)}
@@ -1482,7 +1357,7 @@ function OutcomeBreakdown({ summary }) {
   );
 }
 
-function Overview({ setTab, onViewSetups, data, period, analytics, accountScope }) {
+function Overview({ onViewDays, onViewSetups, data, period, analytics, accountScope }) {
   const [activeHelp, setActiveHelp] = useState(null);
   const [activeFrequency, setActiveFrequency] = useState("one");
   const selectedFrequency = analytics.frequency.rows.find((row) => row.key === activeFrequency) || analytics.frequency.rows[0];
@@ -1493,31 +1368,21 @@ function Overview({ setTab, onViewSetups, data, period, analytics, accountScope 
     focus: "After every losing trade, check the very next trade on that account in the same day—including the 2nd, 3rd and later trades. It counts as disciplined when the setup was fully followed and lot size stayed within the applicable Rulebook limit. Its profit or loss does not change the result. Percentage = disciplined follow-ups ÷ follow-ups with enough evidence × 100. Stopping after a loss is shown separately and excluded. Uses execution times when available, otherwise saved log order.",
   };
 
-  if (analytics.trades.length === 0) return <Panel className="p-6"><h2 className="text-xl font-semibold">No completed trades in {periodProfiles[period].label.toLowerCase()}</h2><p className="mt-2 text-sm text-white/55">Choose another period to review your logged trades and analytics.</p></Panel>;
   return (
     <div className="space-y-3">
-      <div className="grid gap-3 min-[1120px]:grid-cols-[1.08fr_.95fr]">
-        <Panel className="grid min-h-[300px] grid-cols-1 items-start gap-6 px-5 py-5 min-[900px]:grid-cols-2">
-          <div className="flex h-full w-full flex-col items-center border-b border-white/15 pb-6 text-center min-[900px]:justify-self-center min-[900px]:border-b-0 min-[900px]:border-r min-[900px]:pb-0">
-            <Ring value={data.discipline} delta={data.disciplineDelta} provisional={analytics.summary.disciplineProvisional} />
-            <p className="mt-4 text-sm text-white/65">
-              Based on rule adherence — not P&amp;L.
-            </p>
-          </div>
-          <ComplianceDome data={data} />
-          <p className="col-span-full -mt-3 text-center text-[10px] leading-4 text-white/40 sm:text-left">
-            Setup counts come from the saved green, orange, and No Setup tags—not P&amp;L. {analytics.summary.needsEvidence} trades still need a setup review. Rule adherence measures completed rule checks; behavioural rules still need their own evidence.
-          </p>
-        </Panel>
-        <div className="grid grid-rows-[1fr_auto] gap-3">
-          <Panel className="grid min-h-[190px] grid-cols-2 gap-x-0 gap-y-5 px-3 py-5 sm:grid-cols-4">
+      <div className="ws-an-summary">
+        <DisciplineScore value={data.discipline} delta={data.disciplineDelta} provisional={analytics.summary.disciplineProvisional} />
+        <SetupExecution data={data} />
+      </div>
+      <div className="ws-an-measures">
+          <Panel className="ws-an-kpis" aria-label="Discipline measures">
             {data.kpis.map(({ label, value, type, delta }) => (
               <div key={label} className="analytics-kpi relative flex flex-col items-center border-l border-white/20 px-3 first:border-0">
                 <button type="button" aria-label={"How " + label + " is calculated"} aria-expanded={activeHelp === type} aria-controls="analytics-kpi-help" onKeyDown={(event) => { if (event.key === "Escape") setActiveHelp(null); }} onClick={() => setActiveHelp(activeHelp === type ? null : type)} className="absolute right-1 top-0 inline-flex h-6 w-6 items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"><span className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-full border border-white/30 text-[9px] leading-none text-white/50 hover:border-cyan-300 hover:text-cyan-200">?</span></button>
                 <KpiIcon type={type}/>
-                <div className="mt-2 min-h-[40px] text-center text-sm text-white/75">{label}</div>
+                <div className="ws-an-kpi-label">{label}</div>
                 <div className={`mt-1 font-mono text-[30px] font-semibold leading-none ${kpiValueTone(value)}`}>
-                  {Number.isFinite(value) ? <AnimatedNumber value={value} suffix="%" /> : <span aria-label="Not enough evidence">—</span>}
+                  {Number.isFinite(value) ? value + "%" : <span aria-label="Not enough evidence">—</span>}
                 </div>
                 <PeriodDelta delta={delta} percent />
                 {type === "shield" && analytics.summary.ruleCheckCounts && <p className="mt-2 text-center text-[10px] leading-4 text-white/50">{analytics.summary.ruleCheckCounts.followed} / {analytics.summary.ruleCheckCounts.checked} checks followed{analytics.summary.retrospectiveRuleChecks > 0 && <span className="mt-1 block text-violet-300">Includes retrospective checks</span>}</p>}
@@ -1529,17 +1394,14 @@ function Overview({ setTab, onViewSetups, data, period, analytics, accountScope 
             ))}
           </Panel>
 
-          <Panel className="min-w-0 min-h-[117px] px-3 py-3 sm:px-6">
-            <p className="mb-2 border-b border-white/15 pb-2 text-center text-sm text-white/70">
-              Historical outcomes · not used in Discipline score
-            </p>
-            <div className="overflow-x-auto"><div className="grid min-w-[300px] grid-cols-[1.2fr_.8fr_1.1fr]">
+          <Panel className="ws-an-outcomes">
+            <h2>Historical outcomes</h2>
+            <div className="ws-an-outcome-metrics">
               <HistoricalMetric icon="pnl" label="Net P&L" value={data.outcomes.pnl} tone={analytics.summary.netPnl < 0 ? "text-rose-400" : analytics.summary.netPnl > 0 ? "text-emerald-400" : "text-white/70"} />
               <HistoricalMetric icon="wins" label="Win rate" value={data.outcomes.winRate} />
               <HistoricalMetric icon="drawdown" label="Max drawdown" value={data.outcomes.drawdown} tone="text-rose-400" />
-            </div></div>
+            </div>
           </Panel>
-        </div>
       </div>
       {activeHelp && <aside id="analytics-kpi-help" role="note" className="analytics-panel rounded-xl border border-cyan-400/25 bg-[#0b111b] p-4 text-sm leading-6 text-white/70" onKeyDown={(event) => { if (event.key === "Escape") setActiveHelp(null); }}>
         <div className="flex items-start justify-between gap-4"><div><p className="font-semibold text-cyan-200">{data.kpis.find((item) => item.type === activeHelp)?.label}</p><p className="mt-2">{helpText[activeHelp]}</p><p className="mt-3 text-xs text-white/55">Colour ranges: <span className="text-rose-400">29% and below</span> · <span className="text-sky-300">30–49%</span> · <span className="text-orange-400">50–69%</span> · <span className="text-emerald-400">70% and above</span>.</p></div><button type="button" aria-label="Close metric explanation" onClick={() => setActiveHelp(null)} className="shrink-0 rounded px-2 py-1 text-white/60 hover:bg-white/10">×</button></div>
@@ -1548,7 +1410,7 @@ function Overview({ setTab, onViewSetups, data, period, analytics, accountScope 
       <div className="grid items-stretch gap-3 min-[980px]:grid-cols-[1.15fr_1fr] min-[1600px]:grid-cols-[.94fr_1.02fr]">
         <div className="contents min-[1600px]:flex min-[1600px]:min-w-0 min-[1600px]:flex-col min-[1600px]:gap-3">
           <div className="order-1 min-w-0 min-[980px]:col-span-2"><Frequency period={period} analytics={analytics} activeFrequency={activeFrequency} setActiveFrequency={setActiveFrequency} /></div>
-          <div className="order-3 flex min-w-0 flex-col min-[1600px]:flex-1"><MiniDayChart onExplore={() => setTab("EDGE")} analytics={analytics} /></div>
+          <div className="order-3 flex min-w-0 flex-col min-[1600px]:flex-1"><MiniDayChart onExplore={onViewDays} analytics={analytics} /></div>
         </div>
         <div className="contents min-[1600px]:flex min-[1600px]:min-w-0 min-[1600px]:flex-col min-[1600px]:gap-3">
           <div className="order-2 min-w-0 min-[980px]:col-span-2"><SetupTable onViewAll={onViewSetups} period={period} analytics={analytics} /></div>
@@ -1672,6 +1534,7 @@ function DayBars({ metric, active, setActive, period, daysData }) {
                   {formatDayBarValue(item.value, metric)}
                 </span>
                 {Number.isFinite(item.value) && <span
+                  data-series={metric === "Historical P&L" ? undefined : item.key}
                   className={`analytics-bar-rise w-full rounded-t ${item.barTone}`}
                   style={{
                     height: `${Math.max(4, (Math.abs(item.value) / max) * 68)}%`,
@@ -1781,13 +1644,12 @@ function DayEdge({ period, analytics }) {
   const fullDay = { Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday" }[active];
   const rankedSessions = [...detail.sessions].filter((session) => session.name !== "Unassigned" && session.trades >= 10).sort((a, b) => b.winRate - a.winRate);
   const strongestSession = rankedSessions[0];
-  if (periodAnalytics.trades.length === 0) return <Panel className="p-6"><h1 className="text-xl font-semibold">No completed trades in {periodProfiles[period].label.toLowerCase()}</h1><p className="mt-2 text-sm text-white/55">Choose another period to compare weekdays and sessions.</p></Panel>;
 
   return (
     <div>
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Day-of-week behaviour</h1>
+          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Day-of-week behaviour</h2>
           <p className="mt-2 text-sm text-white/50">See when your execution is most consistent — without turning past outcomes into trading advice.</p>
         </div>
         <span className="w-fit shrink-0 whitespace-nowrap rounded-full border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-white/55">{periodProfiles[period].label}</span>
@@ -1917,22 +1779,21 @@ function SetupEdge({ period, analytics }) {
     (activePage - 1) * pageSize,
     activePage * pageSize,
   );
-  if (analytics.trades.length === 0) return <Panel className="p-6"><h1 className="text-xl font-semibold">No completed trades in {periodProfiles[period].label.toLowerCase()}</h1><p className="mt-2 text-sm text-white/55">Choose another period to review your setups.</p></Panel>;
 
   return (
     <div>
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
             Setup analysis
-          </h1>
+          </h2>
           <p className="mt-2 max-w-3xl text-sm text-white/50">
             Compare execution consistency across logged setups. Historical
             outcomes remain separate context and do not determine quality.
           </p>
         </div>
         <span className="w-fit shrink-0 whitespace-nowrap rounded-full border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-white/55">
-          {periodSetups.length} logged setups · {periodProfiles[period].label}
+          {periodSetups.length} logged {periodSetups.length === 1 ? "setup" : "setups"} · {periodProfiles[period].label}
         </span>
       </div>
 
@@ -2100,29 +1961,6 @@ function SetupEdge({ period, analytics }) {
           </div>
         </div>
       </Panel>
-    </div>
-  );
-}
-
-function Edge({ view, onChangeView, period, analytics, accountScope }) {
-  return (
-    <div>
-      <div className="mb-5 inline-flex max-w-full flex-wrap gap-1 rounded-xl border border-white/10 bg-white/[0.025] p-1">
-        {[['days', 'Day analysis'], ['setups', 'Setup analysis'], ['performance', 'Performance']].map(
-          ([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={view === value}
-              onClick={() => onChangeView(value)}
-              className={`rounded-lg px-3 py-2 text-xs font-medium transition sm:px-4 ${view === value ? "bg-violet-500/20 text-violet-200" : "text-white/50 hover:text-white/80"}`}
-            >
-              {label}
-            </button>
-          ),
-        )}
-      </div>
-      {view === "performance" ? <PerformanceTable trades={analytics.trades} scope={accountScope} periodLabel={periodProfiles[period].label} /> : view === "setups" ? <SetupEdge period={period} analytics={analytics} /> : <DayEdge period={period} analytics={analytics} />}
     </div>
   );
 }
@@ -2319,11 +2157,16 @@ function Coach({ analytics, period }) {
 
 export default function AIAnalyticsMockup() {
   const [mounted, setMounted] = useState(false),
-    [tab, setTab] = useState("Overview"),
-    [edgeView, setEdgeView] = useState("days"),
+    [view, setView] = useState("overview"),
     [period, setPeriod] = useState("all"),
     [introActive, setIntroActive] = useState(false),
     [accountAnalytics, setAccountAnalytics] = useState({ status: "loading", trades: [], setupNames: [], accountScope: "all accounts", error: null });
+  const viewNav = useRef(null);
+  function openDetail(nextView) {
+    setIntroActive(false);
+    setView(nextView);
+    viewNav.current?.querySelector('[data-view="' + nextView + '"]')?.focus();
+  }
   useEffect(() => {
     let hasPlayed = false;
     try {
@@ -2364,6 +2207,7 @@ export default function AIAnalyticsMockup() {
             trades: payload.trades || [],
             setupNames: payload.setupNames || [],
             accountScope: payload.accountScope || "all accounts",
+            accountName: payload.accountName,
             error: null,
           });
         }
@@ -2385,109 +2229,63 @@ export default function AIAnalyticsMockup() {
   const periodAnalytics = useMemo(
     () => accountAnalytics.status === "ready"
       ? buildPeriodAnalyticsFromTrades(accountAnalytics.trades, period, undefined, accountAnalytics.setupNames)
-      : buildMockPeriodAnalytics(period),
+      : null,
     [accountAnalytics, period],
   );
   const overviewData = useMemo(
-    () => buildOverviewData(period, periodAnalytics),
+    () => periodAnalytics ? buildOverviewData(period, periodAnalytics) : null,
     [period, periodAnalytics],
   );
-  if (!mounted || accountAnalytics.status === "loading")
-    return (
-      <div
-        className="min-h-full bg-[#07101a]"
-        aria-label="Loading AI Analytics mockup"
-      />
-    );
+  if (!mounted || accountAnalytics.status === "loading") return (
+    <div className="ws-page ws-an-status" role="status"><h1>AI Analytics</h1><p>Loading your trade history…</p></div>
+  );
   if (accountAnalytics.status === "error") return (
-    <div className="min-h-full bg-[#07101a] p-6 text-[#f4f6fb]">
-      <div className="mx-auto max-w-xl rounded-xl border border-amber-300/25 bg-amber-300/[0.05] p-5">
-        <h1 className="text-xl font-semibold">Account analytics could not load</h1>
-        <p className="mt-2 text-sm text-white/60">{accountAnalytics.error}</p>
-        <button type="button" onClick={() => window.location.reload()} className="mt-4 rounded-lg border border-white/20 px-3 py-2 text-sm hover:bg-white/5">Retry</button>
-      </div>
+    <div className="ws-page ws-an-status">
+      <h1>AI Analytics</h1>
+      <div role="alert"><h2>Account analytics could not load</h2><p>{accountAnalytics.error}</p></div>
+      <button type="button" className="ws-primary" onClick={() => window.location.reload()}>Retry</button>
     </div>
   );
+  const visibleView = periodAnalytics.trades.length ? view : "empty";
+  const hasOtherPeriods = accountAnalytics.trades.length > 0 && period !== "all";
   return (
-    <IntroMotionContext.Provider value={introActive}>
-    <div className={`ai-analytics-motion min-h-full w-full min-w-0 max-w-full overflow-x-hidden bg-[#07101a] text-[#f4f6fb] ${introActive ? "ai-analytics-intro" : ""}`}>
-      <header className="sticky top-0 z-10 border-b border-white/10 bg-[#07101a]/95 backdrop-blur">
-        <div className="flex h-[60px] items-center justify-between gap-4 px-4 sm:px-7">
-          <nav
-            className="flex"
-            aria-label="AI Analytics sections"
-          >
-            <div className="flex gap-3 sm:gap-7">
-              {["Overview", "EDGE"].map((item) => (
-                <button
-                  key={item}
-                  onClick={() => {
-                    setIntroActive(false);
-                    setTab(item);
-                    if (item === "EDGE") setEdgeView("days");
-                  }}
-                  className={`relative whitespace-nowrap px-2 py-5 text-sm transition sm:px-3 sm:text-base ${tab === item ? "text-white" : "text-white/60 hover:text-white/80"}`}
-                >
-                  {item}
-                  {tab === item && <i className="absolute inset-x-0 bottom-0 h-[3px] rounded-t bg-gradient-to-r from-violet-500 to-cyan-400" />}
-                </button>
-              ))}
-            </div>
-          </nav>
-          <PeriodSelect value={period} onChange={handlePeriodChange} className="hidden sm:block" />
+    <div className={`ws-page ws-analytics ai-analytics-motion ${introActive ? "ai-analytics-intro" : ""}`}>
+      <header className="ws-hero ws-an-hero">
+        <WorkspaceParticles />
+        <div className="ws-hero-copy">
+          <p className="ws-account"><i aria-hidden="true" />{accountAnalytics.accountName || "All accounts"}</p>
+          <h1>AI Analytics</h1>
+          <p className="ws-an-scope">{periodAnalytics.trades.length} completed {periodAnalytics.trades.length === 1 ? "trade" : "trades"} in this period</p>
         </div>
+        <label className="ws-an-period">Reporting period
+          <PeriodSelect value={period} onChange={handlePeriodChange} />
+        </label>
       </header>
-      <main className="w-full min-w-0 max-w-full px-4 pb-0 pt-6 sm:px-6">
-        {tab === "Overview" && (
-          <>
-            <div className="mb-4 flex flex-col items-start gap-3 sm:block">
-              <div className="min-w-0">
-                <h1 className="text-[38px] font-bold leading-tight tracking-tight">
-                  AI Analytics
-                </h1>
-                <p className="mt-1 text-base text-white/60">
-                  Your trading discipline, clearly explained.
-                </p>
-                <p className="mt-2 text-[11px] text-cyan-300/75">Account logs · {accountAnalytics.trades.length} completed trades for {accountAnalytics.accountScope}</p>
-              </div>
-              <PeriodSelect value={period} onChange={handlePeriodChange} className="self-end sm:hidden" />
-            </div>
-            <Overview
-              data={overviewData}
-              analytics={periodAnalytics}
-              accountScope={accountAnalytics.accountScope}
-              period={period}
-              setTab={(item) => {
-                setIntroActive(false);
-                setTab(item);
-                if (item === "EDGE") setEdgeView("days");
-              }}
-              onViewSetups={() => {
-                setIntroActive(false);
-                setEdgeView("setups");
-                setTab("EDGE");
-              }}
-            />
-          </>
+      <nav ref={viewNav} className="ws-an-views" aria-label="AI Analytics sections">
+        {analyticsViews.map(([key, label]) => (
+          <button key={key} type="button" data-view={key} aria-pressed={view === key}
+            onClick={() => { setIntroActive(false); setView(key); }}>{label}</button>
+        ))}
+      </nav>
+      <div className="ws-an-content">
+        {visibleView === "empty" && (
+          <Panel className="ws-an-empty">
+            <h2>{hasOtherPeriods ? "No completed trades in this period" : "No completed trades yet"}</h2>
+            <p>{hasOtherPeriods ? "Choose another reporting period to see your logged trades." : "Log a trade with a result to start tracking your discipline and performance."}</p>
+            {hasOtherPeriods ? (
+              <button type="button" className="ws-an-action" onClick={() => handlePeriodChange("all")}>View all time →</button>
+            ) : <Link className="ws-an-action" href="/dashboard/trades">Open trade log →</Link>}
+          </Panel>
         )}
-        {tab === "EDGE" && (
-          <>
-            <div className="mb-4 flex justify-end sm:hidden">
-              <PeriodSelect value={period} onChange={handlePeriodChange} />
-            </div>
-            <Edge
-              view={edgeView}
-              accountScope={accountAnalytics.accountScope}
-              period={period}
-              analytics={periodAnalytics}
-              onChangeView={(view) => {
-                setIntroActive(false);
-                setEdgeView(view);
-              }}
-            />
-          </>
+        {visibleView === "overview" && (
+          <Overview data={overviewData} analytics={periodAnalytics} accountScope={accountAnalytics.accountScope}
+            period={period} onViewDays={() => openDetail("days")} onViewSetups={() => openDetail("setups")} />
         )}
-      </main>
+        {visibleView === "days" && <DayEdge period={period} analytics={periodAnalytics} />}
+        {visibleView === "setups" && <SetupEdge period={period} analytics={periodAnalytics} />}
+        {visibleView === "performance" && <PerformanceTable trades={periodAnalytics.trades} scope={accountAnalytics.accountScope} periodLabel={periodProfiles[period].label} />}
+
+      </div>
       <style jsx global>{`
         .ai-analytics-motion .analytics-panel {
           transition: border-color 240ms ease, box-shadow 240ms ease, transform 240ms ease;
@@ -2611,6 +2409,5 @@ export default function AIAnalyticsMockup() {
         }
       `}</style>
     </div>
-    </IntroMotionContext.Provider>
   );
 }

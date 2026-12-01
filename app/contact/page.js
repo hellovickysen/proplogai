@@ -1,3 +1,4 @@
+import StudioSurface from '@/components/layout/StudioSurface';
 import Link from 'next/link';
 import LandingFooter from '@/components/landing/LandingFooter';
 import LandingNav from '@/components/landing/LandingNav';
@@ -11,7 +12,8 @@ const gradientBtn = { background: 'linear-gradient(120deg,#a78bfa,#22d3ee)' };
 
 export default function ContactPage() {
   return (
-    <>
+    <StudioSurface kind="marketing">
+      <>
     <LandingNav />
     <div className="min-h-screen bg-[#07070b] text-white">
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
@@ -82,5 +84,6 @@ export default function ContactPage() {
     </div>
     <LandingFooter />
     </>
+    </StudioSurface>
   );
 }

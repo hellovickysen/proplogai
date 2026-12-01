@@ -10,9 +10,9 @@ const tone = cents => cents > 0 ? "text-emerald-400" : cents < 0 ? "text-rose-40
 
 function ResultCells({ row }) {
   return <>
+    <td className={`whitespace-nowrap px-4 py-4 text-right tabular-nums ${row.trades ? tone(row.pnlCents) : "text-white/40"}`}>{row.trades ? money(row.pnlCents) : "—"}</td>
     <td className="px-4 py-4 text-right tabular-nums">{row.trades}<span className="mt-1 block whitespace-nowrap text-[11px] font-normal text-white/45">{row.wins}W · {row.losses}L · {row.breakEven}BE</span></td>
     <td className="px-4 py-4 text-right tabular-nums">{percent(row.winRate)}</td>
-    <td className={`whitespace-nowrap px-4 py-4 text-right tabular-nums ${row.trades ? tone(row.pnlCents) : "text-white/40"}`}>{row.trades ? money(row.pnlCents) : "—"}</td>
     <td className="px-4 py-4 text-right tabular-nums">{percent(row.winDayRate)}<span className="mt-1 block whitespace-nowrap text-[11px] font-normal text-white/45">{row.winDays} / {row.tradedDays} traded days</span></td>
   </>;
 }
@@ -55,7 +55,7 @@ export default function PerformanceTable({ trades, scope = "All accounts", perio
     <div role="region" aria-label="Performance breakdown table" tabIndex={0} className="analytics-table-scrollbar mt-3 overflow-x-auto rounded-xl border border-white/10" style={{ containerType: "inline-size" }}>
       <table className="w-full min-w-[640px] border-separate border-spacing-0 text-sm">
         <caption className="sr-only">{mode} performance for {mode === "Monthly" ? selectedYear : selectedMonth}, {periodLabel}, {scope}</caption>
-        <thead><tr className="text-xs font-normal text-white/50"><th scope="col" className="sticky left-0 z-10 border-b border-white/10 bg-[#0b111b] px-4 py-4 text-left font-normal">{mode === "Monthly" ? "Month" : "Week"}</th>{["Trades", "Win rate", "Net P&L", "Win days %"].map(label => <th scope="col" key={label} className="whitespace-nowrap border-b border-white/10 px-4 py-4 text-right font-normal">{label}</th>)}</tr></thead>
+        <thead><tr className="text-xs font-normal text-white/50"><th scope="col" className="sticky left-0 z-10 border-b border-white/10 bg-[#0b111b] px-4 py-4 text-left font-normal">{mode === "Monthly" ? "Month" : "Week"}</th>{["Net P&L", "Trades", "Win rate", "Win days %"].map(label => <th scope="col" key={label} className="whitespace-nowrap border-b border-white/10 px-4 py-4 text-right font-normal">{label}</th>)}</tr></thead>
         <tbody>{result.rows.map(row => {
           const label = mode === "Monthly" ? performanceMonthLabel(row.key) : `${row.label} · ${row.detail} ${selectedYear}`;
           const id = `performance-details-${mode.toLowerCase()}-${row.key}`;

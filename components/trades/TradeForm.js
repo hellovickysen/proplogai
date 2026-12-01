@@ -1,5 +1,6 @@
 "use client";
 
+import { fmtMoney, pnlResult } from '@/lib/stats';
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -76,7 +77,7 @@ function TimeframeDropdown({ value, onChange, labelCls, fieldCls }) {
   );
 }
 
-export default function TradeForm({ mode = 'create', tradeId = null, initial = null, prefs = null, setups = null, accounts = [], activeAccountId = null, previewJournal = null, hideButtons = false, onSaveError = null }) {
+export default function TradeForm({ mode = 'create', tradeId = null, initial = null, prefs = null, setups = null, accounts = [], activeAccountId = null, previewJournal = null, hideButtons = false, onDirtyChange, onSaveError = null }) {
   const router = useRouter();
 
   // Resolve initial setup_ids from setup_ids array, or single setup_id, or empty
@@ -191,7 +192,7 @@ export default function TradeForm({ mode = 'create', tradeId = null, initial = n
       const existing = prefs?.custom_emotions || [];
       if (existing.includes(name)) { toast.error('Already exists'); setQuickSaving(false); return; }
       const updated = [...existing, name];
-      const { error: err } = await supabase.from('user_preferences').update({ custom_emotions: updated }).eq('user_id', user.id);
+      const { error: err } = await supabase.from('user_preferences').upsert({ user_id: user.id, custom_emotions: updated }, { onConflict: 'user_id' });
       if (err) throw err;
       setLocalEmotions(prev => [...prev, name]);
       setNewEmotionName('');
@@ -214,7 +215,7 @@ export default function TradeForm({ mode = 'create', tradeId = null, initial = n
       const existing = prefs?.custom_tags || [];
       if (existing.includes(name)) { toast.error('Already exists'); setQuickSaving(false); return; }
       const updated = [...existing, name];
-      const { error: err } = await supabase.from('user_preferences').update({ custom_tags: updated }).eq('user_id', user.id);
+      const { error: err } = await supabase.from('user_preferences').upsert({ user_id: user.id, custom_tags: updated }, { onConflict: 'user_id' });
       if (err) throw err;
       setLocalTags(prev => [...prev, name]);
       setNewTagName('');
@@ -568,6 +569,7 @@ export default function TradeForm({ mode = 'create', tradeId = null, initial = n
 
   const pnlNum = Number(form.pnl);
   const hasPnl = form.pnl !== '' && Number.isFinite(pnlNum);
+  const result = pnlResult(form.pnl);
   const previewEmotions = mode === 'edit' ? (previewJournal?.emotions || []) : emotions;
   const previewTags = mode === 'edit' ? (previewJournal?.tags || []) : tradeTags;
   const assignedAccount = accounts.find((account) => account.id === form.account_id);
@@ -578,7 +580,15 @@ export default function TradeForm({ mode = 'create', tradeId = null, initial = n
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
       <div className="space-y-6">
-        <form onSubmit={onSubmit} id="trade-form" className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-6">
+        <form
+          id="trade-form"
+          onSubmit={onSubmit}
+          onChange={onDirtyChange ? () => onDirtyChange(true) : undefined}
+          onClick={onDirtyChange ? (event) => {
+            if (event.target.closest('button[type="button"]')) onDirtyChange(true);
+          } : undefined}
+          className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-6"
+        >
           {assignedAccount && (
             <div className="mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-violet-400/20 bg-violet-500/[0.06] px-3 py-1.5">
               <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: assignedAccount.color || '#a78bfa' }} />
@@ -609,14 +619,14 @@ export default function TradeForm({ mode = 'create', tradeId = null, initial = n
                   <button
                     type="button"
                     onClick={() => set('direction', 'long')}
-                    className={'flex-1 rounded-lg border px-3 py-3 text-sm font-semibold ' + (form.direction === 'long' ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-300' : 'border-white/10 bg-black/30 text-white/50')}
+                    className={'flex-1 rounded-lg border px-3 py-3 text-sm font-semibold ' + (form.direction === 'long' ? 'border-cyan-400/50 bg-cyan-500/15 text-cyan-200' : 'border-white/10 bg-black/30 text-white/50')}
                   >
                     &#9650; Long
                   </button>
                   <button
                     type="button"
                     onClick={() => set('direction', 'short')}
-                    className={'flex-1 rounded-lg border px-3 py-3 text-sm font-semibold ' + (form.direction === 'short' ? 'border-red-400/50 bg-red-500/15 text-red-300' : 'border-white/10 bg-black/30 text-white/50')}
+                    className={'flex-1 rounded-lg border px-3 py-3 text-sm font-semibold ' + (form.direction === 'short' ? 'border-violet-400/50 bg-violet-500/15 text-violet-200' : 'border-white/10 bg-black/30 text-white/50')}
                   >
                     &#9660; Short
                   </button>
@@ -963,7 +973,7 @@ export default function TradeForm({ mode = 'create', tradeId = null, initial = n
             </div>
           )}
 
-          {error ? <p className="mt-4 text-sm text-red-400">{error}</p> : null}
+          {error ? <p role="alert" className="mt-4 text-sm text-red-400">{error}</p> : null}
 
           {!hideButtons && (
           <div className="mt-6 flex gap-3">
@@ -981,7 +991,7 @@ export default function TradeForm({ mode = 'create', tradeId = null, initial = n
         <div className="font-mono text-xs uppercase tracking-wider text-white/55">Preview</div>
         <div className="mt-3 font-display text-lg font-bold">
           {form.pair}{' '}
-          <span className={'ml-1 text-xs ' + (form.direction === 'long' ? 'text-emerald-400' : 'text-red-400')}>{form.direction.toUpperCase()}</span>
+          <span className={'ml-1 text-xs ' + (form.direction === 'long' ? 'text-cyan-200' : 'text-violet-200')}>{form.direction.toUpperCase()}</span>
         </div>
         {selectedSetups.length > 0 && (
           <div className="mt-2 space-y-1">
@@ -1005,11 +1015,11 @@ export default function TradeForm({ mode = 'create', tradeId = null, initial = n
             })}
           </div>
         )}
-        <div className={'mt-4 font-display text-3xl font-bold ' + (hasPnl ? (pnlNum >= 0 ? 'text-emerald-400' : 'text-red-400') : 'text-white/50')}>
-          {hasPnl ? (pnlNum >= 0 ? '+' : '-') + '$' + Math.abs(pnlNum).toLocaleString() : '$0.00'}
+        <div className={'mt-4 font-display text-3xl font-bold ' + result.text}>
+          {fmtMoney(form.pnl)}
         </div>
 
-        <div className="mt-4 font-mono text-xs text-white/55">{hasPnl ? (pnlNum >= 0 ? 'Win' : 'Loss') : 'Enter P&L to preview'}</div>
+        <div className="mt-4 font-mono text-xs text-white/55">{hasPnl ? result.label : 'Enter P&L to preview'}</div>
 
         {previewEmotions.length > 0 && (
           <div className="mt-4 flex flex-wrap gap-1">

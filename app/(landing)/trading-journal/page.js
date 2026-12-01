@@ -1,3 +1,4 @@
+import StudioSurface from '@/components/layout/StudioSurface';
 import Link from 'next/link';
 import LandingNav from '@/components/landing/LandingNav';
 import LandingFooter from '@/components/landing/LandingFooter';
@@ -61,8 +62,9 @@ export default function TradingJournalPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#07070b] text-white">
-      <LandingNav showTrial={false} ctaLabel="Start Free Journal" pricingHref="/pricing" blogHref="https://proplogai.com/blogs" />
+    <StudioSurface kind="marketing">
+      <div className="min-h-screen bg-[#07070b] text-white">
+      <LandingNav ctaLabel="Start Free Journal" pricingHref="/pricing" />
       <main>
         <section className="relative overflow-hidden px-5 pb-20 pt-14 sm:pt-24">
           <div className="pointer-events-none absolute inset-x-0 top-0 h-[560px] bg-[radial-gradient(ellipse_at_50%_0%,rgba(118,92,214,0.16),transparent_68%)]" />
@@ -176,5 +178,6 @@ export default function TradingJournalPage() {
       <LandingFooter />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareSchema) }} />
     </div>
+    </StudioSurface>
   );
 }
