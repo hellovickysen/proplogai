@@ -20,7 +20,7 @@ export default function ReferralRedirect({ params }) {
   }, [params.code]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center" style={{ background: '#07070b' }}>
+    <div className="flex min-h-screen items-center justify-center" style={{ background: 'radial-gradient(ellipse at 75% 10%, #1a2940, #0a101c 62%)' }}>
       <div className="text-center">
         <LogoMark size={48} rounded="rounded-2xl" className="mx-auto mb-4" />
         <p className="text-sm text-white/60">Redirecting to PropLogAI...</p>

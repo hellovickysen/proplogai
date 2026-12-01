@@ -1,7 +1,8 @@
+import StudioSurface from '@/components/layout/StudioSurface';
 import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
-import { fmtMoney } from '@/lib/stats';
+import { fmtMoney, pnlResult } from '@/lib/stats';
 import JournalInlineEdit from '@/components/trades/JournalInlineEdit';
 import TradeShareMenu from '@/components/share/TradeShareMenu';
 import AnalyzeButton from '@/components/trades/AnalyzeButton';
@@ -31,7 +32,8 @@ export default async function TradeDetailPage({ params, searchParams }) {
 
   if (tradeErr || !trade) {
     return (
-      <div className="p-6">
+      <StudioSurface kind="journal">
+        <div className="p-6">
         <Link href="/dashboard/trades" className="text-sm text-violet-400 hover:text-violet-300 mb-4 inline-flex items-center gap-1">
           ← Back to Trades
         </Link>
@@ -41,12 +43,15 @@ export default async function TradeDetailPage({ params, searchParams }) {
           <p className="text-sm text-white/40">This trade doesn't exist or you don't have access to it.</p>
         </div>
       </div>
+      </StudioSurface>
     );
   }
 
   // Direct and Analytics links use the same effective selection as the list/header.
   const accountScope = await readAnalyticsAccountScope(supabase, user);
-  if (accountScope.error) return <main className="p-6 text-white"><h1 className="text-xl font-semibold">Account selection unavailable</h1><p className="mt-2 text-sm text-white/60">{accountScope.error}</p></main>;
+  if (accountScope.error) return <StudioSurface kind="journal">
+  <main className="p-6 text-white"><h1 className="text-xl font-semibold">Account selection unavailable</h1><p className="mt-2 text-sm text-white/60">{accountScope.error}</p></main>
+</StudioSurface>;
   if (!canReviewAnalyticsTrade(trade, user.id, accountScope)) redirect(backHref);
 
   // Fetch journal entry
@@ -81,8 +86,7 @@ export default async function TradeDetailPage({ params, searchParams }) {
     : {};
   const setupIds = Array.isArray(trade.setup_ids) ? trade.setup_ids : [];
 
-  const pnl = Number(trade.pnl) || 0;
-  const isProfit = pnl >= 0;
+  const pnl = trade.pnl;
   const emotions = journal?.emotions || [];
   const tags = Array.isArray(journal?.tags) ? journal.tags : [];
   const screenshots = Array.isArray(journal?.screenshot_urls) ? journal.screenshot_urls.filter(Boolean) : [];
@@ -99,7 +103,8 @@ export default async function TradeDetailPage({ params, searchParams }) {
   }
 
   return (
-    <div className="p-4 sm:p-6 max-w-4xl mx-auto">
+    <StudioSurface kind="journal">
+      <div className="p-4 sm:p-6 max-w-4xl mx-auto">
       {/* Top bar: Back + Share buttons */}
       <div className="flex items-center justify-between mb-4">
         <Link href={backHref} className="text-sm text-violet-400 hover:text-violet-300 inline-flex items-center gap-1.5 transition-colors">
@@ -118,15 +123,15 @@ export default async function TradeDetailPage({ params, searchParams }) {
       </div>
 
       {/* Trade Header */}
-      <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:p-6 mb-4">
+      <div className="studio-trade-head rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:p-6 mb-4">
         <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
           <div>
             <div className="flex items-center gap-3 mb-1">
               <h1 className="text-2xl sm:text-3xl font-bold text-white">{trade.pair}</h1>
               <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold uppercase ${
                 trade.direction === 'long'
-                  ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/20'
-                  : 'bg-red-500/15 text-red-300 border border-red-400/20'
+                  ? 'bg-cyan-500/10 text-cyan-200 border border-cyan-400/30'
+                  : 'bg-violet-500/10 text-violet-200 border border-violet-400/30'
               }`}>
                 <svg width="14" height="10" viewBox="0 0 14 10" fill="none" className="shrink-0">
                   {trade.direction === 'long'
@@ -144,7 +149,7 @@ export default async function TradeDetailPage({ params, searchParams }) {
             </div>
           </div>
           <div className="text-right">
-            <div className={`text-3xl sm:text-4xl font-bold font-mono ${isProfit ? 'text-emerald-400' : 'text-red-400'}`}>
+            <div className={`text-3xl sm:text-4xl font-bold font-mono ${pnlResult(pnl).text}`}>
               {fmtMoney(pnl)}
             </div>
           </div>
@@ -328,6 +333,7 @@ export default async function TradeDetailPage({ params, searchParams }) {
         {!fromAnalytics && <DeleteTradeButton tradeId={id} pair={trade.pair} />}
       </div>
     </div>
+    </StudioSurface>
   );
 }
 

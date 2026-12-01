@@ -1,3 +1,4 @@
+import StudioSurface from '@/components/layout/StudioSurface';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
@@ -22,7 +23,8 @@ export default async function EditTradePage({ params }) {
 
   if (error || !trade) {
     return (
-      <div className="p-6">
+      <StudioSurface kind="journal">
+        <div className="p-6">
         <Link href="/dashboard/trades" className="text-sm text-violet-400 hover:text-violet-300 mb-4 inline-flex items-center gap-1">
           &larr; Back to Trades
         </Link>
@@ -32,12 +34,15 @@ export default async function EditTradePage({ params }) {
           <p className="text-sm text-white/40">This trade doesn't exist or you don't have access to it.</p>
         </div>
       </div>
+      </StudioSurface>
     );
   }
 
   // Use the visible effective selection, not a saved preference hidden by plan access.
   const accountScope = await readAnalyticsAccountScope(supabase, user);
-  if (accountScope.error) return <main className="p-6 text-white"><h1 className="text-xl font-semibold">Account selection unavailable</h1><p className="mt-2 text-sm text-white/60">{accountScope.error}</p></main>;
+  if (accountScope.error) return <StudioSurface kind="journal">
+  <main className="p-6 text-white"><h1 className="text-xl font-semibold">Account selection unavailable</h1><p className="mt-2 text-sm text-white/60">{accountScope.error}</p></main>
+</StudioSurface>;
   if (!canReviewAnalyticsTrade(trade, user.id, accountScope)) redirect('/dashboard/trades');
   const { activeAccountId } = accountScope;
 
@@ -68,9 +73,10 @@ export default async function EditTradePage({ params }) {
   if (!screenshots.length && journal?.screenshot_url) screenshots.push(journal.screenshot_url);
 
   return (
-    <div className="px-4 py-6 sm:px-6 sm:py-8">
-      <div className="mb-6 flex items-center gap-3">
-        <Link href={`/dashboard/trades/${id}`} className="grid h-10 w-10 place-items-center rounded-lg border border-white/10 bg-white/5 text-white/60">&larr;</Link>
+    <StudioSurface kind="journal">
+      <div className="px-4 py-6 sm:px-6 sm:py-8">
+      <div className="studio-mast flex items-center gap-3">
+        <Link href={`/dashboard/trades/${id}`} aria-label="Back to trade" className="studio-back grid h-10 w-10 place-items-center rounded-lg border border-white/10 bg-white/5 text-white/60">&larr;</Link>
         <h1 className="font-display text-2xl font-bold">Edit trade</h1>
       </div>
       <EditTradeClient
@@ -84,5 +90,6 @@ export default async function EditTradePage({ params }) {
         activeAccountId={activeAccountId}
       />
     </div>
+    </StudioSurface>
   );
 }

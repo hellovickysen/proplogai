@@ -100,6 +100,7 @@ export default function QuickActions() {
               ? '0 0 25px rgba(167, 139, 250, 0.4), 0 0 60px rgba(34, 211, 238, 0.2)'
               : '0 4px 20px rgba(167, 139, 250, 0.3)',
           }}
+          aria-label="Quick Actions" aria-expanded={open}
           title="Quick Actions"
         >
           <span className={'transition-transform duration-200 inline-block ' + (open ? 'rotate-45' : '')}>+</span>
@@ -108,7 +109,7 @@ export default function QuickActions() {
 
       {/* Quick Log Modal */}
       {showQuickLog && (
-        <QuickLogModal onClose={() => setShowQuickLog(false)} />
+        <QuickLogModal onClose={() => { setShowQuickLog(false); ref.current?.querySelector('[title="Quick Actions"]')?.focus(); }} />
       )}
     </>
   );

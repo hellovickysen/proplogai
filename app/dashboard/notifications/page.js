@@ -1,3 +1,4 @@
+import StudioSurface from '@/components/layout/StudioSurface';
 import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 import { NOTIFICATION_META } from '@/lib/notifications';
@@ -22,12 +23,14 @@ export default async function NotificationsPage() {
 
   if (notifsError) {
     return (
-      <div className="px-4 py-8 sm:px-6">
+      <StudioSurface kind="account">
+        <div className="px-4 py-8 sm:px-6">
         <h1 className="font-display text-2xl font-bold">Notifications</h1>
         <div className="mt-6 rounded-2xl border border-red-400/20 bg-red-500/[0.05] p-6 text-center">
           <p className="text-sm text-red-400">Something went wrong loading your data. Please try refreshing the page.</p>
         </div>
       </div>
+      </StudioSurface>
     );
   }
 
@@ -38,8 +41,9 @@ export default async function NotificationsPage() {
     .eq('is_read', false);
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
-      <div className="mb-6 flex items-center justify-between">
+    <StudioSurface kind="account">
+      <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
+      <div className="studio-mast flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold text-white">Notifications</h1>
           <p className="mt-1 font-mono text-xs text-white/40">
@@ -50,5 +54,6 @@ export default async function NotificationsPage() {
 
       <NotificationList initial={notifications || []} total={count || 0} />
     </div>
+    </StudioSurface>
   );
 }

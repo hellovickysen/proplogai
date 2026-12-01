@@ -1,3 +1,4 @@
+import StudioSurface from '@/components/layout/StudioSurface';
 import { createClient } from '@/lib/supabase/server';
 import AnalyzerPage from './AnalyzerPage';
 
@@ -33,10 +34,12 @@ export default async function ProbabilityAnalyzerPage() {
   }
 
   return (
-    <AnalyzerPage
+    <StudioSurface kind="tools">
+      <AnalyzerPage
       isLoggedIn={isLoggedIn}
       tradeCount={tradeCount}
       userId={userId}
     />
+    </StudioSurface>
   );
 }

@@ -33,7 +33,7 @@ export function ToastProvider({ children }) {
       <div className="fixed right-4 top-4 z-[10000] flex flex-col gap-2" style={{ pointerEvents: 'none' }}>
         {toasts.map((t) => (
           <div
-            key={t.id}
+            role="status" key={t.id}
             className={
               'animate-slide-in rounded-xl border px-4 py-3 text-sm font-medium shadow-lg backdrop-blur-sm ' +
               (t.type === 'success'

@@ -1,8 +1,9 @@
+import StudioSurface from '@/components/layout/StudioSurface';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import CalendarMonth from '@/components/calendar/CalendarMonth';
 import CalendarTradeList from '@/components/calendar/CalendarTradeList';
-import { num, fmtMoney } from '@/lib/stats';
+import { num, fmtMoney, pnlResult } from '@/lib/stats';
 import CalendarInsights from '@/components/calendar/CalendarInsights';
 import BlurGate from '@/components/ui/BlurGate';
 import { getUserAccess } from '@/lib/plans';
@@ -86,12 +87,14 @@ export default async function CalendarPage({ searchParams }) {
 
   if (tradesError) {
     return (
-      <div className="p-6">
+      <StudioSurface kind="journal">
+        <div className="p-6">
         <h1 className="text-2xl font-bold mb-4">Calendar</h1>
         <p className="text-white/50">
           Something went wrong loading your data. Please try refreshing the page.
         </p>
       </div>
+      </StudioSurface>
     );
   }
 
@@ -101,8 +104,9 @@ export default async function CalendarPage({ searchParams }) {
   // Empty state — user has no trades at all (only for unfiltered view, not account-filtered)
   if (totalTradeCount === 0 && !activeAccountId) {
     return (
-      <div className="p-6 mx-auto">
-        <h1 className="text-2xl font-bold mb-6">Calendar</h1>
+      <StudioSurface kind="journal">
+        <div className="p-6 mx-auto">
+        <header className="studio-mast flex flex-wrap items-baseline justify-between gap-2"><h1>Calendar</h1><p className="studio-period">{MONTHS_SHORT[month]} {year} · {monthTrades.length} trade{monthTrades.length === 1 ? '' : 's'}</p></header>
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-10">
             <div className="text-5xl mb-4 opacity-40">
@@ -121,6 +125,7 @@ export default async function CalendarPage({ searchParams }) {
           </div>
         </div>
       </div>
+      </StudioSurface>
     );
   }
 
@@ -198,8 +203,9 @@ export default async function CalendarPage({ searchParams }) {
   const todayParam = `${now.getUTCFullYear()}-${pad2(now.getUTCMonth() + 1)}`;
 
   return (
-    <div className="p-6 mx-auto">
-      <h1 className="text-2xl font-bold mb-6">Calendar</h1>
+    <StudioSurface kind="journal">
+      <div className="p-6 mx-auto">
+      <header className="studio-mast flex flex-wrap items-baseline justify-between gap-2"><h1>Calendar</h1><p className="studio-period">{MONTHS_SHORT[month]} {year} · {monthTrades.length} trade{monthTrades.length === 1 ? '' : 's'}</p></header>
 
       {/* Calendar Insights — blurred for Basic users */}
       {monthTrades.length > 0 && (
@@ -233,7 +239,7 @@ export default async function CalendarPage({ searchParams }) {
           <div className="flex items-center gap-3 mb-4">
             <h2 className="text-lg font-semibold">Trades on {selected}</h2>
             {dayMap[selected] && (
-              <span className={`text-sm font-mono ${dayMap[selected].pnl >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+              <span className={`text-sm font-mono ${pnlResult(dayMap[selected].pnl).text}`}>
                 {fmtMoney(dayMap[selected].pnl)}
               </span>
             )}
@@ -242,5 +248,6 @@ export default async function CalendarPage({ searchParams }) {
         </div>
       )}
     </div>
+    </StudioSurface>
   );
 }

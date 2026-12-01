@@ -21,11 +21,12 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID;
+const journalDescription = 'Review the patterns behind your trades with your AI coach, track prop firm fees and payouts, and keep your funding milestones in one journal. Start free.';
 
 export const metadata = {
   metadataBase: new URL('https://proplogai.com'),
   title: 'PropLogAI — AI Trading Journal for Prop Firm Traders',
-  description: 'Still losing funded accounts to the same mistakes? PropLogAI is an AI-powered trading journal that finds the one pattern costing you money. Free beta — join 500 traders.',
+  description: journalDescription,
   applicationName: 'PropLogAI',
   appleWebApp: {
     capable: true,
@@ -34,7 +35,7 @@ export const metadata = {
   },
   openGraph: {
     title: 'Still losing funded accounts to the same mistakes?',
-    description: 'AI-powered trading journal that finds the pattern costing you funded accounts. Log trades, track psychology, get AI coaching. Free beta.',
+    description: journalDescription,
     siteName: 'PropLogAI',
     type: 'website',
     locale: 'en_US',
@@ -42,7 +43,7 @@ export const metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Still losing funded accounts to the same mistakes?',
-    description: 'AI-powered trading journal that finds the pattern costing you funded accounts. Free beta — join now.',
+    description: journalDescription,
   },
 };
 

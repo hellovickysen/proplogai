@@ -1,5 +1,6 @@
 'use client';
 
+import { pnlResult } from '@/lib/stats';
 import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter, usePathname } from 'next/navigation';
@@ -15,7 +16,7 @@ const PHASE_BADGES = {
 
 function fmtPnl(v) {
   const n = Number(v) || 0;
-  const sign = n >= 0 ? '+' : '-';
+  const sign = pnlResult(n).sign;
   const abs = Math.abs(n);
   if (abs >= 1000) return sign + '$' + (abs / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
   return sign + '$' + abs.toFixed(2);
@@ -140,7 +141,7 @@ export default function AccountSwitcher({ accounts, activeAccountId, todayStats 
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-medium text-white">All Accounts</div>
                   {Object.keys(todayStats).length > 0 && (
-                    <div className={'font-mono text-[11px] ' + (allPnl >= 0 ? 'text-emerald-400/70' : 'text-red-400/70')}>
+                    <div className={'font-mono text-[11px] ' + pnlResult(allPnl).text}>
                       Today {fmtPnl(allPnl)}
                     </div>
                   )}
@@ -187,7 +188,7 @@ export default function AccountSwitcher({ accounts, activeAccountId, todayStats 
                     <div className="text-[11px] text-white/40 truncate">{account.prop_firm}</div>
                   )}
                   {stats.tradeCount > 0 && (
-                    <div className={'font-mono text-[11px] ' + (pnl >= 0 ? 'text-emerald-400/70' : 'text-red-400/70')}>
+                    <div className={'font-mono text-[11px] ' + pnlResult(pnl).text}>
                       Today {fmtPnl(pnl)} · {stats.tradeCount} trade{stats.tradeCount !== 1 ? 's' : ''}
                     </div>
                   )}

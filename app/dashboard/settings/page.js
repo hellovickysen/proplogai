@@ -1,3 +1,4 @@
+import StudioSurface from '@/components/layout/StudioSurface';
 import { createClient } from '@/lib/supabase/server';
 import SettingsTabs from '@/components/settings/SettingsTabs';
 import { getUserAccess } from '@/lib/plans';
@@ -18,12 +19,14 @@ export default async function SettingsPage({ searchParams }) {
 
   if (prefsError) {
     return (
-      <div className="p-6">
+      <StudioSurface kind="account">
+        <div className="p-6">
         <h1 className="text-2xl font-bold mb-4">Settings</h1>
         <p className="text-white/50">
           Something went wrong loading your data. Please try refreshing the page.
         </p>
       </div>
+      </StudioSurface>
     );
   }
 
@@ -69,9 +72,12 @@ export default async function SettingsPage({ searchParams }) {
   const activeTab = searchParams?.tab || null;
 
   return (
-    <div className="p-6 max-w-3xl mx-auto">
-      <h1 className="text-2xl font-bold mb-1">Settings</h1>
-      <p className="text-sm text-white/40 mb-6">Profile, public sharing, journal preferences, and billing.</p>
+    <StudioSurface kind="account">
+      <div className="p-6 max-w-3xl mx-auto">
+      <header className="studio-mast">
+        <h1 className="text-2xl font-bold mb-1">Settings</h1>
+        <p className="text-sm text-white/55 mt-1">Profile, public sharing, journal preferences, and billing.</p>
+      </header>
 
       <SettingsTabs
         user={user}
@@ -83,5 +89,6 @@ export default async function SettingsPage({ searchParams }) {
         initialTab={activeTab}
       />
     </div>
+    </StudioSurface>
   );
 }

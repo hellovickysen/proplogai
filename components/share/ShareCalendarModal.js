@@ -1,5 +1,6 @@
 'use client';
 
+import useCardPreview from './useCardPreview';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import ShareCalendarCard from '@/components/share/ShareCalendarCard';
 
@@ -8,60 +9,10 @@ export default function ShareCalendarModal({ trades, year, month, monthlyPnl, on
   const [downloading, setDownloading] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [canShare, setCanShare] = useState(false);
-  const [previewUrl, setPreviewUrl] = useState(null);
-  const [rendering, setRendering] = useState(true);
   const cardRef = useRef(null);
+  const { canvas, previewUrl, rendering, retry } = useCardPreview(cardRef, ratio);
 
-  useEffect(function () {
-    if (typeof window !== 'undefined') {
-      if (!window.html2canvas) {
-        var script = document.createElement('script');
-        script.src =
-          'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
-        script.async = true;
-        script.onload = function () {
-          renderPreview();
-        };
-        document.head.appendChild(script);
-      }
-      setCanShare(!!navigator.share && !!navigator.canShare);
-    }
-  }, []);
-
-  var renderPreview = useCallback(
-    async function () {
-      if (!cardRef.current || !window.html2canvas) return;
-      setRendering(true);
-      try {
-        /* Wait for Poppins (and all other fonts) to finish loading */
-        if (document.fonts && document.fonts.ready) {
-          await document.fonts.ready;
-        }
-        var canvas = await window.html2canvas(cardRef.current, {
-          scale: 3,
-          useCORS: true,
-          backgroundColor: '#07070b',
-        });
-        setPreviewUrl(canvas.toDataURL('image/png'));
-      } catch (e) {
-        console.error('Calendar preview render failed:', e);
-      }
-      setRendering(false);
-    },
-    []
-  );
-
-  useEffect(
-    function () {
-      var timer = setTimeout(function () {
-        renderPreview();
-      }, 200);
-      return function () {
-        clearTimeout(timer);
-      };
-    },
-    [ratio, renderPreview]
-  );
+  useEffect(() => { setCanShare(!!navigator.share && !!navigator.canShare); }, []);
 
   useEffect(function () {
     function onKey(e) {
@@ -94,15 +45,9 @@ export default function ShareCalendarModal({ trades, year, month, monthlyPnl, on
 
   var download = useCallback(
     async function () {
+      if (!canvas) return;
       setDownloading(true);
       try {
-        if (!cardRef.current || !window.html2canvas) return;
-        if (document.fonts && document.fonts.ready) await document.fonts.ready;
-        var canvas = await window.html2canvas(cardRef.current, {
-          scale: 3,
-          useCORS: true,
-          backgroundColor: '#07070b',
-        });
         var link = document.createElement('a');
         link.download = getFilename();
         link.href = canvas.toDataURL('image/png');
@@ -112,20 +57,14 @@ export default function ShareCalendarModal({ trades, year, month, monthlyPnl, on
       }
       setDownloading(false);
     },
-    [getFilename]
+    [getFilename, canvas]
   );
 
   var share = useCallback(
     async function () {
+      if (!canvas) return;
       setSharing(true);
       try {
-        if (!cardRef.current || !window.html2canvas) return;
-        if (document.fonts && document.fonts.ready) await document.fonts.ready;
-        var canvas = await window.html2canvas(cardRef.current, {
-          scale: 3,
-          useCORS: true,
-          backgroundColor: '#07070b',
-        });
         var blob = await new Promise(function (resolve) {
           canvas.toBlob(resolve, 'image/png');
         });
@@ -148,7 +87,7 @@ export default function ShareCalendarModal({ trades, year, month, monthlyPnl, on
       }
       setSharing(false);
     },
-    [getFilename, month, year]
+    [getFilename, month, year, canvas]
   );
 
   var isSquare = ratio === '1:1';
@@ -157,16 +96,16 @@ export default function ShareCalendarModal({ trades, year, month, monthlyPnl, on
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm"
+      role="dialog" aria-modal="true" aria-label="Share your calendar" className="fixed inset-0 z-50 flex items-center justify-center bg-[#060b14]/95 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="relative flex max-h-[95vh] w-full max-w-3xl flex-col items-center gap-5 overflow-y-auto p-4 sm:p-6"
+        className="relative flex rounded-2xl border border-slate-700 bg-[#101a29] max-h-[95vh] w-full max-w-3xl flex-col items-center gap-5 overflow-y-auto p-4 sm:p-6"
         onClick={function (e) { e.stopPropagation(); }}
       >
         {/* close */}
         <button
-          onClick={onClose}
+          aria-label="Close preview" onClick={onClose}
           className="absolute right-2 top-2 grid h-10 w-10 place-items-center rounded-full border border-white/20 bg-black/60 text-white/70 hover:text-white"
         >
           &#10005;
@@ -199,7 +138,7 @@ export default function ShareCalendarModal({ trades, year, month, monthlyPnl, on
               src={previewUrl}
               alt="Calendar Preview"
               className="max-w-full"
-              style={{ width: previewW, height: previewH, display: 'block' }}
+              style={{ width: previewW, height: 'auto', aspectRatio: previewW / previewH, display: 'block' }}
             />
           ) : (
             <div
@@ -207,7 +146,7 @@ export default function ShareCalendarModal({ trades, year, month, monthlyPnl, on
               style={{ width: previewW, height: previewH }}
             >
               <span className="text-sm text-white/40">
-                {rendering ? 'Rendering...' : 'Loading...'}
+                {rendering ? 'Rendering…' : <button type="button" onClick={retry}>Retry preview</button>}
               </span>
             </div>
           )}
@@ -218,7 +157,7 @@ export default function ShareCalendarModal({ trades, year, month, monthlyPnl, on
           {canShare && (
             <button
               onClick={share}
-              disabled={sharing}
+              disabled={sharing || !canvas}
               className="rounded-xl px-6 py-3 text-sm font-semibold text-[#08080f] disabled:opacity-60 transition-transform hover:-translate-y-0.5"
               style={{ background: 'linear-gradient(120deg,#a78bfa,#22d3ee)' }}
             >
@@ -227,7 +166,7 @@ export default function ShareCalendarModal({ trades, year, month, monthlyPnl, on
           )}
           <button
             onClick={download}
-            disabled={downloading}
+            disabled={downloading || !canvas}
             className={
               'rounded-xl px-6 py-3 text-sm font-semibold disabled:opacity-60 transition-transform hover:-translate-y-0.5 ' +
               (canShare

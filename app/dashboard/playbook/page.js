@@ -1,3 +1,4 @@
+import StudioSurface from '@/components/layout/StudioSurface';
 import { createClient } from '@/lib/supabase/server';
 import PlaybookPage from '@/components/playbook/PlaybookPage';
 import { getUserAccess } from '@/lib/plans';
@@ -16,12 +17,14 @@ export default async function PlaybookRoute() {
 
   if (setupsError) {
     return (
-      <div className="px-4 py-8 sm:px-6">
+      <StudioSurface kind="journal">
+        <div className="px-4 py-8 sm:px-6">
         <h1 className="font-display text-2xl font-bold">Playbook</h1>
         <div className="mt-6 rounded-2xl border border-red-400/20 bg-red-500/[0.05] p-6 text-center">
           <p className="text-sm text-red-400">Something went wrong loading your data. Please try refreshing the page.</p>
         </div>
       </div>
+      </StudioSurface>
     );
   }
 
@@ -29,5 +32,7 @@ export default async function PlaybookRoute() {
   const customLimit = access.limit('custom_setups');
   const safeLimit = customLimit === Infinity ? -1 : customLimit;
 
-  return <PlaybookPage setups={setups || []} customSetupLimit={safeLimit} planAccess={access.toJSON()} />;
+  return <StudioSurface kind="journal">
+  <PlaybookPage setups={setups || []} customSetupLimit={safeLimit} planAccess={access.toJSON()} />
+</StudioSurface>;
 }

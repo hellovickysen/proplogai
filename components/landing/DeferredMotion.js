@@ -8,10 +8,8 @@ const LandingMotion = dynamic(
 );
 
 /**
- * Wrapper that lazy-loads LandingMotion (IntersectionObserver setup + counter
- * animations) AFTER the page has hydrated. This removes it from the critical
- * rendering path so the hero headline can paint without waiting for the
- * LandingMotion JS chunk.
+ * Enhance the visible trade plot and scroll reveals after hydration.
+ * The chart, view switch and signup link are available in the initial HTML.
  */
 export default function DeferredMotion() {
   return <LandingMotion />;

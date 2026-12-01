@@ -1,7 +1,8 @@
+import StudioSurface from '@/components/layout/StudioSurface';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { fmtMoney, num } from '@/lib/stats';
+import { fmtMoney, pnlResult } from '@/lib/stats';
 import Logo from '@/components/Logo';
 import SharedScreenshots from '@/components/share/SharedScreenshots';
 
@@ -17,7 +18,7 @@ function fmtDate(d) {
 
 function timeLeft(sharedUntil) {
   const diff = new Date(sharedUntil) - new Date();
-  if (diff <= 0) return null;
+  if (!Number.isFinite(diff) || diff <= 0) return null;
   const hours = Math.floor(diff / 3600000);
   const mins = Math.floor((diff % 3600000) / 60000);
   if (hours > 0) return hours + 'h ' + mins + 'm';
@@ -28,7 +29,7 @@ function timeLeft(sharedUntil) {
 
 function ExpiredPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-[#07070b]">
+    <div className="shared-ledger flex min-h-screen flex-col">
       <header className="border-b border-white/10 px-6 py-4">
         <Link href="/">
           <Logo size={32} wordmarkClassName="font-display text-base font-bold" />
@@ -108,12 +109,11 @@ export async function generateMetadata({ params }) {
     .eq('share_id', params.shareId)
     .maybeSingle();
 
-  if (!trade || !trade.shared_until || new Date(trade.shared_until) <= new Date()) {
+  if (!trade || !timeLeft(trade.shared_until)) {
     return { title: 'Shared Trade — PropLogAI' };
   }
 
-  const win = num(trade.pnl) >= 0;
-  const pnlStr = (win ? '+' : '') + fmtMoney(trade.pnl);
+  const pnlStr = fmtMoney(trade.pnl);
   return {
     title: trade.pair + ' ' + (trade.direction || '').toUpperCase() + ' ' + pnlStr + ' — PropLogAI',
     description: 'See this trade journal entry on PropLogAI — AI-powered trading journal for prop firm traders.',
@@ -136,14 +136,8 @@ export default async function SharedTradePage({ params }) {
     .maybeSingle();
 
   // If no trade found, it either doesn't exist or has expired
-  if (!trade) {
-    // Check if it once existed (expired)
-    // Since RLS filters out expired trades for anon, any missing result could be expired
-    return <ExpiredPage />;
-  }
-
-  const remaining = timeLeft(trade.shared_until);
-  if (!remaining) return <ExpiredPage />;
+  const remaining = trade && timeLeft(trade.shared_until);
+  if (!remaining) return <StudioSurface kind="share"><ExpiredPage /></StudioSurface>;
 
   // Fetch journal and AI insight (RLS allows via shared trade policy)
   const { data: journal } = await supabase
@@ -176,12 +170,12 @@ export default async function SharedTradePage({ params }) {
     setupNames = trade.setup.split(', ').filter(Boolean);
   }
 
-  const win = num(trade.pnl) >= 0;
   const screenshots = journal?.screenshot_urls || (journal?.screenshot_url ? [journal.screenshot_url] : []);
   const ai = insight?.mistakes; // the full AI analysis object
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#07070b]">
+    <StudioSurface kind="share">
+      <div className="shared-ledger flex min-h-screen flex-col">
       {/* Header */}
       <header className="border-b border-white/10 px-4 py-4 sm:px-6">
         <div className="mx-auto flex max-w-2xl items-center justify-between">
@@ -203,7 +197,7 @@ export default async function SharedTradePage({ params }) {
               <div>
                 <h1 className="font-display text-2xl font-bold">
                   {trade.pair}{' '}
-                  <span className={'ml-1 rounded px-2 py-0.5 align-middle font-mono text-xs ' + (trade.direction === 'long' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-red-500/15 text-red-300')}>
+                  <span className="ml-1 rounded border border-slate-600 bg-slate-800 px-2 py-0.5 align-middle font-mono text-xs text-slate-200">
                     {(trade.direction || '').toUpperCase()}
                   </span>
                 </h1>
@@ -214,7 +208,7 @@ export default async function SharedTradePage({ params }) {
                 </div>
               </div>
               <div className="text-right">
-                <div className={'font-display text-2xl font-bold ' + (win ? 'text-emerald-400' : 'text-red-400')}>
+                <div className={'font-display text-2xl font-bold ' + pnlResult(trade.pnl).text}>
                   {fmtMoney(trade.pnl)}
                 </div>
 
@@ -386,5 +380,6 @@ export default async function SharedTradePage({ params }) {
         </p>
       </footer>
     </div>
+    </StudioSurface>
   );
 }

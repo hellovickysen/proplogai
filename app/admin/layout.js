@@ -1,26 +1,16 @@
+import StudioSurface from '@/components/layout/StudioSurface';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient, ADMIN_EMAIL } from '@/lib/supabase/admin';
 import Link from 'next/link';
+import AdminNavigation from '@/components/admin/AdminNavigation';
+import { LogoMark } from '@/components/Logo';
 import NotificationBell from '@/components/notifications/NotificationBell';
 
 export const dynamic = 'force-dynamic';
 
 /* Admin notification types — only these show in the admin bell */
 const ADMIN_TYPES = ['new_support_ticket', 'new_user_signup', 'ticket_user_replied', 'ticket_closed'];
-
-const ADMIN_NAV = [
-  { label: 'Overview', href: '/admin', icon: '▦' },
-  { label: 'Users', href: '/admin/users', icon: '👥' },
-  { label: 'Affiliates', href: '/admin/affiliates', icon: '🤝' },
-  { label: 'Promos', href: '/admin/promos', icon: '🏷️' },
-  { label: 'Discounts', href: '/admin/discounts', icon: '％' },
-  { label: 'Tickets', href: '/admin/tickets', icon: '📩' },
-  { label: 'AI Usage', href: '/admin/ai-usage', icon: '✦' },
-  { label: 'Revenue', href: '/admin/revenue', icon: '💰' },
-  { label: 'Prop Firms', href: '/admin/prop-firms', icon: '🏢' },
-  { label: 'Lead Gen', href: '/admin/lead-gen', icon: '📊' },
-];
 
 export default async function AdminLayout({ children }) {
   const supabase = createClient();
@@ -55,37 +45,19 @@ export default async function AdminLayout({ children }) {
   } catch (e) {}
 
   return (
-    <div className="flex min-h-screen">
+    <StudioSurface kind="ops">
+      <div className="flex min-h-screen">
       <aside className="hidden w-56 flex-shrink-0 flex-col border-r border-white/10 bg-[#0a0a12] sm:flex">
         <div className="px-4 pb-4 pt-5">
           <Link href="/admin" className="flex items-center gap-2">
-            <span className="grid h-8 w-8 place-items-center rounded-lg text-sm" style={{ background: 'linear-gradient(135deg,#f87171,#fbbf24)' }}>&#9881;</span>
+            <LogoMark size={32} />
             <div>
               <span className="font-display text-sm font-bold">Admin Panel</span>
               <p className="font-mono text-[11px] text-white/40">PropLogAI</p>
             </div>
           </Link>
         </div>
-        <nav className="flex flex-1 flex-col gap-0.5 px-3">
-          {ADMIN_NAV.map((item) => (
-            <Link
-              key={item.label}
-              href={item.href}
-              className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-white/55 hover:bg-white/[0.04] hover:text-white/80"
-            >
-              <span className="w-4 text-center">{item.icon}</span>
-              <span>{item.label}</span>
-              {item.label === 'Tickets' && ticketCount > 0 && (
-                <span
-                  className="ml-auto flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-[10px] font-bold text-[#08080f]"
-                  style={{ background: 'linear-gradient(135deg,#a78bfa,#22d3ee)' }}
-                >
-                  {ticketCount}
-                </span>
-              )}
-            </Link>
-          ))}
-        </nav>
+        <AdminNavigation ticketCount={ticketCount} />
         <div className="border-t border-white/[0.06] px-4 py-3">
           <Link href="/dashboard" className="text-xs text-cyan-400 hover:underline">&larr; Back to app</Link>
         </div>
@@ -102,29 +74,10 @@ export default async function AdminLayout({ children }) {
             <span className="hidden font-mono text-xs text-white/40 sm:block">{user.email}</span>
           </div>
         </header>
-        {/* Mobile admin nav tabs */}
-        <div className="flex gap-1 overflow-x-auto border-b border-white/10 px-3 py-2 sm:hidden">
-          {ADMIN_NAV.map((item) => (
-            <Link
-              key={item.label}
-              href={item.href}
-              className="flex flex-shrink-0 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-white/60 hover:bg-white/[0.06]"
-            >
-              <span>{item.icon}</span>
-              <span>{item.label}</span>
-              {item.label === 'Tickets' && ticketCount > 0 && (
-                <span
-                  className="flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[11px] font-bold text-[#08080f]"
-                  style={{ background: 'linear-gradient(135deg,#a78bfa,#22d3ee)' }}
-                >
-                  {ticketCount}
-                </span>
-              )}
-            </Link>
-          ))}
-        </div>
+        <AdminNavigation mobile ticketCount={ticketCount} />
         <main className="flex-1 px-4 py-4 sm:px-6 sm:py-6">{children}</main>
       </div>
     </div>
+    </StudioSurface>
   );
 }

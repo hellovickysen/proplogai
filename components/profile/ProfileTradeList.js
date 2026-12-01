@@ -1,12 +1,7 @@
 "use client";
 
+import { fmtMoney, pnlResult } from '@/lib/stats';
 import { useState } from 'react';
-
-function fmtMoney(v) {
-  const n = Number(v) || 0;
-  const sign = n >= 0 ? '+' : '-';
-  return sign + '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
 
 function fmtDate(d) {
   if (!d) return '—';
@@ -24,7 +19,7 @@ export default function ProfileTradeList({ trades }) {
       {/* Mobile card list — visible only below sm breakpoint */}
       <div className="space-y-2 sm:hidden">
         {visible.map((t) => {
-          const win = (Number(t.pnl) || 0) >= 0;
+          const result = pnlResult(t.pnl);
           return (
             <div key={t.id} className="rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3">
               <div className="flex items-center justify-between">
@@ -34,7 +29,7 @@ export default function ProfileTradeList({ trades }) {
                     {(t.direction || '').toUpperCase()}
                   </span>
                 </div>
-                <span className={'font-mono text-sm font-bold ' + (win ? 'text-emerald-400' : 'text-red-400')}>
+                <span className={'font-mono text-sm font-bold ' + result.text}>
                   {fmtMoney(t.pnl)}
                 </span>
               </div>
@@ -60,7 +55,7 @@ export default function ProfileTradeList({ trades }) {
           </thead>
           <tbody>
             {visible.map((t) => {
-              const win = (Number(t.pnl) || 0) >= 0;
+              const result = pnlResult(t.pnl);
               return (
                 <tr key={t.id} className="border-t border-white/5">
                   <td className="px-3 py-2.5 font-display font-semibold">{t.pair}</td>
@@ -71,7 +66,7 @@ export default function ProfileTradeList({ trades }) {
                   </td>
                   <td className="px-3 py-2.5 font-mono text-white/50">{t.entry_price != null ? t.entry_price : '—'}</td>
                   <td className="px-3 py-2.5 font-mono text-white/50">{t.exit_price != null ? t.exit_price : '—'}</td>
-                  <td className={'px-3 py-2.5 font-mono font-bold ' + (win ? 'text-emerald-400' : 'text-red-400')}>
+                  <td className={'px-3 py-2.5 font-mono font-bold ' + result.text}>
                     {fmtMoney(t.pnl)}
                   </td>
                   <td className="px-3 py-2.5 font-mono text-white/50">{fmtDate(t.trade_date)}</td>

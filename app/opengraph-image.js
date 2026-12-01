@@ -103,7 +103,7 @@ export default async function Image() {
             lineHeight: 1.5,
           }}
         >
-          AI-powered trading journal that finds the pattern costing you funded accounts. Free beta — join now.
+          Spot patterns with your AI coach and track prop firm fees and payouts. Start your journal free.
         </div>
         <div
           style={{

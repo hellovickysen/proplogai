@@ -7,7 +7,7 @@ export default function AffiliateClient({ coupon, stats, hasOpenPayout, discount
   return (
     <div className="space-y-6">
       {/* Share tools */}
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2">
         <CouponCard initial={coupon} discountPct={discountPct} />
         <HowItWorks discountPct={discountPct} />
       </div>
@@ -60,11 +60,11 @@ function CouponCard({ initial, discountPct }) {
 
   return (
     <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-      <div className="mb-2 flex items-center justify-between">
+      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
         <p className="font-mono text-xs uppercase tracking-wider text-white/55">Your coupon code</p>
         <span className="font-mono text-[10px] text-emerald-300/80">buyers get {discountPct}% off</span>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="partner-coupon flex min-w-0 items-center gap-2">
         <input
           value={code}
           disabled={!editing || busy}
@@ -114,9 +114,9 @@ function HowItWorks({ discountPct }) {
     <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
       <p className="mb-3 font-mono text-xs uppercase tracking-wider text-white/55">How you earn</p>
       <ol className="space-y-2 text-sm text-white/65">
-        <li className="flex gap-2.5"><Dot n="1" /> Share your coupon code with your audience.</li>
-        <li className="flex gap-2.5"><Dot n="2" /> They enter it at checkout and get <strong className="text-white">{discountPct}% off</strong> their first payment.</li>
-        <li className="flex gap-2.5"><Dot n="3" /> You earn recurring commission for as long as they stay subscribed.</li>
+        <li className="flex gap-2.5"><Dot n="1" /><span>Share your coupon code with your audience.</span></li>
+        <li className="flex gap-2.5"><Dot n="2" /><span>They enter it at checkout and get <strong className="text-white">{discountPct}% off</strong> their first payment.</span></li>
+        <li className="flex gap-2.5"><Dot n="3" /><span>You earn recurring commission for as long as they stay subscribed.</span></li>
       </ol>
     </div>
   );
@@ -164,12 +164,13 @@ function PayoutCard({ available, hasOpenPayout }) {
             Payout request submitted — an admin will process it shortly.
           </p>
         ) : (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <input
+              aria-label="Payout method"
               value={method}
               onChange={(e) => setMethod(e.target.value)}
               placeholder="Payout method (PayPal / UPI / bank)"
-              className="w-56 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white/85 outline-none focus:border-cyan-400/50"
+              className="min-w-0 w-full sm:w-56 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white/85 outline-none focus:border-cyan-400/50"
             />
             <button
               onClick={submit}

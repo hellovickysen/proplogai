@@ -337,7 +337,7 @@ export default function PlaybookPage({ setups, customSetupLimit = -1, planAccess
 
   return (
     <div className="px-4 sm:px-6 py-8">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <div className="studio-mast flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold">Playbook</h1>
           <p className="mt-1 text-sm text-white/55">

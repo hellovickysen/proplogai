@@ -85,13 +85,13 @@ export default async function TradesPage() {
   if (prefsError) console.error('user preferences error', prefsError);
 
   return (
-    <div className="p-6">
-      <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
+    <div className="ws-page ws-trades">
+      <div className="ws-section-head">
         <div className="flex items-center gap-3">
           <h1 className="text-2xl font-bold">Trades</h1>
           {enriched.length > 0 && <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-mono text-white/60">{enriched.length} total</span>}
         </div>
-        <div className="hidden sm:flex items-center gap-3">
+        <div className="ws-trade-actions">
           {enriched.length > 0 && (
             access.canUse('csv_export') ? (
               <ExportButton />
@@ -101,7 +101,7 @@ export default async function TradesPage() {
               </BlurGate>
             )
           )}
-          <Link href="/dashboard/trades/new" className="rounded-xl px-5 py-2.5 text-sm font-semibold text-[#08080f]" style={{ background: 'linear-gradient(120deg,#a78bfa,#22d3ee)' }}>
+          <Link href="/dashboard/trades/new" className="ws-primary">
             + New Trade
           </Link>
         </div>
@@ -121,13 +121,13 @@ export default async function TradesPage() {
               : 'Log your first trade to start tracking your performance. It only takes 30 seconds.'}
           </p>
           <div className="flex items-center gap-3">
-            <Link href="/dashboard/trades/new" className="rounded-xl px-5 py-2.5 text-sm font-semibold text-[#08080f]" style={{ background: 'linear-gradient(120deg,#a78bfa,#22d3ee)' }}>
+            <Link href="/dashboard/trades/new" className="ws-primary">
               + New Trade
             </Link>
           </div>
         </div>
       ) : (
-        <div>
+        <div className="ws-panel ws-trade-list">
           <TradeFilters trades={enriched} prefs={prefs} />
         </div>
       )}

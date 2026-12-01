@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { num } from '@/lib/stats';
+import { num, fmtCalendarPnl, fmtMoney, pnlResult } from '@/lib/stats';
 
 const ShareCalendarModal = dynamic(
   () => import('@/components/share/ShareCalendarModal'),
@@ -16,21 +16,6 @@ const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'S
 
 function pad2(n) {
   return String(n).padStart(2, '0');
-}
-
-function fmtPnl(v) {
-  if (v === 0) return '$0.00';
-  const sign = v < 0 ? '-' : '';
-  const abs = Math.abs(v);
-  return sign + '$' + abs.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-}
-
-function fmtPnlShort(v) {
-  if (v === 0) return '$0';
-  const sign = v < 0 ? '-' : '';
-  const abs = Math.abs(v);
-  if (abs >= 1000) return sign + '$' + (abs / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
-  return sign + '$' + Math.round(abs);
 }
 
 export default function CalendarMonth({ trades, year, month, selected, monthParam, monthlyPnl, journalDays }) {
@@ -132,8 +117,8 @@ export default function CalendarMonth({ trades, year, month, selected, monthPara
       <div className="flex items-center justify-center gap-3 py-4">
         <div className="text-center">
           <span className="text-sm text-white/55">Monthly P/L: </span>
-          <span className={'text-xl font-bold ' + (monthlyPnl >= 0 ? 'text-emerald-400' : 'text-red-400')}>
-            {fmtPnl(monthlyPnl || 0)}
+          <span className={'text-xl font-bold ' + pnlResult(monthlyPnl).text}>
+            {fmtMoney(monthlyPnl || 0)}
           </span>
         </div>
         <button
@@ -185,7 +170,7 @@ export default function CalendarMonth({ trades, year, month, selected, monthPara
 
                       let bgStyle = {};
                       if (e) {
-                        bgStyle = { backgroundColor: e.net >= 0 ? (useAdjacentStyle ? 'rgba(34, 197, 94, 0.02)' : 'rgba(34, 197, 94, 0.15)') : (useAdjacentStyle ? 'rgba(239, 68, 68, 0.025)' : 'rgba(239, 68, 68, 0.18)') };
+                        bgStyle = { backgroundColor: pnlResult(e.net).color + (useAdjacentStyle ? '08' : '28') };
                       }
                       if (useAdjacentStyle) {
                         bgStyle.backgroundImage = 'repeating-linear-gradient(-45deg, rgba(255,255,255,0.15) 0, rgba(255,255,255,0.15) 1px, transparent 1px, transparent 7px)';
@@ -205,8 +190,8 @@ export default function CalendarMonth({ trades, year, month, selected, monthPara
                             </div>
                             <div className="flex flex-1 flex-col items-center justify-center overflow-hidden px-0.5">
                               <span className="text-xs font-semibold text-white/50">{ws.label}</span>
-                              <span className={'truncate max-w-full font-mono text-lg font-extrabold ' + (ws.count === 0 ? 'text-white/40' : ws.net >= 0 ? 'text-emerald-400' : 'text-red-400')}>
-                                {fmtPnl(ws.net)}
+                              <span className={'truncate max-w-full font-mono text-lg font-extrabold ' + pnlResult(ws.net).text}>
+                                {fmtMoney(ws.net)}
                               </span>
                               <span className="text-[10px] text-white/45">{ws.count} trades</span>
                             </div>
@@ -240,8 +225,8 @@ export default function CalendarMonth({ trades, year, month, selected, monthPara
                           </div>
                           {e ? (
                             <div className="flex flex-1 flex-col items-center justify-center overflow-hidden px-0.5">
-                              <span className={'truncate max-w-full font-mono text-xl font-extrabold ' + (e.net >= 0 ? 'text-emerald-400' : 'text-red-400')}>
-                                {fmtPnl(e.net)}
+                              <span className={'truncate max-w-full font-mono text-xl font-extrabold ' + pnlResult(e.net).text}>
+                                {fmtMoney(e.net)}
                               </span>
                               <span className="mt-0.5 flex items-center gap-1 text-xs text-white/45">
                                 {e.count} trade{e.count !== 1 ? 's' : ''}
@@ -334,7 +319,7 @@ export default function CalendarMonth({ trades, year, month, selected, monthPara
 
                   let bgStyle = {};
                   if (e) {
-                    bgStyle = { backgroundColor: e.net >= 0 ? (useAdjacentStyle ? 'rgba(34, 197, 94, 0.02)' : 'rgba(34, 197, 94, 0.15)') : (useAdjacentStyle ? 'rgba(239, 68, 68, 0.025)' : 'rgba(239, 68, 68, 0.18)') };
+                    bgStyle = { backgroundColor: pnlResult(e.net).color + (useAdjacentStyle ? '08' : '28') };
                   }
                   if (useAdjacentStyle) {
                     bgStyle.backgroundImage = 'repeating-linear-gradient(-45deg, rgba(255,255,255,0.15) 0, rgba(255,255,255,0.15) 1px, transparent 1px, transparent 7px)';
@@ -352,8 +337,8 @@ export default function CalendarMonth({ trades, year, month, selected, monthPara
                       </div>
                       {e ? (
                         <div className="mt-auto flex flex-col items-center overflow-hidden px-1 pb-1.5">
-                          <span className={'max-w-full truncate font-mono text-sm font-extrabold ' + (e.net >= 0 ? 'text-emerald-400' : 'text-red-400')}>
-                            {fmtPnlShort(e.net)}
+                          <span className={'max-w-full truncate font-mono text-sm font-extrabold ' + pnlResult(e.net).text}>
+                            {fmtCalendarPnl(e.net)}
                           </span>
                           <span className="mt-0.5 max-w-full truncate text-[10px] text-white/45">
                             {e.count} trade{e.count !== 1 ? 's' : ''}
@@ -392,8 +377,8 @@ export default function CalendarMonth({ trades, year, month, selected, monthPara
             {weekSummaries.map((ws) => (
               <div key={ws.weekNum} className="rounded-xl border border-white/[0.08] bg-white/[0.02] px-2 py-2.5 text-center">
                 <div className="text-[10px] font-medium text-white/40">{ws.label}</div>
-                <div className={'mt-1 font-mono text-sm font-bold ' + (ws.count === 0 ? 'text-white/35' : ws.net >= 0 ? 'text-emerald-400' : 'text-red-400')}>
-                  {ws.count === 0 ? '$0' : fmtPnlShort(ws.net)}
+                <div className={'mt-1 font-mono text-sm font-bold ' + pnlResult(ws.net).text}>
+                  {ws.count === 0 ? '$0' : fmtCalendarPnl(ws.net)}
                 </div>
                 <div className="text-[10px] text-white/35">{ws.days} day{ws.days !== 1 ? 's' : ''}</div>
               </div>

@@ -1,6 +1,5 @@
 import { createAdminClient, isAdminConfigured } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
-import BetaCountControl from '@/components/admin/BetaCountControl';
 
 export const dynamic = 'force-dynamic';
 
@@ -290,8 +289,6 @@ export default async function AdminOverviewPage() {
           </div>
         </div>
 
-        {/* ── Beta Counter (below the fold) ── */}
-        <BetaCountControl />
       </div>
     );
   } catch (err) {

@@ -1,0 +1,108 @@
+.trader-workspace {
+  --ws-ink: #080a12;
+  --ws-panel: #101722;
+  --ws-line: #2b394d;
+  --ws-muted: #aab9cb;
+  --ws-mint: #91efda;
+  --ws-loss: #ff9ca9;
+  --ws-gradient: linear-gradient(110deg, #ad97ff, #76b7fb 55%, #36d6e5);
+  color: #eef2fb;
+  color-scheme: dark;
+  background: var(--ws-ink);
+}
+.trader-workspace > aside, .trader-workspace header.sticky, .trader-workspace nav[aria-label="Primary navigation"] {
+  background-color: #0c111c;
+  border-color: var(--ws-line);
+}
+.trader-workspace aside a[aria-current="page"], .ws-drawer a[aria-current="page"] {
+  background: linear-gradient(100deg, #252943, #152434);
+  box-shadow: inset 2px 0 #b8a6ff, inset 0 0 0 1px #364259;
+  color: #f3f4ff;
+}
+.ws-drawer[role="dialog"] { background: #101722 !important; border-color: #34405b !important; color-scheme: dark; }
+.ws-drawer nav a { border-radius: 8px; min-height: 42px; }
+.ws-date-menu { background-color: #121d2c; color: #eff5ff; border-color: #405069; }
+.trader-workspace :is(button, a, input, select, textarea):focus-visible, .ws-drawer a:focus-visible, .ws-date-menu button:focus-visible {
+  outline: 2px solid #91efda;
+  outline-offset: 3px;
+}
+.ws-page { max-width: 1512px; width: 100%; margin: 0 auto; padding: clamp(16px, 2.5vw, 40px); padding-bottom: 64px; }
+.ws-page h1 { font-weight: 700; font-size: clamp(1.85rem, 3.4vw, 3.15rem); line-height: 1.08; letter-spacing: -.055em; }
+.ws-hero {
+  isolation: isolate; position: relative; overflow: hidden; border: 1px solid #344159; border-radius: 18px;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: clamp(19px, 2.6vw, 36px);
+  background: radial-gradient(ellipse at 93% 28%, #193a48 0, transparent 50%), linear-gradient(108deg, #1c1c33, #111b2a 58%, #101b26);
+}
+.ws-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .38;
+  background-image: linear-gradient(#8ba7ce20 1px, transparent 1px), linear-gradient(90deg, #8ba7ce20 1px, transparent 1px);
+  background-size: 33px 33px; mask-image: linear-gradient(90deg, transparent 15%, black); }
+.ws-particles { position: absolute; pointer-events: none; z-index: -1; width: 52%; height: 92%; right: 0; top: 1%; mask-image: linear-gradient(90deg, transparent, #000 33%); }
+.ws-account, .ws-today { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.ws-account { color: #c6d5e5; font: 500 11px/1.5 var(--font-jetbrains-mono), monospace; margin-bottom: 8px; overflow-wrap: anywhere; }
+.ws-account i { width: 7px; height: 7px; flex: 0 0 7px; background: var(--ws-mint); border-radius: 50%; box-shadow: 0 0 12px #91efda72; }
+.ws-today { color: #b9c6d9; margin-top: 9px; font-size: .83rem; }
+.ws-today strong { font: 600 1rem/1.4 var(--font-jetbrains-mono), monospace; }
+.ws-hero-actions, .ws-trade-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.ws-primary { background: var(--ws-gradient); color: #0a1220; font-size: .86rem; font-weight: 700; padding: .7rem 1.05rem; border-radius: 10px; white-space: nowrap; display: inline-flex; align-items: center; min-height: 42px; }
+.ws-primary:hover { filter: brightness(1.08); }
+.ws-metrics, .ws-ledger { border: 1px solid var(--ws-line); border-radius: 14px; display: grid; background: var(--ws-panel); overflow: hidden; }
+.ws-metrics { grid-template-columns: 1.25fr repeat(4,1fr); margin: 18px 0 24px; }
+.ws-metrics > div, .ws-ledger > div { min-width: 0; padding: clamp(12px, 1.7vw, 24px); }
+.ws-metrics > div + div, .ws-ledger > div + div { border-left: 1px solid var(--ws-line); }
+.ws-metrics dt, .ws-ledger dt, .ws-firm-picker, .ws-quick-dialog label, .ws-quick-dialog #ws-direction {
+  color: #b3c1d3; font: 500 .67rem/1.5 var(--font-jetbrains-mono), monospace; letter-spacing: .08em; text-transform: uppercase;
+}
+.ws-metrics dd, .ws-ledger dd { margin-top: 5px; font: 600 clamp(1.08rem, 1.8vw, 1.7rem)/1.2 var(--font-jetbrains-mono), monospace; letter-spacing: -.055em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ws-panel { border: 1px solid var(--ws-line); border-radius: 15px; padding: clamp(14px, 1.6vw, 24px); background: linear-gradient(130deg, #131d2c, #0e1521 70%); min-width: 0; }
+.ws-section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+.ws-trade-list { background: #101722; }
+.ws-trade-table tbody tr:hover { background-color: #172333; }
+.ws-trade-table td { font-variant-numeric: tabular-nums; }
+.ws-firm-picker { display: inline-flex; align-items: center; gap: 9px; margin-top: 12px; }
+.ws-firm-picker select { border: 1px solid #39485e; padding: 5px 6px; color: #d7e7f7; border-radius: 6px; background: #121c2a; font-size: .78rem; letter-spacing: 0; text-transform: none; max-width: 100%; }
+.ws-expense-tabs { display: flex; border-bottom: 1px solid var(--ws-line); gap: 8px; margin-bottom: 20px; }
+.ws-expense-tabs button { position: relative; flex: 0 1 auto; border-radius: 8px 8px 0 0; min-height: 44px; color: var(--ws-muted); background: transparent; }
+.ws-expense-tabs button::after { content: ''; position: absolute; height: 2px; inset: auto 0 -1px; transform: scaleX(0); background: var(--ws-gradient); transition: transform 160ms ease; }
+.ws-expense-tabs button[aria-pressed="true"] { background: #162232; color: #b4ffed; }
+.ws-expense-tabs button[aria-pressed="true"]::after { transform: scaleX(1); }
+.ws-ledger { grid-template-columns: repeat(3,minmax(0,1fr)); margin-bottom: 24px; }
+.ws-ledger > div:last-child { background: linear-gradient(120deg,#21233c,#14212e); }
+.ws-expenses :is(button,select) { touch-action: manipulation; }
+.ws-expenses button[aria-pressed="false"] { color: #aab9cb; }
+.ws-quick-dialog a[href] { color: #b9c7da; }
+.ws-quick-dialog { color: #eef2fb; background: linear-gradient(150deg,#172336,#101722 70%); padding: 24px; border: 1px solid #40516a; border-radius: 18px; width: min(440px, calc(100% - 24px)); max-height: calc(100dvh - 24px); margin: auto; overflow: auto; box-shadow: 0 18px 70px #0009; }
+.ws-quick-dialog::backdrop { background: rgb(5 8 18 / 87%); }
+.ws-quick-dialog input { color: #f1f5ff; border-color: #38465d; font-variant-numeric: tabular-nums; }
+.ws-quick-mark { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; font-size: 24px; color: #a7f4e5; background: #20333e; border: 1px solid #375967; }
+@media (max-width: 940px) {
+  .ws-metrics { grid-template-columns: repeat(5, minmax(0,1fr)); }
+  .ws-metrics dt { font-size: .6rem; letter-spacing: .03em; }
+}
+@media (max-width: 639px) {
+  .ws-page { padding: 16px 12px 88px; }
+  .ws-hero { align-items: flex-start; flex-direction: column; gap: 14px; }
+  .ws-hero-actions { flex-direction: row-reverse; }
+  .ws-particles { width: 44%; height: 65%; }
+  .ws-metrics { grid-template-columns: repeat(6, minmax(0,1fr)); margin: 12px 0 16px; }
+  .ws-metrics > div { grid-column: span 2; }
+  .ws-metrics > div:nth-child(-n+2) { grid-column: span 3; border-bottom: 1px solid var(--ws-line); }
+  .ws-metrics > div:nth-child(3) { border-left: 0; }
+  .ws-metrics dt { font-size: .64rem; }
+  .ws-section-head { gap: 12px; margin: 4px 0 18px; }
+  .ws-trade-actions { gap: 6px; }
+  .ws-ledger { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .ws-ledger > div:last-child { grid-column: span 2; border-left: 0; border-top: 1px solid var(--ws-line); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px; }
+  .ws-ledger dd { font-size: 1.25rem; }
+  .ws-ledger > div:last-child dd { margin: 0; }
+  .ws-expense-tabs button { flex: 1; padding-inline: 8px; }
+  .ws-quick-dialog { margin: auto auto max(12px,env(safe-area-inset-bottom)); padding: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trader-workspace *, .trader-workspace *::after, .ws-drawer, .ws-date-menu * {
+    animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important;
+  }
+}
+.trader-workspace main > .animate-pulse { background-color:#0c1422; }
+@media(prefers-reduced-motion:reduce) {
+  .trader-workspace .animate-pulse { animation:none; }
+}

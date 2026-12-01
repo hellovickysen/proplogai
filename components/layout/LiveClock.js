@@ -22,7 +22,7 @@ export default function LiveClock() {
   if (!time) return null;
 
   return (
-    <div className="hidden sm:flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 min-h-[36px]">
+    <div className="hidden lg:flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 min-h-[36px]">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-white/35">
         <circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" />
       </svg>

@@ -1,3 +1,4 @@
+import StudioSurface from '@/components/layout/StudioSurface';
 import Link from 'next/link';
 import Logo from '@/components/Logo';
 import { createClient } from '@/lib/supabase/server';
@@ -43,9 +44,10 @@ export default async function PartnerLayout({ children }) {
   }
 
   return (
-    <div className="flex min-h-screen flex-col" style={{ background: '#07070b' }}>
+    <StudioSurface kind="partner">
+      <div className="flex min-h-screen flex-col" style={{ background: '#07070b' }}>
       <header className="sticky top-0 z-20 border-b border-white/10 bg-[#07070b]/85 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5 sm:px-8">
+        <div className="partner-bar mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-5 py-3.5 sm:px-8">
           <Link href="/" className="flex items-center gap-2.5">
             <Logo size={30} />
             <span className="hidden font-mono text-[10px] uppercase tracking-[0.2em] text-white/45 sm:inline">
@@ -93,5 +95,6 @@ export default async function PartnerLayout({ children }) {
         </div>
       </footer>
     </div>
+    </StudioSurface>
   );
 }

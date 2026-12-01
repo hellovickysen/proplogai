@@ -4,7 +4,7 @@ export default function NotFound() {
   return (
     <div
       className="min-h-screen flex items-center justify-center px-6"
-      style={{ backgroundColor: "#07070b" }}
+      style={{ background: "radial-gradient(ellipse at 75% 10%, #1a2940, #0a101c 62%)" }}
     >
       <div className="text-center">
         <h1

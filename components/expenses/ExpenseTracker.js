@@ -1,10 +1,11 @@
 "use client";
 
+import { fmtMoney, pnlResult } from '@/lib/stats';
 import { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { createExpense, updateExpense, deleteExpense, createPayout, updatePayout, deletePayout, renameFirm } from '@/app/dashboard/prop-expenses/actions';
 import { createTrophy } from '@/app/dashboard/trophies/actions';
-import { UploadTrophyForm } from '@/components/trophies/TrophyWall';
+import UploadTrophyForm from '@/components/trophies/UploadTrophyForm';
 import { createClient } from '@/lib/supabase/client';
 import { processImageFile } from '@/lib/imageUtils';
 import { useToast } from '@/components/ui/Toast';
@@ -37,11 +38,6 @@ const TROPHY_CATS = {
   other: { label: 'Other', color: 'bg-white/10 text-white/60 border-white/20' },
 };
 
-function fmtCurrency(v) {
-  const n = Number(v) || 0;
-  return '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-
 function fmtDate(d) {
   if (!d) return '—';
   try { return new Date(d + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
@@ -73,18 +69,14 @@ function PencilIcon({ className = 'h-3.5 w-3.5' }) {
 
 /* ─── Stat Cards ─────────────────────────────────────────────── */
 
-function HeroStat({ label, value, tone, icon }) {
-  const border = tone === 'red' ? 'border-red-400/25' : tone === 'green' ? 'border-emerald-400/25' : tone === 'amber' ? 'border-amber-400/25' : 'border-white/10';
-  const glow = tone === 'red' ? 'rgba(248,113,113,0.06)' : tone === 'green' ? 'rgba(52,211,153,0.06)' : tone === 'amber' ? 'rgba(251,191,36,0.06)' : 'transparent';
-  const color = tone === 'red' ? 'text-red-400' : tone === 'green' ? 'text-emerald-400' : tone === 'amber' ? 'text-amber-400' : 'text-white';
+function ExpenseSummary({ fees, payouts }) {
+  const net = payouts - fees;
   return (
-    <div className={'rounded-2xl border p-5 ' + border} style={{ background: glow }}>
-      <div className="flex items-center justify-between">
-        <div className="font-mono text-xs uppercase tracking-wider text-white/50">{label}</div>
-        {icon && <span className="text-xl">{icon}</span>}
-      </div>
-      <div className={'mt-2 font-display text-2xl font-bold sm:text-3xl ' + color}>{value}</div>
-    </div>
+    <dl className="ws-ledger" aria-label="Prop firm ledger">
+      <div><dt>Fees paid</dt><dd className={pnlResult(-fees).text}>{fmtMoney(-fees)}</dd></div>
+      <div><dt>Payouts received</dt><dd className={pnlResult(payouts).text}>{fmtMoney(payouts)}</dd></div>
+      <div><dt>Net after fees</dt><dd className={pnlResult(net).text}>{fmtMoney(net).replace('-', '−')}</dd></div>
+    </dl>
   );
 }
 
@@ -594,7 +586,6 @@ function FirmDashboard({
   const filteredExpenses = expenseTypeFilter === 'all' ? expenses : expenses.filter((e) => e.purchase_type === expenseTypeFilter);
   const totalExpenses = expenses.reduce((a, e) => a + (Number(e.total_cost) || 0), 0);
   const totalPayouts = payouts.reduce((a, p) => a + (Number(p.amount) || 0), 0);
-  const netPL = totalPayouts - totalExpenses;
   const totalAccounts = expenses.reduce((a, e) => a + (e.purchase_type === 'new' ? (Number(e.num_accounts) || 0) : 0), 0);
 
   async function handleSaveName() {
@@ -673,11 +664,7 @@ function FirmDashboard({
       </div>
 
       {/* Stat Cards */}
-      <div className="mb-8 grid gap-4 sm:grid-cols-3">
-        <HeroStat label="Total Prop Expenses" value={fmtCurrency(totalExpenses)} tone="red" icon="💸" />
-        <HeroStat label="Total Payouts" value={fmtCurrency(totalPayouts)} tone="green" icon="💰" />
-        <HeroStat label="Net P/L" value={(netPL >= 0 ? '+' : '-') + fmtCurrency(Math.abs(netPL))} tone={netPL >= 0 ? 'green' : 'amber'} icon={<span className={'inline-block h-3 w-3 rounded-full ' + (netPL >= 0 ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]' : 'bg-red-400 shadow-[0_0_8px_rgba(248,113,113,0.5)]')} />} />
-      </div>
+      <ExpenseSummary fees={totalExpenses} payouts={totalPayouts} />
 
       {/* Expenses Section */}
       <div className="mb-8">
@@ -723,7 +710,7 @@ function FirmDashboard({
                   <div className="mt-0.5 font-mono text-[11px] text-white/35">{fmtDate(e.expense_date)}</div>
                   {e.notes && <p className="mt-0.5 text-[11px] text-white/35">{e.notes}</p>}
                 </div>
-                <div className="font-mono text-sm font-bold text-red-400">{fmtCurrency(e.total_cost)}</div>
+                <div className={'font-mono text-sm font-bold ' + pnlResult(-e.total_cost).text}>{fmtMoney(-e.total_cost)}</div>
                 <button onClick={() => onEditExpense(e)} className="grid h-8 w-8 place-items-center rounded text-white/30 hover:bg-cyan-500/20 hover:text-cyan-400 transition-colors" title="Edit">
                   <PencilIcon className="h-3 w-3" />
                 </button>
@@ -764,7 +751,7 @@ function FirmDashboard({
                     {p.notes && <span className="truncate text-[11px] text-white/30">· {p.notes}</span>}
                   </div>
                 </div>
-                <div className="flex-shrink-0 font-mono text-sm font-bold text-emerald-400">+{fmtCurrency(p.amount)}</div>
+                <div className={'flex-shrink-0 font-mono text-sm font-bold ' + pnlResult(p.amount).text}>{fmtMoney(p.amount)}</div>
                 <button onClick={() => onEditPayout(p)} className="grid h-8 w-8 place-items-center rounded text-white/30 hover:bg-cyan-500/20 hover:text-cyan-400 transition-colors" title="Edit">
                   <PencilIcon className="h-3 w-3" />
                 </button>
@@ -861,7 +848,7 @@ function FirmDashboard({
 
 /* ─── Main Component ─────────────────────────────────────────── */
 
-export default function ExpenseTracker({ expenses, payouts, trophies, initialAction = '', initialTab = '' }) {
+export default function ExpenseTracker({ expenses: allExpenses, payouts: allPayouts, trophies, initialAction = '', initialTab = '' }) {
   const router = useRouter();
   const toast = useToast();
   const opensPayout = initialAction === 'add' && initialTab === 'payouts';
@@ -879,7 +866,13 @@ export default function ExpenseTracker({ expenses, payouts, trophies, initialAct
   const [payoutsVisible, setPayoutsVisible] = useState(5);
   const [dashboardScope, setDashboardScope] = useState('all');
 
-  const allTrophies = trophies || [];
+  const [firmFilter, setFirmFilter] = useState('');
+  const firmNames = useMemo(() => [...new Set([...allExpenses, ...allPayouts, ...(trophies || [])]
+    .map(row => row.firm_name).filter(Boolean))].sort(), [allExpenses, allPayouts, trophies]);
+  const firm = firmNames.includes(firmFilter) ? firmFilter : '';
+  const expenses = useMemo(() => firm ? allExpenses.filter(e => e.firm_name === firm) : allExpenses, [allExpenses, firm]);
+  const payouts = useMemo(() => firm ? allPayouts.filter(p => p.firm_name === firm) : allPayouts, [allPayouts, firm]);
+  const allTrophies = useMemo(() => (trophies || []).filter(t => !firm || t.firm_name === firm), [trophies, firm]);
 
   // Dashboard scope filter: All, current month, or the preceding Apr–Mar financial year.
   const now = new Date();
@@ -911,16 +904,13 @@ export default function ExpenseTracker({ expenses, payouts, trophies, initialAct
         ? payouts.filter(p => isInRange(p.payout_date, lastFYStart, lastFYEnd))
         : payouts;
 
-  // Aggregates
-  const totalExpense = expenses.reduce((a, e) => a + (Number(e.total_cost) || 0), 0);
-  const totalPayout = payouts.reduce((a, p) => a + (Number(p.amount) || 0), 0);
-  const netPL = totalPayout - totalExpense;
-  const totalAccounts = expenses.reduce((a, e) => a + (e.purchase_type === 'new' ? (Number(e.num_accounts) || 0) : 0), 0);
+  // The Accounts and Payouts tabs show all dates for the selected firm.
+  const totalExpense = expenses.reduce((sum, row) => sum + (Number(row.total_cost) || 0), 0);
+  const totalPayout = payouts.reduce((sum, row) => sum + (Number(row.amount) || 0), 0);
 
   // Dashboard-scoped aggregates
   const dTotalExpense = dExpenses.reduce((a, e) => a + (Number(e.total_cost) || 0), 0);
   const dTotalPayout = dPayouts.reduce((a, p) => a + (Number(p.amount) || 0), 0);
-  const dNetPL = dTotalPayout - dTotalExpense;
   const dTotalAccounts = dExpenses.reduce((a, e) => a + (e.purchase_type === 'new' ? (Number(e.num_accounts) || 0) : 0), 0);
   const dFirmNames = [...new Set([...dExpenses.map(e => e.firm_name), ...dPayouts.map(p => p.firm_name)])].filter(Boolean);
 
@@ -960,7 +950,6 @@ export default function ExpenseTracker({ expenses, payouts, trophies, initialAct
     if (accountsSort === 'highest') return arr.sort((a, b) => b.totalCost - a.totalCost);
     return arr.sort((a, b) => new Date(b.lastUpdated) - new Date(a.lastUpdated));
   }, [firmMap, accountsSort, accountTypeFilter]);
-  const firmNames = useMemo(() => [...new Set([...expenses.map((e) => e.firm_name), ...payouts.map((p) => p.firm_name)])].filter(Boolean).sort(), [expenses, payouts]);
 
   // Handlers
   async function handleAddExpense(data) {
@@ -977,8 +966,8 @@ export default function ExpenseTracker({ expenses, payouts, trophies, initialAct
 
   async function handleAddTrophy(data) {
     const res = await createTrophy(data);
-    if (res.error) { if (toast) toast.error(res.error); }
-    else { if (toast) toast.success('Trophy added!'); setShowTrophyForm(false); router.refresh(); }
+    if (res.ok) { if (toast) toast.success('Trophy added!'); setShowTrophyForm(false); router.refresh(); }
+    return res;
   }
 
   function handleDeleteExpense(id) {
@@ -1040,6 +1029,7 @@ export default function ExpenseTracker({ expenses, payouts, trophies, initialAct
     else {
       if (toast) toast.success('Firm renamed!');
       setSelectedFirm(newName);
+      if (firmFilter === oldName) setFirmFilter(newName);
       router.refresh();
     }
   }
@@ -1068,12 +1058,17 @@ export default function ExpenseTracker({ expenses, payouts, trophies, initialAct
           onRenameFirm={handleRenameFirm}
         />
       ) : (
-        <div className="px-4 sm:px-6 py-8">
+        <div className="ws-page ws-expenses">
           {/* Header */}
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <div className="ws-section-head">
             <div>
               <h1 className="font-display text-2xl font-bold">Prop Expenses</h1>
-              <p className="mt-1 text-sm text-white/55">Track your prop firm costs and payouts</p>
+              <label className="ws-firm-picker">Firm
+                <select value={firm} onChange={e => { setFirmFilter(e.target.value); setPayoutsVisible(5); }}>
+                  <option value="">All firms</option>
+                  {firmNames.map(name => <option key={name} value={name}>{name}</option>)}
+                </select>
+              </label>
             </div>
             <button onClick={() => setShowExpenseForm(true)} className="rounded-xl px-4 py-2 text-sm font-semibold text-[#08080f]" style={{ background: 'linear-gradient(120deg,#a78bfa,#22d3ee)' }}>
               + Add Expense
@@ -1081,9 +1076,9 @@ export default function ExpenseTracker({ expenses, payouts, trophies, initialAct
           </div>
 
           {/* Tab Navigation */}
-          <div className="mb-6 flex gap-1 rounded-xl border border-white/10 bg-white/[0.03] p-1">
+          <div className="ws-expense-tabs" aria-label="Expense views" role="group">
             {TABS.map((t) => (
-              <button key={t} onClick={() => setTab(t)}
+              <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}
                 className={'flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold transition-all ' + (tab === t ? 'bg-white/[0.08] text-white' : 'text-white/45 hover:text-white/70')}>
                 {t}
               </button>
@@ -1095,7 +1090,7 @@ export default function ExpenseTracker({ expenses, payouts, trophies, initialAct
             <div className="space-y-6">
               <div className="flex items-center gap-1.5">
                 {[{ key: 'all', label: 'All' }, { key: 'month', label: 'This Month' }, { key: 'current-fy', label: 'Current FY' }, { key: 'last-fy', label: 'Last FY' }].map(s => (
-                  <button key={s.key} onClick={() => setDashboardScope(s.key)}
+                  <button key={s.key} aria-pressed={dashboardScope === s.key} onClick={() => setDashboardScope(s.key)}
                     className={'rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ' + (dashboardScope === s.key ? 'bg-white/[0.08] text-white' : 'text-white/35 hover:text-white/60')}>
                     {s.label}
                   </button>
@@ -1111,11 +1106,7 @@ export default function ExpenseTracker({ expenses, payouts, trophies, initialAct
                 )}
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-3">
-                <HeroStat label="Total Prop Expense" value={fmtCurrency(dTotalExpense)} tone="red" icon="💸" />
-                <HeroStat label="Total Payout" value={fmtCurrency(dTotalPayout)} tone="green" icon="💰" />
-                <HeroStat label="Net P/L" value={(dNetPL >= 0 ? '+' : '-') + fmtCurrency(Math.abs(dNetPL))} tone={dNetPL >= 0 ? 'green' : 'amber'} icon={<span className={'inline-block h-3 w-3 rounded-full ' + (dNetPL >= 0 ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]' : 'bg-red-400 shadow-[0_0_8px_rgba(248,113,113,0.5)]')} />} />
-              </div>
+              <ExpenseSummary fees={dTotalExpense} payouts={dTotalPayout} />
 
               <div className="grid grid-cols-3 gap-2 sm:gap-3">
                 <SecStat label="Total Firms" value={dFirmNames.length} />
@@ -1158,8 +1149,8 @@ export default function ExpenseTracker({ expenses, payouts, trophies, initialAct
                               {item.notes && <span className="truncate text-[11px] text-white/30 sm:text-xs sm:text-white/40">· {item.notes}</span>}
                             </div>
                           </div>
-                          <div className={'flex-shrink-0 font-mono text-sm font-bold ' + (item.type === 'payout' ? 'text-emerald-400' : 'text-red-400')}>
-                            {item.type === 'payout' ? '+' : '-'}{fmtCurrency(item.amt)}
+                          <div className={'flex-shrink-0 font-mono text-sm font-bold ' + pnlResult(item.type === 'payout' ? item.amt : -item.amt).text}>
+                            {fmtMoney(item.type === 'payout' ? item.amt : -item.amt)}
                           </div>
                         </button>
                       ))}
@@ -1174,7 +1165,7 @@ export default function ExpenseTracker({ expenses, payouts, trophies, initialAct
             <div className="space-y-4">
               <div className="rounded-2xl border border-red-400/15 p-5" style={{ background: 'rgba(248,113,113,0.04)' }}>
                 <div className="font-mono text-xs uppercase tracking-wider text-white/45">Total Prop Expense</div>
-                <div className="mt-1 font-display text-3xl font-bold text-red-400">{fmtCurrency(totalExpense)}</div>
+                <div className={'mt-1 font-display text-3xl font-bold ' + pnlResult(-totalExpense).text}>{fmtMoney(-totalExpense)}</div>
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1229,7 +1220,7 @@ export default function ExpenseTracker({ expenses, payouts, trophies, initialAct
                             </div>
                           </div>
                           <div className="text-right">
-                            <div className="font-mono text-base font-bold text-red-400">{fmtCurrency(firm.totalCost)}</div>
+                            <div className={'font-mono text-base font-bold ' + pnlResult(-firm.totalCost).text}>{fmtMoney(-firm.totalCost)}</div>
                           </div>
                         </div>
                       </button>
@@ -1246,7 +1237,7 @@ export default function ExpenseTracker({ expenses, payouts, trophies, initialAct
               <div className="flex flex-col gap-3 rounded-2xl border border-emerald-400/15 p-5 sm:flex-row sm:items-center sm:justify-between" style={{ background: 'rgba(52,211,153,0.04)' }}>
                 <div>
                   <div className="font-mono text-xs uppercase tracking-wider text-white/45">Total Payouts</div>
-                  <div className="mt-1 font-display text-3xl font-bold text-emerald-400">{fmtCurrency(totalPayout)}</div>
+                  <div className={'mt-1 font-display text-3xl font-bold ' + pnlResult(totalPayout).text}>{fmtMoney(totalPayout)}</div>
                 </div>
                 <button onClick={() => setShowPayoutForm(true)} className="w-fit flex-shrink-0 rounded-xl px-4 py-2 text-sm font-semibold text-[#08080f]" style={{ background: 'linear-gradient(120deg,#34d399,#22d3ee)' }}>
                   + Add Payout
@@ -1268,7 +1259,7 @@ export default function ExpenseTracker({ expenses, payouts, trophies, initialAct
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
                           <button onClick={() => openFirmDashboard(p.firm_name)} className="truncate font-display text-sm font-semibold hover:text-cyan-300 transition-colors sm:text-base">{p.firm_name}</button>
-                          <span className="flex-shrink-0 font-mono text-sm font-bold text-emerald-400">+{fmtCurrency(p.amount)}</span>
+                          <span className={'flex-shrink-0 font-mono text-sm font-bold ' + pnlResult(p.amount).text}>{fmtMoney(p.amount)}</span>
                         </div>
                         <div className="flex items-center gap-1.5">
                           <span className="font-mono text-[11px] text-white/35">{fmtDate(p.payout_date)}</span>
@@ -1295,15 +1286,15 @@ export default function ExpenseTracker({ expenses, payouts, trophies, initialAct
 
       {/* ─── Modals (always available) ──────────────────── */}
       <Modal open={showExpenseForm} onClose={() => setShowExpenseForm(false)} title={selectedFirm ? `Add Expense — ${selectedFirm}` : 'Add Expense'}>
-        <AddExpenseForm onSave={handleAddExpense} onCancel={() => setShowExpenseForm(false)} existingFirms={firmNames} defaultFirmName={selectedFirm} />
+        <AddExpenseForm onSave={handleAddExpense} onCancel={() => setShowExpenseForm(false)} existingFirms={firmNames} defaultFirmName={selectedFirm || firm} />
       </Modal>
 
       <Modal open={showPayoutForm} onClose={() => setShowPayoutForm(false)} title={selectedFirm ? `Add Payout — ${selectedFirm}` : 'Add Payout'}>
-        <AddPayoutForm onSave={handleAddPayout} onCancel={() => setShowPayoutForm(false)} existingFirms={firmNames} defaultFirmName={selectedFirm} />
+        <AddPayoutForm onSave={handleAddPayout} onCancel={() => setShowPayoutForm(false)} existingFirms={firmNames} defaultFirmName={selectedFirm || firm} />
       </Modal>
 
       <Modal open={showTrophyForm} onClose={() => setShowTrophyForm(false)} title={selectedFirm ? `Add Trophy — ${selectedFirm}` : 'Add Trophy'}>
-        <UploadTrophyForm onSave={handleAddTrophy} onCancel={() => setShowTrophyForm(false)} firmNames={firmNames} initialFirmName={selectedFirm} />
+        <UploadTrophyForm onSave={handleAddTrophy} onCancel={() => setShowTrophyForm(false)} firmNames={firmNames} initialFirmName={selectedFirm || firm} />
       </Modal>
 
       <Modal open={!!editingExpense} onClose={() => setEditingExpense(null)} title="Edit Expense">

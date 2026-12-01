@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
-import { computeStats, equitySeries, equityChartData, fmtMoney, num, getTradingDate } from '@/lib/stats';
+import { computeStats, equitySeries, equityChartData, fmtMoney, num, getTradingDate, pnlResult } from '@/lib/stats';
 import EquityChart from '@/components/dashboard/EquityChart';
 import { computeDisciplineStats, computeWeeklyScore, computeEliteWeekStreak } from '@/lib/discipline';
 import { getUserAccess } from '@/lib/plans';
@@ -16,9 +16,9 @@ import BetaNotice from '@/components/ui/BetaNotice';
 import { notify, TYPES } from '@/lib/notifications';
 import DailyCoachingCard from '@/components/coach/DailyCoachingCard';
 import { computePersona } from '@/lib/persona';
-import { getOnboardingProgress } from '@/lib/onboarding';
-import OnboardingChecklist from '@/components/dashboard/OnboardingChecklist';
-import { getActiveAccountId, applyAccountFilter } from '@/lib/accounts';
+import { applyAccountFilter } from '@/lib/accounts';
+import { readAnalyticsAccountScope } from '@/lib/analytics-account-scope.mjs';
+import WorkspaceParticles from '@/components/dashboard/WorkspaceParticles';
 
 export const dynamic = 'force-dynamic';
 
@@ -60,31 +60,8 @@ function EquityCurve({ series }) {
   );
 }
 
-function HeroStat({ label, value, tone }) {
-  const color = tone === 'pos' ? 'text-emerald-400' : tone === 'neg' ? 'text-red-400' : 'text-white';
-  const glowColor = tone === 'pos' ? 'rgba(52,211,153,0.08)' : tone === 'neg' ? 'rgba(248,113,113,0.08)' : 'transparent';
-  const borderColor = tone === 'pos' ? 'border-emerald-400/20' : tone === 'neg' ? 'border-red-400/20' : 'border-white/10';
-  return (
-    <div className={'rounded-xl border p-5 col-span-2 sm:col-span-1 ' + borderColor} style={{ background: glowColor }}>
-      <div className="font-mono text-xs uppercase tracking-wider text-white/55">{label}</div>
-      <div className={'mt-2 font-display text-3xl font-bold ' + color}>{value}</div>
-    </div>
-  );
-}
-
 function Stat({ label, value, tone }) {
-  const color = tone === 'pos' ? 'text-emerald-400' : tone === 'neg' ? 'text-red-400' : 'text-white';
-  return (
-    <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
-      <div className="font-mono text-xs uppercase tracking-wider text-white/55">{label}</div>
-      <div className={'mt-2 font-display text-2xl font-bold ' + color}>{value}</div>
-    </div>
-  );
-}
-
-function fmtCurrency(v) {
-  const n = Number(v) || 0;
-  return '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return <div><dt>{label}</dt><dd className={tone}>{value}</dd></div>;
 }
 
 export default async function DashboardPage() {
@@ -92,7 +69,9 @@ export default async function DashboardPage() {
   const { data: { user } } = await supabase.auth.getUser();
 
   // Multi-account: get active account filter
-  const activeAccountId = await getActiveAccountId(supabase, user.id);
+  const scope = await readAnalyticsAccountScope(supabase, user);
+  if (scope.error) return <div className="ws-page"><h1>Dashboard</h1><p role="alert">{scope.error}</p></div>;
+  const { activeAccountId, accountName } = scope;
 
   let tradesQuery = supabase
     .from('trades')
@@ -137,9 +116,6 @@ export default async function DashboardPage() {
   // Plan access for conditional feature display
   const access = await getUserAccess(supabase, user);
   const planAccess = access.toJSON();
-
-  // Onboarding checklist progress
-  const onboardingProgress = await getOnboardingProgress(supabase, user.id);
 
   // User profile for share cards
   const { data: userProfile } = await supabase
@@ -228,23 +204,15 @@ export default async function DashboardPage() {
   const expenseNet = totalPayout - totalExpense;
   const hasExpenseData = (expenseRows && expenseRows.length > 0) || (payoutRows && payoutRows.length > 0);
 
-  const onboardingName = userProfile?.full_name || '';
-
   if (list.length === 0 && !activeAccountId) {
-    // No trades at all AND no account filter — show onboarding for new users
-    return (
-      <div className="px-4 py-8 sm:px-6 sm:py-10">
-        <OnboardingChecklist
-          milestones={onboardingProgress.milestones}
-          completed={onboardingProgress.completed}
-          total={onboardingProgress.total}
-          coreCompleted={onboardingProgress.coreCompleted}
-          coreTotal={onboardingProgress.coreTotal}
-          userName={onboardingName}
-          userId={user.id}
-        />
-      </div>
-    );
+    return <div className="ws-page ws-dashboard">
+      <ReferralCapture />
+      <header className="ws-hero">
+        <WorkspaceParticles />
+        <div className="ws-hero-copy"><h1>Dashboard</h1><p className="ws-today">Your journal is ready for its first trade.</p></div>
+        <Link href="/dashboard/trades/new" className="ws-primary">Log your first trade</Link>
+      </header>
+    </div>;
   }
 
   const recent = list.slice(0, 6);
@@ -263,7 +231,7 @@ export default async function DashboardPage() {
     return d.startsWith(currentMonth);
   });
   const monthPnl = monthTrades.reduce((a, t) => a + num(t.pnl), 0);
-  const todayWins = todayTrades.filter((t) => num(t.pnl) >= 0).length;
+  const todayWins = todayTrades.filter((t) => num(t.pnl) > 0).length;
   const todayWinRate = todayTrades.length > 0 ? Math.round((todayWins / todayTrades.length) * 100) : 0;
   const todayBest = todayTrades.length > 0 ? Math.max(...todayTrades.map((t) => num(t.pnl))) : null;
   const todayWorst = todayTrades.length > 0 ? Math.min(...todayTrades.map((t) => num(t.pnl))) : null;
@@ -274,19 +242,16 @@ export default async function DashboardPage() {
   const totalShareData = { pnl: s.net, date: today, trades: s.n, winRate: Math.round(s.winRate), bestTrade: null, worstTrade: null, avatarUrl: shareAvatar, fullName: shareName };
 
   return (
-    <div className="px-3 py-8 sm:px-4">
+    <div className="ws-page ws-dashboard">
       <ReferralCapture />
-      <BetaNotice />
-      <OnboardingChecklist
-        milestones={onboardingProgress.milestones}
-        completed={onboardingProgress.completed}
-        total={onboardingProgress.total}
-        userName={onboardingName}
-        userId={user.id}
-      />
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="font-display text-2xl font-bold">Dashboard</h1>
-        <div className="flex items-center gap-2">
+      <header className="ws-hero">
+        <WorkspaceParticles />
+        <div className="ws-hero-copy">
+          <p className="ws-account"><i aria-hidden="true" />{accountName || 'All accounts'}</p>
+          <h1>Dashboard</h1>
+          <p className="ws-today">Today’s P&amp;L <strong className={pnlResult(todayPnl).text}>{fmtMoney(todayPnl)}</strong></p>
+        </div>
+        <div className="ws-hero-actions">
           {access.canUse('shareable_cards') ? (
             <span data-tour="share-btn"><DashboardShareMenu dailyData={dailyShareData} totalData={totalShareData} hasTodayTrades={todayTrades.length > 0} /></span>
           ) : (
@@ -294,39 +259,29 @@ export default async function DashboardPage() {
               <DashboardShareMenu dailyData={dailyShareData} totalData={totalShareData} hasTodayTrades={todayTrades.length > 0} />
             </BlurGate>
           )}
-          <Link data-tour="new-trade" href="/dashboard/trades/new" className="hidden sm:inline-block rounded-xl px-4 py-2 text-sm font-semibold text-[#08080f]" style={{ background: 'linear-gradient(120deg,#a78bfa,#22d3ee)' }}>
+          <Link data-tour="new-trade" href="/dashboard/trades/new" className="ws-primary">
             + New Trade
           </Link>
         </div>
-      </div>
+      </header>
 
-      {/* Daily Coaching Card */}
-      {list.length >= 5 && <div className="mb-4"><DailyCoachingCard persona={persona} report={coach} /></div>}
-
-      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        <HeroStat label="Net P&amp;L" value={fmtMoney(s.net)} tone={s.net >= 0 ? 'pos' : 'neg'} />
+      <dl className="ws-metrics" aria-label="Account performance">
+        <Stat label="Net P&amp;L" value={fmtMoney(s.net)} tone={pnlResult(s.net).text} />
         <Stat label="Win rate" value={s.winRate.toFixed(0) + '%'} />
         <Stat label="Profit factor" value={s.profitFactor === null ? '—' : s.profitFactor.toFixed(2)} />
-        <Stat label="Expectancy" value={s.n > 0 ? fmtMoney(s.net / s.n) : '—'} tone={s.n > 0 ? (s.net / s.n >= 0 ? 'pos' : 'neg') : ''} />
+        <Stat label="Expectancy" value={s.n > 0 ? fmtMoney(s.net / s.n) : '—'} tone={pnlResult(s.n > 0 ? s.net / s.n : null).text} />
         <Stat label="Trades" value={String(s.n)} />
-      </div>
-
-      {/* Rulebook Discipline — full width */}
-      {disciplineStats.totalTrades > 0 && (
-        <div className="mb-6">
-          <DisciplineCards stats={disciplineStats} weeklyScore={weeklyScore} achievements={achievements} />
-        </div>
-      )}
+      </dl>
 
       {/* ─── 2-column layout on desktop ─── */}
       <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-[1.6fr_1fr]">
         {/* Left column: Equity + Recent Trades */}
         <div className="min-w-0 space-y-6">
-          <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+          <div className="ws-panel">
             <EquityChart data={chartData} />
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+          <div className="ws-panel">
             <div className="mb-4 flex items-center justify-between">
               <div data-tour="recent-trades" className="font-display text-base font-semibold">Recent trades</div>
               <Link href="/dashboard/trades" className="font-mono text-xs text-cyan-400">View all &rarr;</Link>
@@ -337,7 +292,7 @@ export default async function DashboardPage() {
 
         {/* Right column: Calendar + Expenses + AI Analytics */}
         <div className="min-w-0 space-y-6">
-          <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+          <div className="ws-panel">
             <PnlCalendar trades={list} monthPnl={monthPnl} />
           </div>
 
@@ -349,24 +304,24 @@ export default async function DashboardPage() {
                   <span className="text-base">&#128179;</span>
                   <div className="font-display text-sm font-semibold">Prop firm expenses</div>
                 </div>
-                <Link href="/dashboard/expenses" className="font-mono text-xs text-cyan-400">Details &rarr;</Link>
+                <Link href="/dashboard/prop-expenses" className="font-mono text-xs text-cyan-400">Details &rarr;</Link>
               </div>
               <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
-                <div className="rounded-lg border border-red-400/15 bg-red-500/[0.04] p-2.5">
+                <div className={'rounded-lg border p-2.5 ' + pnlResult(-totalExpense).surface}>
                   <div className="font-mono text-[10px] uppercase text-white/40">Spent</div>
-                  <div className="mt-1 font-display text-base font-bold text-red-400">{fmtCurrency(totalExpense)}</div>
+                  <div className={'mt-1 font-display text-base font-bold ' + pnlResult(-totalExpense).text}>{fmtMoney(-totalExpense)}</div>
                 </div>
-                <div className="rounded-lg border border-emerald-400/15 bg-emerald-500/[0.04] p-2.5">
+                <div className={'rounded-lg border p-2.5 ' + pnlResult(totalPayout).surface}>
                   <div className="font-mono text-[10px] uppercase text-white/40">Payouts</div>
-                  <div className="mt-1 font-display text-base font-bold text-emerald-400">{fmtCurrency(totalPayout)}</div>
+                  <div className={'mt-1 font-display text-base font-bold ' + pnlResult(totalPayout).text}>{fmtMoney(totalPayout)}</div>
                 </div>
-                <div className={'rounded-lg border p-2.5 ' + (expenseNet >= 0 ? 'border-emerald-400/15 bg-emerald-500/[0.04]' : 'border-amber-400/15 bg-amber-500/[0.04]')}>
+                <div className={'rounded-lg border p-2.5 ' + pnlResult(expenseNet).surface}>
                   <div className="flex items-center justify-between">
                     <div className="font-mono text-[10px] uppercase text-white/40">Net P&amp;L</div>
-                    <span className={'inline-block h-2 w-2 rounded-full ' + (expenseNet >= 0 ? 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.5)]' : 'bg-red-400 shadow-[0_0_6px_rgba(248,113,113,0.5)]')} />
+                    <span aria-hidden="true" className={'inline-block h-2 w-2 rounded-full bg-current ' + pnlResult(expenseNet).text} />
                   </div>
-                  <div className={'mt-1 font-display text-base font-bold ' + (expenseNet >= 0 ? 'text-emerald-400' : 'text-amber-400')}>
-                    {expenseNet >= 0 ? '+' : '-'}{fmtCurrency(Math.abs(expenseNet))}
+                  <div className={'mt-1 font-display text-base font-bold ' + pnlResult(expenseNet).text}>
+                    {fmtMoney(expenseNet)}
                   </div>
                 </div>
               </div>
@@ -385,6 +340,17 @@ export default async function DashboardPage() {
           </div>
         </div>
       </div>
+      {/* Rulebook Discipline — full width */}
+      {disciplineStats.totalTrades > 0 && (
+        <div className="mb-6">
+          <DisciplineCards stats={disciplineStats} weeklyScore={weeklyScore} achievements={achievements} />
+        </div>
+      )}
+
+      {/* Daily Coaching Card */}
+      {list.length >= 5 && <div className="mb-4"><DailyCoachingCard persona={persona} report={coach} /></div>}
+
+      <BetaNotice />
     </div>
   );
 }

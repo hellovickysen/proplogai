@@ -1,5 +1,6 @@
 export const revalidate = 86400; // Revalidate daily (for copyright year)
 
+import StudioSurface from '@/components/layout/StudioSurface';
 import Link from 'next/link';
 import LandingFooter from '@/components/landing/LandingFooter';
 import LandingNav from '@/components/landing/LandingNav';
@@ -32,7 +33,8 @@ function Ul({ items }) {
 
 export default function TermsPage() {
   return (
-    <>
+    <StudioSurface kind="reading">
+      <>
     <LandingNav />
     <div
       className="min-h-screen px-4 py-16 text-white"
@@ -405,5 +407,6 @@ export default function TermsPage() {
     </div>
     <LandingFooter />
     </>
+    </StudioSurface>
   );
 }

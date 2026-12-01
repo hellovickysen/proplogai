@@ -34,7 +34,7 @@ export default function PartnerHeaderMenu({ email, approved = false, pending = 0
   }
 
   return (
-    <div className="flex items-center gap-2 sm:gap-3">
+    <div className="partner-actions flex flex-wrap items-center gap-2 sm:gap-3">
       {approved && (
         <span className="hidden items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 sm:inline-flex">
           Pending ${money(pending)}

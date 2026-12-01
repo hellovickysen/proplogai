@@ -3,7 +3,7 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import TradeTable from '@/components/trades/TradeTable';
-import { num } from '@/lib/stats';
+import { pnlResult, pnlTones } from '@/lib/stats';
 import DatePickerDropdown from '@/components/ui/DatePickerDropdown';
 
 const field = 'w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm outline-none focus:border-cyan-400/60 sm:w-auto';
@@ -271,19 +271,17 @@ export default function TradeFilters({ trades, prefs }) {
   const urlResult = searchParams.get('result') || '';
   const highlightTradeId = searchParams.get('tradeId') || '';
 
-  // URL params take priority, then sessionStorage, then defaults
-  const saved = useRef(loadSavedFilters()).current;
   const hasUrlParams = !!(urlResult || urlSetup || urlSession || urlEmotion || urlTag);
-
-  const [result, setResult] = useState(urlResult || (hasUrlParams ? 'all' : saved?.result) || 'all');
-  const [setupFilter, setSetupFilter] = useState(urlSetup || (hasUrlParams ? '' : saved?.setupFilter) || '');
-  const [emotionFilter, setEmotionFilter] = useState(''); // resolved below after options computed
-  const [sessionFilter, setSessionFilter] = useState(urlSession || (hasUrlParams ? '' : saved?.sessionFilter) || '');
-  const [tagFilter, setTagFilter] = useState((hasUrlParams ? [] : saved?.tagFilter) || []);
-  const [dateFrom, setDateFrom] = useState((hasUrlParams ? '' : saved?.dateFrom) || '');
-  const [dateTo, setDateTo] = useState((hasUrlParams ? '' : saved?.dateTo) || '');
-  const [hasLesson, setHasLesson] = useState((hasUrlParams ? false : saved?.hasLesson) || false);
-  const [favoritesOnly, setFavoritesOnly] = useState((hasUrlParams ? false : saved?.favoritesOnly) || false);
+  const [filtersRestored, setFiltersRestored] = useState(false);
+  const [result, setResult] = useState(urlResult || 'all');
+  const [setupFilter, setSetupFilter] = useState(urlSetup);
+  const [emotionFilter, setEmotionFilter] = useState('');
+  const [sessionFilter, setSessionFilter] = useState(urlSession);
+  const [tagFilter, setTagFilter] = useState([]);
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+  const [hasLesson, setHasLesson] = useState(false);
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [page, setPage] = useState(1);
 
@@ -371,6 +369,24 @@ export default function TradeFilters({ trades, prefs }) {
     return counts;
   }, [trades]);
 
+  // Read browser-only preferences after hydration. A linked filter takes priority.
+  useEffect(() => {
+    if (filtersRestored) return;
+    const saved = hasUrlParams ? null : loadSavedFilters();
+    if (saved) {
+      setResult(saved.result || 'all');
+      setSetupFilter(saved.setupFilter || '');
+      setSessionFilter(saved.sessionFilter || '');
+      setTagFilter(Array.isArray(saved.tagFilter) ? saved.tagFilter : []);
+      setDateFrom(saved.dateFrom || '');
+      setDateTo(saved.dateTo || '');
+      setHasLesson(Boolean(saved.hasLesson));
+      setFavoritesOnly(Boolean(saved.favoritesOnly));
+      if (emotionOptions.includes(saved.emotionFilter)) setEmotionFilter(saved.emotionFilter);
+    }
+    setFiltersRestored(true);
+  }, [filtersRestored, hasUrlParams, emotionOptions]);
+
   /* Resolve URL params to actual stored values — only once per mount */
   useEffect(() => {
     if (urlEmotion && emotionOptions.length > 0 && !emotionUrlApplied.current) {
@@ -379,12 +395,6 @@ export default function TradeFilters({ trades, prefs }) {
         setEmotionFilter(match);
         emotionUrlApplied.current = true;
       }
-    } else if (!urlEmotion && !emotionUrlApplied.current && saved?.emotionFilter && emotionOptions.length > 0) {
-      // Restore from sessionStorage if no URL param
-      if (emotionOptions.includes(saved.emotionFilter)) {
-        setEmotionFilter(saved.emotionFilter);
-      }
-      emotionUrlApplied.current = true;
     }
   }, [urlEmotion, emotionOptions]);
 
@@ -401,8 +411,9 @@ export default function TradeFilters({ trades, prefs }) {
 
   /* Persist filters to sessionStorage on change */
   useEffect(() => {
+    if (!filtersRestored) return;
     saveFilters({ result, setupFilter, emotionFilter, sessionFilter, tagFilter, dateFrom, dateTo, hasLesson, favoritesOnly });
-  }, [result, setupFilter, emotionFilter, sessionFilter, tagFilter, dateFrom, dateTo, hasLesson, favoritesOnly]);
+  }, [filtersRestored, result, setupFilter, emotionFilter, sessionFilter, tagFilter, dateFrom, dateTo, hasLesson, favoritesOnly]);
 
   /* Stamp absolute trade number BEFORE filtering so it survives filters */
   const numberedTrades = useMemo(() =>
@@ -413,8 +424,8 @@ export default function TradeFilters({ trades, prefs }) {
   const filtered = useMemo(() => {
     return numberedTrades.filter((t) => {
       // Result filter
-      if (result === 'win' && num(t.pnl) < 0) return false;
-      if (result === 'loss' && num(t.pnl) >= 0) return false;
+      if (result === 'win' && pnlResult(t.pnl) !== pnlTones.gain) return false;
+      if (result === 'loss' && pnlResult(t.pnl) !== pnlTones.loss) return false;
 
       // Setup filter — match any of the trade's setups
       if (setupFilter) {

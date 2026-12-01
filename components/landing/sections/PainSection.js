@@ -1,50 +1,72 @@
-import { PAIN_CARDS, STATS, gradientText, redGlow } from '@/components/landing/LandingData';
+import { demoJournal as demo, demoRuleSessions } from '../demoJournal.mjs';
+
+const mistakes = [
+  ['You revenge trade after losses', 'Two losses hit. You take the next entry to win them back.'],
+  ['You break your own rules', 'The market moves and you skip the setup you wrote down.'],
+  ['You can’t see the pattern', 'By Friday, the same mistake is buried in trades that look different.'],
+];
+
+const shortDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const sessionDates = demoRuleSessions.map(session => shortDate.format(new Date(session.date)));
+
+function DisciplineReport() {
+  return (
+    <figure className="discipline-report" data-reveal data-chart-reveal>
+      <figcaption className="session-window-bar">
+        <span><i aria-hidden="true" />Discipline report</span>
+      </figcaption>
+      <div className="discipline-plot">
+        <h3>Rule adherence by session</h3>
+        <div className="discipline-total">
+          <strong>{demo.ruleAdherence}<small>%</small></strong>
+          <p>of setup and size checks<br />met this month</p>
+        </div>
+        <div className="discipline-chart">
+          <div className="discipline-axis" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div>
+          <div className="discipline-grid">
+            <ol className="discipline-bars" role="list" aria-label="Daily share of rule checks met" data-session-bars>
+              {demoRuleSessions.map((session, i) => {
+                const description = sessionDates[i] + ' · ' + session.met + ' of ' + session.checks + ' checks met (' + session.rate + '%)';
+                return (
+                  <li key={session.date} data-complete={session.met === session.checks} title={description} style={{ height: session.rate + '%' }}>
+                    <span className="sr-only">{description}</span>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+          <div className="discipline-dates" aria-hidden="true">
+            <span>{sessionDates[0]}</span><span>{sessionDates[Math.floor(sessionDates.length / 2)]}</span><span>{sessionDates[sessionDates.length - 1]}</span>
+          </div>
+        </div>
+        <div className="discipline-key"><span><i />All checks met</span><span><i />Some checks missed</span></div>
+      </div>
+      <dl className="discipline-readings">
+        <div><dt>Post-loss trades that kept both rules</dt><dd>{demo.checked}{' '}<small>of {demo.followUps}</small></dd></div>
+        <div><dt>Trades that followed the setup</dt><dd>{demo.setupAdherence}<small>%</small></dd></div>
+      </dl>
+    </figure>
+  );
+}
 
 export default function PainSection() {
   return (
-    <>
-      {/* ═══════════════ PAIN AMPLIFICATION ═══════════════ */}
-      <section id="the-pattern" className="px-4 py-20 sm:px-10">
-        <div className="mx-auto max-w-4xl text-center" data-reveal>
-          <h2 className="font-display text-2xl font-bold sm:text-3xl">
-            The cycle that&apos;s <span className="text-red-400">bleeding your account</span>
-          </h2>
-          <p className="mx-auto mt-3 max-w-lg text-sm text-white/50">
-            Every blown challenge follows the same invisible loop. You just can&apos;t see it — yet.
-          </p>
-        </div>
-
-        <div className="mx-auto mt-10 grid max-w-4xl gap-5 sm:grid-cols-3">
-          {PAIN_CARDS.map((card, i) => (
-            <div key={i} className="group relative rounded-2xl border border-red-400/15 bg-red-400/[0.03] p-6 transition-colors hover:border-red-400/25 hover:bg-red-400/[0.05]" style={{ '--reveal-delay': `${i * 100}ms` }} data-reveal>
-              <div className="mb-3 text-2xl">{card.icon}</div>
-              <h3 className="font-display text-sm font-bold text-red-300">{card.title}</h3>
-              <p className="mt-2 text-xs leading-relaxed text-white/50">{card.desc}</p>
-              <div className="mt-4 border-t border-white/8 pt-3">
-                <div className="font-mono text-lg font-bold text-red-400">{card.stat}</div>
-                <div className="font-mono text-[10px] uppercase tracking-wider text-white/35">{card.statLabel}</div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ═══════════════ COST STATS ═══════════════ */}
-      <section className="px-4 py-16 sm:px-10" data-reveal>
-        <div className="mx-auto max-w-4xl">
-          <div className="grid gap-6 sm:grid-cols-3">
-            {STATS.map((s, i) => (
-              <div key={i} className="landing-card rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-center" style={{ '--reveal-delay': `${i * 90}ms` }} data-reveal>
-                <div className="font-display text-3xl font-extrabold" style={gradientText}>
-                  {s.prefix}<span data-count-to={s.value} data-count-suffix={s.suffix}>0{s.suffix}</span>
-                </div>
-                <div className="mt-2 text-sm font-semibold text-white/80">{s.label}</div>
-                <p className="mt-2 text-xs text-white/45">{s.sub}</p>
-              </div>
+    <section id="the-pattern" className="discipline-section" aria-labelledby="pattern-heading">
+      <div className="discipline-inner">
+        <div className="discipline-layout">
+          <header className="discipline-intro" data-reveal>
+            <span className="story-kicker"><i aria-hidden="true" />Trading discipline</span>
+            <h2 id="pattern-heading">The cycle that’s <em>bleeding your account.</em></h2>
+          </header>
+          <DisciplineReport />
+          <ol className="discipline-mistakes" role="list" aria-label="Three recurring trading mistakes" data-reveal>
+            {mistakes.map(([title, detail]) => (
+              <li key={title}><h3>{title}</h3><p>{detail}</p></li>
             ))}
-          </div>
+          </ol>
+          <a className="discipline-next" href="#how-it-works">Follow a trade through review <span aria-hidden="true">↓</span></a>
         </div>
-      </section>
-    </>
+      </div>
+    </section>
   );
 }

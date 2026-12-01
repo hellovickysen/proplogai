@@ -1,3 +1,4 @@
+import StudioSurface from '@/components/layout/StudioSurface';
 import Link from 'next/link';
 import LandingFooter from '@/components/landing/LandingFooter';
 import LandingNav from '@/components/landing/LandingNav';
@@ -16,7 +17,8 @@ const structuredData = {
 
 export default function PublicPositionSizeCalculatorPage() {
   return (
-    <>
+    <StudioSurface kind="public-tools">
+      <>
       <LandingNav />
       <main className="min-h-screen bg-[#07070b]">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
@@ -49,5 +51,6 @@ export default function PublicPositionSizeCalculatorPage() {
       </main>
       <LandingFooter />
     </>
+    </StudioSurface>
   );
 }

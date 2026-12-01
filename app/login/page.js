@@ -1,5 +1,6 @@
 "use client";
 
+import StudioSurface from '@/components/layout/StudioSurface';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -178,7 +179,8 @@ export default function LoginPage() {
   // Email verification screen
   if (showVerify) {
     return (
-      <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 sm:px-6">
+      <StudioSurface kind="auth">
+        <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 sm:px-6">
         <div className="pointer-events-none absolute -left-24 -top-40 h-[55vw] w-[55vw] rounded-full" style={{ background: 'radial-gradient(circle, rgba(139,92,246,0.18), transparent 62%)', filter: 'blur(40px)' }} />
         <div className="pointer-events-none absolute -bottom-40 -right-24 h-[55vw] w-[55vw] rounded-full" style={{ background: 'radial-gradient(circle, rgba(34,211,238,0.14), transparent 62%)', filter: 'blur(40px)' }} />
 
@@ -210,11 +212,13 @@ export default function LoginPage() {
           </div>
         </div>
       </main>
+      </StudioSurface>
     );
   }
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 sm:px-6">
+    <StudioSurface kind="auth">
+      <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 sm:px-6">
       <div className="pointer-events-none absolute -left-24 -top-40 h-[55vw] w-[55vw] rounded-full" style={{ background: 'radial-gradient(circle, rgba(139,92,246,0.18), transparent 62%)', filter: 'blur(40px)' }} />
       <div className="pointer-events-none absolute -bottom-40 -right-24 h-[55vw] w-[55vw] rounded-full" style={{ background: 'radial-gradient(circle, rgba(34,211,238,0.14), transparent 62%)', filter: 'blur(40px)' }} />
 
@@ -302,5 +306,6 @@ export default function LoginPage() {
         </p>
       </div>
     </main>
+    </StudioSurface>
   );
 }

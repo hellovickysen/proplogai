@@ -1,14 +1,10 @@
 "use client";
 
+import { fmtMoney, pnlResult, pnlTones } from '@/lib/stats';
 import { useState, useRef, useEffect, useCallback } from 'react';
 
 const VIEW_H = 280;
 const T = 0.2; /* Catmull-Rom tension */
-
-function fmtVal(v) {
-  const s = v >= 0 ? '+' : '-';
-  return s + '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
 
 function fmtY(v) {
   if (v === 0) return '$0';
@@ -126,12 +122,12 @@ export default function EquityChart({ data }) {
       const idx = Math.max(0, Math.min(n - 1, Math.round(((clampedX - PAD.left) / CW) * (n - 1))));
       const p = c.pts[idx];
       if (!p) return;
-      const pos = p.v >= 0, col = pos ? '#22d3ee' : '#f87171';
+      const col = pnlResult(p.v).color;
 
       el.vl.setAttribute('x1', p.x); el.vl.setAttribute('x2', p.x);
       el.hl.setAttribute('y1', p.y); el.hl.setAttribute('y2', p.y);
       [el.d1, el.d2, el.d3].forEach(e => { e.setAttribute('cx', p.x); e.setAttribute('cy', p.y); });
-      el.d1.setAttribute('fill', pos ? 'rgba(34,211,238,0.12)' : 'rgba(248,113,113,0.12)');
+      el.d1.setAttribute('fill', col + '20');
       el.d2.setAttribute('stroke', col);
       /* Pulse ring on hover dot */
       el.dp.setAttribute('cx', p.x); el.dp.setAttribute('cy', p.y);
@@ -149,7 +145,7 @@ export default function EquityChart({ data }) {
       el.td.setAttribute('x', tx + tw / 2); el.td.setAttribute('y', ty + (isMobile ? 15 : 17));
       el.td.textContent = fmtDate(p.date);
       el.tv.setAttribute('x', tx + tw / 2); el.tv.setAttribute('y', ty + (isMobile ? 35 : 39));
-      el.tv.setAttribute('fill', col); el.tv.textContent = fmtVal(p.v);
+      el.tv.setAttribute('fill', col); el.tv.textContent = fmtMoney(p.v);
       el.tl.setAttribute('x', tx + tw / 2); el.tl.setAttribute('y', ty + (isMobile ? 46 : 53));
 
       hg.style.display = '';
@@ -168,8 +164,10 @@ export default function EquityChart({ data }) {
 
   if (!ok) return <div className="flex h-[200px] items-center justify-center text-sm text-white/55">Log at least two trades to see your equity curve.</div>;
 
-  const ls = Math.max(1, Math.ceil(data.length / (W < 500 ? 5 : 7)));
-  const xLbls = data.filter((_, i) => i % ls === 0 || i === data.length - 1);
+  const labelCount = Math.min(data.length, 7, Math.max(2, Math.floor(CW / 70) + 1));
+  const labelIndices = Array.from({ length: labelCount }, (_, i) =>
+    Math.round(i * (data.length - 1) / (labelCount - 1))
+  );
   const pts = data.map((_, i) => [sx(i), sy(vals[i])]);
   const { path: curvePath } = buildCurve(pts);
   const areaPath = curvePath + ` L${pts[pts.length-1][0].toFixed(1)},${zeroY.toFixed(1)} L${pts[0][0].toFixed(1)},${zeroY.toFixed(1)} Z`;
@@ -196,42 +194,42 @@ export default function EquityChart({ data }) {
       </div>
       <div ref={containerRef} className="-mx-3 sm:mx-0 -mb-3 sm:-mb-3">
         {viewW > 0 && (
-          <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className="block w-full select-none" style={{shapeRendering:'geometricPrecision', height: 'auto', aspectRatio: `${W} / ${H}`}}>
+          <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className="block w-full select-none" style={{shapeRendering:'geometricPrecision', height: H}}>
             <defs>
-              <linearGradient id="ac" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#22d3ee" stopOpacity=".18"/><stop offset=".6" stopColor="#22d3ee" stopOpacity=".05"/><stop offset="1" stopColor="#22d3ee" stopOpacity=".01"/></linearGradient>
-              <linearGradient id="ar" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#f87171" stopOpacity=".18"/><stop offset=".6" stopColor="#f87171" stopOpacity=".05"/><stop offset="1" stopColor="#f87171" stopOpacity=".01"/></linearGradient>
+              <linearGradient id="ac" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={pnlTones.gain.color} stopOpacity=".18"/><stop offset=".6" stopColor={pnlTones.gain.color} stopOpacity=".05"/><stop offset="1" stopColor={pnlTones.gain.color} stopOpacity=".01"/></linearGradient>
+              <linearGradient id="ar" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor={pnlTones.loss.color} stopOpacity=".18"/><stop offset=".6" stopColor={pnlTones.loss.color} stopOpacity=".05"/><stop offset="1" stopColor={pnlTones.loss.color} stopOpacity=".01"/></linearGradient>
               <clipPath id="ca"><rect x="0" y={PAD.top} width={W} height={Math.max(0,zeroY-PAD.top)}/></clipPath>
+              <clipPath id="equity-zero"><rect x="0" y={zeroY - 0.75} width={W} height="1.5"/></clipPath>
               <clipPath id="cb"><rect x="0" y={zeroY} width={W} height={Math.max(0,PAD.top+CH-zeroY)}/></clipPath>
             </defs>
 
             {ticks.map((v,i)=>{const y=sy(v);return(
               <g key={i}>
                 <line x1={PAD.left} y1={y} x2={W-PAD.right} y2={y} stroke={v===0?'rgba(255,255,255,.1)':'rgba(255,255,255,.04)'} strokeWidth={v===0?1:.5} strokeDasharray={v===0?'4 3':'none'}/>
-                <text x={PAD.left-6} y={y+4} textAnchor="end" fill={v>0?'rgba(34,211,238,.5)':v<0?'rgba(248,113,113,.5)':'rgba(255,255,255,.35)'} fontSize={fAxis} fontFamily="JetBrains Mono,monospace">{fmtY(v)}</text>
+                <text x={PAD.left-6} y={y+4} textAnchor="end" fill={pnlResult(v).color} fillOpacity=".8" fontSize={fAxis} fontFamily="JetBrains Mono,monospace">{fmtY(v)}</text>
               </g>
             );})}
 
-            {xLbls.map(d=>{const i=data.indexOf(d);return(
-              <text key={d.date} x={sx(i)} y={H-6} textAnchor="middle" fill="rgba(255,255,255,.25)" fontSize={fAxis} fontFamily="JetBrains Mono,monospace">{d.label}</text>
-            );})}
+            {labelIndices.map(i => (
+              <text key={data[i].date} x={sx(i)} y={H - 6} textAnchor={i === data.length - 1 ? 'end' : 'middle'}
+                fill={pnlTones.flat.color} fontSize={fAxis} fontFamily="JetBrains Mono,monospace">{data[i].label}</text>
+            ))}
 
             <path d={areaPath} fill="url(#ac)" clipPath="url(#ca)"/>
             <path d={areaPath} fill="url(#ar)" clipPath="url(#cb)"/>
-            <g clipPath="url(#ca)"><path d={curvePath} fill="none" stroke="#22d3ee" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round"/></g>
-            <g clipPath="url(#cb)"><path d={curvePath} fill="none" stroke="#f87171" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round"/></g>
+            <g clipPath="url(#ca)"><path d={curvePath} fill="none" stroke={pnlTones.gain.color} strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round"/></g>
+            <g clipPath="url(#cb)"><path d={curvePath} fill="none" stroke={pnlTones.loss.color} strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round"/></g>
 
-            {/* Pulsing dot on latest data point (hidden during hover) */}
+            <path d={curvePath} fill="none" stroke={pnlTones.flat.color} strokeWidth="1.5" clipPath="url(#equity-zero)"/>
+            {/* Latest data point (hidden during hover) */}
             {(() => {
               const lastPt = pts[pts.length - 1];
               const lastVal = vals[vals.length - 1];
-              const col = lastVal >= 0 ? '#22d3ee' : '#f87171';
+              const col = pnlResult(lastVal).color;
               return (
                 <g ref={latestDotRef}>
-                  {/* Pulse ring */}
-                  <circle cx={lastPt[0]} cy={lastPt[1]} r="3" fill="none" stroke={col} strokeWidth="1.5" opacity="0.6">
-                    <animate attributeName="r" values="3;10;3" dur="2s" repeatCount="indefinite" />
-                    <animate attributeName="opacity" values="0.6;0;0.6" dur="2s" repeatCount="indefinite" />
-                  </circle>
+                  {/* Outline keeps the point visible on both fills. */}
+                  <circle cx={lastPt[0]} cy={lastPt[1]} r="7" fill="none" stroke={col} strokeWidth="1" opacity="0.45" />
                   {/* Solid dot */}
                   <circle cx={lastPt[0]} cy={lastPt[1]} r="3.5" fill={col} />
                   <circle cx={lastPt[0]} cy={lastPt[1]} r="1.5" fill="#fff" />
@@ -242,16 +240,13 @@ export default function EquityChart({ data }) {
             <g ref={hRef} style={{display:'none'}}>
               <line className="vl" x1="0" y1={PAD.top} x2="0" y2={H-PAD.bottom} stroke="rgba(255,255,255,.12)" strokeWidth="1" strokeDasharray="4 3"/>
               <line className="hl" x1={PAD.left} y1="0" x2={W-PAD.right} y2="0" stroke="rgba(255,255,255,.08)" strokeWidth="1" strokeDasharray="4 3"/>
-              <circle className="dp" cx="0" cy="0" r="3" fill="none" stroke="#22d3ee" strokeWidth="1.5" opacity="0.6">
-                <animate attributeName="r" values="3;10;3" dur="2s" repeatCount="indefinite" />
-                <animate attributeName="opacity" values="0.6;0;0.6" dur="2s" repeatCount="indefinite" />
-              </circle>
-              <circle className="d1" cx="0" cy="0" r="7" fill="rgba(34,211,238,.12)"/>
-              <circle className="d2" cx="0" cy="0" r="4" fill="#0b0b14" stroke="#22d3ee" strokeWidth="1.5"/>
+              <circle className="dp" cx="0" cy="0" r="7" fill="none" stroke={pnlTones.gain.color} strokeWidth="1" opacity="0.5" />
+              <circle className="d1" cx="0" cy="0" r="7" fill={pnlTones.flat.color + '20'}/>
+              <circle className="d2" cx="0" cy="0" r="4" fill="#0b0b14" stroke={pnlTones.gain.color} strokeWidth="1.5"/>
               <circle className="d3" cx="0" cy="0" r="1.5" fill="#fff"/>
               <rect className="bg" x="0" y="0" width="164" height="58" rx="8" fill="rgba(14,14,24,.92)" stroke="rgba(255,255,255,.08)" strokeWidth="1"/>
               <text className="td" x="0" y="0" textAnchor="middle" fill="rgba(255,255,255,.55)" fontSize={fTipDate} fontWeight="600" fontFamily="Poppins,sans-serif"/>
-              <text className="tv" x="0" y="0" textAnchor="middle" fill="#22d3ee" fontSize={fTipVal} fontWeight="700" fontFamily="Poppins,sans-serif"/>
+              <text className="tv" x="0" y="0" textAnchor="middle" fill={pnlTones.gain.color} fontSize={fTipVal} fontWeight="700" fontFamily="Poppins,sans-serif"/>
               <text className="tl" x="0" y="0" textAnchor="middle" fill="rgba(255,255,255,.25)" fontSize={fTipLabel} fontWeight="600" fontFamily="JetBrains Mono,monospace" letterSpacing="1">{ml}</text>
             </g>
           </svg>

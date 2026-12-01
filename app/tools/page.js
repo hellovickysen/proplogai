@@ -1,3 +1,4 @@
+import StudioSurface from '@/components/layout/StudioSurface';
 import ToolCard from '@/components/tools/ToolCard';
 import Link from 'next/link';
 import LandingNav from '@/components/landing/LandingNav';
@@ -68,7 +69,8 @@ const TOOLS = [
 
 export default function PublicToolsPage() {
   return (
-    <>
+    <StudioSurface kind="public-tools">
+      <>
     <LandingNav />
     <div className="min-h-screen bg-[#07070b]">
 
@@ -110,5 +112,6 @@ export default function PublicToolsPage() {
     </div>
     <LandingFooter />
     </>
+    </StudioSurface>
   );
 }

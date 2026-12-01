@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { createTrade } from '@/app/dashboard/trades/actions';
+import { useToast } from '@/components/ui/Toast';
 import DatePickerDropdown from '@/components/ui/DatePickerDropdown';
 
 const PAIRS = ['XAU/USD', 'EUR/USD', 'GBP/USD', 'USD/JPY', 'GBP/JPY', 'AUD/USD', 'USD/CAD', 'NZD/USD'];
@@ -12,19 +13,37 @@ function todayStr() {
   return new Date().toISOString().slice(0, 10);
 }
 
-export default function QuickLogModal({ onClose }) {
+export default function QuickLogModal({ onClose, showFullForm = true }) {
   const router = useRouter();
+  const toast = useToast();
+  const dialog = useRef(null);
+  const pnlInput = useRef(null);
+  useLayoutEffect(() => {
+    const node = dialog.current;
+    node.showModal();
+    if (document.activeElement !== pnlInput.current) pnlInput.current?.focus({ preventScroll: true });
+    return () => node.close();
+  }, []);
   const [pair, setPair] = useState('XAU/USD');
   const [direction, setDirection] = useState('long');
   const [tradeDate, setTradeDate] = useState(todayStr());
   const [pnl, setPnl] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
+  const [invalidPnl, setInvalidPnl] = useState(false);
+
+  function dismiss() {
+    dialog.current?.close();
+    onClose();
+  }
 
   async function handleSubmit(e) {
     e.preventDefault();
-    if (!pnl && pnl !== 0) {
-      setError('P&L is required');
+    if (saving) return;
+    if (!pnl.trim() || !Number.isFinite(Number(pnl))) {
+      setInvalidPnl(true);
+      setError('Enter a numeric P&L, such as −55 or 90.');
+      pnlInput.current.focus();
       return;
     }
     setSaving(true);
@@ -51,13 +70,16 @@ export default function QuickLogModal({ onClose }) {
       account_id: '',
     };
 
-    const res = await createTrade(payload);
-    if (res && res.error) {
-      setError(res.error);
-      setSaving(false);
-    } else {
-      onClose();
+    try {
+      const result = await createTrade(payload);
+      if (result?.error) { setError(result.error); return; }
+      toast?.success('Trade logged');
+      dismiss();
       router.refresh();
+    } catch {
+      setError('Unable to confirm the save. Check your trade list before retrying.');
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -65,38 +87,31 @@ export default function QuickLogModal({ onClose }) {
   const labelCls = 'mb-1.5 block font-mono text-[10px] uppercase tracking-wider text-white/55';
 
   return (
-    <div
-      className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center px-4 pb-4 sm:pb-0"
-      onClick={onClose}
-    >
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-black/70"
-        style={{ WebkitBackdropFilter: 'blur(12px)', backdropFilter: 'blur(12px)' }}
-      />
-
-      {/* Modal */}
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-md rounded-2xl border border-white/10 bg-[#12121a] p-5 shadow-2xl"
-        style={{ boxShadow: '0 0 40px rgba(167,139,250,0.1), 0 20px 60px rgba(0,0,0,0.5)' }}
-      >
+    <dialog ref={dialog} aria-labelledby="ws-quick-title" className="ws-quick-dialog"
+      onCancel={e => { e.preventDefault(); if (!saving) dismiss(); }}
+      onClick={e => {
+        if (saving || e.target !== dialog.current) return;
+        const box = dialog.current.getBoundingClientRect();
+        if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) dismiss();
+      }}>
+      <div>
         {/* Header */}
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="text-lg">⚡</span>
-            <h2 className="font-display text-base font-bold text-white">Quick Log</h2>
+            <span className="ws-quick-mark" aria-hidden="true">↯</span>
+            <h2 id="ws-quick-title" className="font-display text-xl font-bold text-white">Quick Log</h2>
           </div>
           <div className="flex items-center gap-3">
-            <Link
+            {showFullForm && <Link
               href="/dashboard/trades/new"
-              onClick={onClose}
+              onClick={dismiss}
               className="text-[11px] text-white/40 hover:text-white/60 transition-colors"
             >
               Full form &rarr;
-            </Link>
+            </Link>}
             <button
-              onClick={onClose}
+              aria-label="Close Quick Log" disabled={saving}
+              onClick={dismiss}
               className="grid h-7 w-7 place-items-center rounded-lg border border-white/10 bg-white/5 text-xs text-white/40 hover:text-white"
             >
               &#10005;
@@ -107,10 +122,10 @@ export default function QuickLogModal({ onClose }) {
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Pair — text input with datalist autocomplete */}
           <div>
-            <label className={labelCls}>Pair</label>
+            <label htmlFor="ws-pair" className={labelCls}>Pair</label>
             <input
               className={field}
-              list="quick-log-pairs"
+              id="ws-pair" required list="quick-log-pairs"
               value={pair}
               onChange={(e) => setPair(e.target.value)}
               placeholder="e.g. XAU/USD"
@@ -125,11 +140,11 @@ export default function QuickLogModal({ onClose }) {
           {/* Direction + Date row */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className={labelCls}>Direction</label>
-              <div className="grid grid-cols-2 gap-1.5">
+              <span id="ws-direction" className={labelCls}>Direction</span>
+              <div role="group" aria-labelledby="ws-direction" className="grid grid-cols-2 gap-1.5">
                 {['long', 'short'].map((d) => (
                   <button
-                    key={d}
+                    key={d} aria-pressed={direction === d}
                     type="button"
                     onClick={() => setDirection(d)}
                     className={
@@ -151,11 +166,14 @@ export default function QuickLogModal({ onClose }) {
 
           {/* P&L */}
           <div>
-            <label className={labelCls}>P&L ($) *</label>
+            <label htmlFor="ws-pnl" className={labelCls}>P&amp;L ($) *</label>
             <input
+              ref={pnlInput} id="ws-pnl" aria-required="true"
+              aria-invalid={invalidPnl || undefined}
+              aria-describedby={error ? 'ws-log-error' : undefined}
               className={field + ' text-base font-semibold'}
               value={pnl}
-              onChange={(e) => setPnl(e.target.value)}
+              onChange={e => { setPnl(e.target.value.replace(/−/g, '-')); setInvalidPnl(false); setError(null); }}
               inputMode="decimal"
               placeholder="e.g. 145 or -90"
               autoFocus
@@ -164,7 +182,7 @@ export default function QuickLogModal({ onClose }) {
 
           {/* Error */}
           {error && (
-            <p className="rounded-lg bg-red-500/10 border border-red-400/20 px-3 py-2 text-xs text-red-400">{error}</p>
+            <p role="alert" id="ws-log-error" className="rounded-lg bg-red-500/10 border border-red-400/20 px-3 py-2 text-xs text-red-400">{error}</p>
           )}
 
           {/* Submit */}
@@ -178,6 +196,6 @@ export default function QuickLogModal({ onClose }) {
           </button>
         </form>
       </div>
-    </div>
+    </dialog>
   );
 }

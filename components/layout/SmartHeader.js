@@ -43,7 +43,7 @@ export default function SmartHeader({ children }) {
   return (
     <header
       className={
-        'sticky top-0 z-20 flex items-center justify-between border-b border-white/10 bg-[#07070b]/95 backdrop-blur-md px-3 py-3 sm:px-6 sm:py-4 transition-transform duration-300 ease-in-out ' +
+        'sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-white/10 bg-[#07070b]/95 backdrop-blur-md px-3 py-3 sm:py-4 lg:px-6 transition-transform duration-300 ease-in-out ' +
         (visible ? 'translate-y-0' : '-translate-y-full')
       }
     >

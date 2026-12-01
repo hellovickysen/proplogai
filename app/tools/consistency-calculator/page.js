@@ -1,4 +1,5 @@
 'use client';
+import StudioSurface from '@/components/layout/StudioSurface';
 import ConsistencyCalculator from '@/components/tools/ConsistencyCalculator';
 import Link from 'next/link';
 import Head from 'next/head';
@@ -7,7 +8,8 @@ import LandingFooter from '@/components/landing/LandingFooter';
 
 export default function PublicConsistencyCalculatorPage() {
   return (
-    <>
+    <StudioSurface kind="public-tools">
+      <>
     <LandingNav />
     <div className="min-h-screen bg-[#07070b]">
       {/* Structured data for SEO */}
@@ -62,5 +64,6 @@ export default function PublicConsistencyCalculatorPage() {
     </div>
     <LandingFooter />
     </>
+    </StudioSurface>
   );
 }

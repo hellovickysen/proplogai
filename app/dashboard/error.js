@@ -36,7 +36,7 @@ export default function DashboardError({ error, reset }) {
   return (
     <div
       className="flex min-h-[60vh] items-center justify-center px-6"
-      style={{ backgroundColor: "#07070b" }}
+      style={{ background: "radial-gradient(ellipse at 75% 10%, #1a2940, #0a101c 62%)" }}
     >
       <div className="w-full max-w-lg text-center">
         <h1

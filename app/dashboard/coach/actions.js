@@ -8,6 +8,7 @@ import { computeStats } from '@/lib/stats';
 import { notify, TYPES } from '@/lib/notifications';
 import { getUserAccess } from '@/lib/plans';
 import { getUserTradeContext } from '@/lib/tradeContext';
+import { MIN_REVIEW_TRADES } from '@/lib/coach-review.mjs';
 
 /** Rate limiter: max 5 coach reports per hour per user (burst protection) */
 const coachRateLimit = new Map();
@@ -50,8 +51,8 @@ export async function generateCoachReport() {
     .order('created_at', { ascending: false })
     .limit(depth);
   const list = trades || [];
-  if (list.length < 5) {
-    return { error: 'Log at least 5 trades first so Propol has enough patterns to analyze.' };
+  if (list.length < MIN_REVIEW_TRADES) {
+    return { error: `Log at least ${MIN_REVIEW_TRADES} trades first so Propol has enough patterns to analyze.` };
   }
 
   const ids = list.map((t) => t.id);

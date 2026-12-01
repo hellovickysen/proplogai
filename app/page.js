@@ -1,9 +1,10 @@
-import { createClient } from '@/lib/supabase/server';
+import './landing-motion.css';
+import './landing-story.css';
+import './landing-debrief.css';
 import Logo from '@/components/Logo';
 import LandingNav from '@/components/landing/LandingNav';
-import CookieBanner from '@/components/landing/CookieBanner';
+import LandingPageControls from '@/components/landing/LandingPageControls';
 import LandingFooter from '@/components/landing/LandingFooter';
-import DeferredMotion from '@/components/landing/DeferredMotion';
 import HeroSection from '@/components/landing/sections/HeroSection';
 import PainSection from '@/components/landing/sections/PainSection';
 import SolutionSection from '@/components/landing/sections/SolutionSection';
@@ -14,32 +15,23 @@ import BottomSection from '@/components/landing/sections/BottomSection';
 
 export const revalidate = 300;
 
-export default async function Home() {
-  let betaCount = 15;
-  try {
-    const supabase = createClient();
-    const { data } = await supabase.from('site_settings').select('value').eq('key', 'beta_count').maybeSingle();
-    if (data && data.value) betaCount = parseInt(data.value, 10) || 15;
-  } catch (e) {}
-
+export default function Home() {
   return (
-    <main className="min-h-screen overflow-hidden">
-      <DeferredMotion />
-
+    <main id="landing-top" tabIndex={-1} className="trader-landing min-h-screen">
       {/* Nav */}
-      <LandingNav logo={<Logo size={32} rounded="rounded-lg" glow wordmarkClassName="font-display text-lg font-bold tracking-tight" />} />
+      <LandingNav ctaLabel="Start free" pricingHref="#pricing" logo={<Logo size={32} rounded="rounded-lg" glow wordmarkClassName="font-display text-lg font-bold tracking-tight" />} />
 
-      <HeroSection betaCount={betaCount} />
+      <HeroSection />
       <PainSection />
       <SolutionSection />
       <ShowcaseSection />
       <FeaturesSection />
       <PricingSection />
-      <BottomSection betaCount={betaCount} />
+      <BottomSection />
 
-      <LandingFooter />
+      <LandingFooter showGuides />
 
-      <CookieBanner />
+      <LandingPageControls />
     </main>
   );
 }
