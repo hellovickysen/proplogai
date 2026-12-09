@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { createClient } from '@supabase/supabase-js';
+import { waitlistDB } from '@/lib/redwick/db';
 import { NextResponse } from 'next/server';
 
-async function save(email) {
+async function save(email,request) {
   if (process.env.NODE_ENV === 'development') {
     const dir = join(process.cwd(), '.redwick-local');
     await mkdir(dir, {recursive:true, mode:0o700});
@@ -17,13 +17,15 @@ async function save(email) {
     }
     return;
   }
-  const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY,
-    {auth:{persistSession:false, autoRefreshToken:false}});
-  const {error} = await db.from('redwick_waitlist').upsert({email}, {onConflict:'email', ignoreDuplicates:true});
+  const address = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown';
+  const bucket = createHash('sha256').update(process.env.SUPABASE_SERVICE_ROLE_KEY + ':' + address).digest('hex');
+  const {data,error} = await waitlistDB().rpc('join_redwick_waitlist',{subscriber:email,source_hash:bucket});
   if (error) throw error;
+  return data;
 }
 
 export async function POST(request) {
+  if (process.env.REDWICK_SALES_OPEN === 'true') return NextResponse.json({saved:false},{status:410});
   const invalid = () => NextResponse.json({saved:false}, {status:400});
   if (request.headers.get('content-type')?.split(';')[0] !== 'application/json' ||
       Number(request.headers.get('content-length')) > 1024) return invalid();
@@ -32,7 +34,7 @@ export async function POST(request) {
   const email = data.email.trim().toLowerCase();
   if (email.length>254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return invalid();
   try {
-    await save(email);
+    if (await save(email,request) === false) return NextResponse.json({saved:false},{status:429});
     return NextResponse.json({saved:true});
   } catch {
     return NextResponse.json({saved:false}, {status:503});

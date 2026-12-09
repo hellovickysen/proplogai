@@ -1,6 +1,24 @@
 # RedWick launch
 
-The public route is /redwick. All prelaunch buttons focus the hero email form. Development saves one file per address under the ignored .redwick-local directory. Before deploying, apply supabase/migrations/20261209_redwick_waitlist.sql and configure NEXT_PUBLIC_SUPABASE_URL and the server-only SUPABASE_SERVICE_ROLE_KEY. Test duplicate signups. Production signups go to redwick_waitlist. No automatic email is sent. Use this list only for the requested launch updates.
+## Waitlist and welcome automation
+
+1. Apply supabase/migrations/20261209_redwick_waitlist.sql, then supabase/migrations/20261210_redwick_automation.sql before deploying. Both are required by the public registration endpoint. Use isolated preview data and keep service credentials server-only.
+2. Set NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY and ADMIN_EMAIL. The /redwick form saves one normalized email, registration time, private unsubscribe token and unique RW code in public.redwick_waitlist. A signup also queues its welcome. Duplicate submissions never restart mail or override an opt-out. The public API allows 15 attempts per hashed source per hour. Development still writes to ignored .redwick-local files and sends nothing.
+3. Visit /admin/redwick as the configured administrator for counts, the latest 50 registrations, failed attempts and the active CSV. The export omits opted-out rows, codes, tokens and payment URLs. Protect downloaded emails and use them only for the requested launch communications.
+4. On Vercel production configure RESEND_API_KEY and RESEND_FROM with a verified sender. Confirm support@proplogai.com accepts replies. Set a long random REDWICK_CRON_SECRET on the server. The worker is POST /api/cron/redwick and expects that secret as a Bearer token. Preview environments never send. Isolate previews from the production database, which otherwise can receive preview submissions.
+5. For the included GitHub workflow add the same REDWICK_CRON_SECRET as an Actions secret and set repository variable REDWICK_WORKER_ENABLED=true only after approval. Confirm proplogai.com is the canonical host without a redirect. The schedule runs on main about every five minutes and can consume significant private Actions minutes. Alternatively use one existing scheduler with the same POST and keep the GitHub variable off. Never run both.
+6. Leave REDWICK_SALES_OPEN unset while collecting signups. Enable REDWICK_EMAIL_ENABLED=true only when ready to send welcome mail to all pending active subscribers. Test with an isolated list and a controlled address first. The authorisation check and environment gates must both pass. A mail provider ID records acceptance, not inbox delivery. Verify delivery and bounce suppression in Resend. Unsubscribe GET displays confirmation, POST suppresses further RedWick messages. The worker rechecks suppression before dispatch. In-flight messages can still arrive.
+
+## Launch announcement
+
+- The countdown never sends mail. At launch close signups by deploying REDWICK_SALES_OPEN=true with the course and checkout settings below. Use the actual waitlist closing instant for REDWICK_LAUNCH_AT in ISO 8601 with explicit UTC offset. Only earlier active registrations qualify. Any remaining welcome jobs are superseded by the launch announcement.
+- Set REDWICK_EARLY_PRICE_INR to the approved whole-rupee lifetime bundle price below 19999. No price is assumed. Set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET for the verified merchant. Enable REDWICK_LAUNCH_ENABLED=true only when the campaign and course are approved. Keep REDWICK_EMAIL_ENABLED=true. Redeploy after server configuration changes.
+- Each launch recipient gets a dedicated non-partial Razorpay Payment Link with the RW code as its unique reference. The discounted price is applied automatically. It is not a coupon on the public checkout. Link creation disables Razorpay notification messages. Reconcile the reference, amount and registered email before fulfilment. These links can be forwarded. Deliver access only to the verified subscriber. Cancel unused links in Razorpay when ending the promotion.
+- Stop the scheduler or disable REDWICK_EMAIL_ENABLED to pause. Each run processes up to 30 jobs. Leases and provider idempotency keys protect retries. After six attempts or 23 hours since first attempt, reconcile provider IDs and payment references manually before retrying. Never reset successful jobs. Existing unsubscribes stay active. Monitor the Actions logs, Resend and the admin counts.
+
+## Verification
+
+Run node --test tests/redwick-email.test.mjs tests/redwick-postgres.test.mjs. Install @electric-sql/pglite locally with npm install --no-save --no-package-lock @electric-sql/pglite for the optional disposable database checks. Provider tests use mocks. Check the hosted signup, export permissions, real sender, payment amount and suppression path in a controlled pilot before promotion.
 
 ## Checkout
 

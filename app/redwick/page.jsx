@@ -1,3 +1,4 @@
+import { paymentPage } from '@/lib/redwick/automation.mjs';
 import BundlePreview from './BundlePreview';
 import MonthlyResults from './MonthlyResults';
 import Image from 'next/image';
@@ -40,15 +41,7 @@ function Brand() {
   </span>;
 }
 
-function paymentPage(value) {
-  try {
-    const url = new URL(value);
-    if (url.protocol === 'https:' && ['rzp.io','rzp.io.in','pages.razorpay.com','razorpay.com'].includes(url.hostname)
-      && !url.username && !url.password && url.pathname.length > 1) return url.href;
-  } catch { /* Unconfigured offers stay in preview mode. */ }
-}
-
-function Offer({trial=false, url}) {
+function Offer({trial=false, url, live}) {
   const price = trial ? '₹99' : '₹19,999';
   const name = trial ? '7-day trial' : 'Lifetime bundle';
   return <article className={trial?s.trial:s.bundle} id={trial?'trial':'bundle'}>
@@ -60,9 +53,9 @@ function Offer({trial=false, url}) {
       </div>}
     {trial ? <p>Try the indicator and PropLogAI Elite for 7 days. No course or coaching.</p> :
       <ul><li>Lifetime indicator access &amp; updates</li><li>Lifetime prop firm readiness course</li><li>One year of PropLogAI Elite included</li><li>Private community access</li><li>3 personal 1-on-1 sessions, 30 minutes each</li></ul>}
-    <a href={url || '#waitlist'}>
+    {live && !url ? <p>Checkout temporarily unavailable</p> : <a href={url || '#waitlist'}>
       {url ? 'Pay '+price+' via Razorpay' : 'Join the waitlist'} <span aria-hidden="true">↗</span>
-    </a>
+    </a>}
   </article>;
 }
 
@@ -106,7 +99,7 @@ export default function Redwick() {
     <header><div className={s.wrap}>
       <div className={s.identity}><Brand/><span>by PropLogAI</span></div>
       <nav><a href="#indicator">Indicator</a><a href="#performance">Backtest</a><a href="#included">Bundle</a><a href="#course">Course</a><a href="#faq">FAQ</a></nav>
-      <a className={s.access} href="#waitlist">Join the waitlist</a>
+      <a className={s.access} href={live?'#plans':'#waitlist'}>{live?'View plans':'Join the waitlist'}</a>
     </div></header>
     {!live && <Countdown/>}
     <div className={s.wrap}>
@@ -128,7 +121,7 @@ export default function Redwick() {
         <h1>RedWick <em>Hybrid V1.7</em></h1>
         <p>Plan your gold trades for the Asian and New York sessions. See entry, stop-loss and target levels directly on your chart.</p>
         <a className={s.highlight} href="#performance"><b>11 straight profitable months</b><span>Jan–Nov 2026 · Backtest ↓</span></a>
-        <Waitlist/>
+        {!live && <Waitlist/>}
       </section>
       <div className={s.showcase}>
         <div>
@@ -139,7 +132,7 @@ export default function Redwick() {
           </div>
         </div>
         <div id="plans" className={s.plans}>
-          <Offer url={bundle}/><Offer trial url={trial}/>
+          <Offer live={live} url={bundle}/><Offer live={live} trial url={trial}/>
           <small>No automatic renewals · <a href="#refund">Refund policy</a></small>
         </div>
       </div>
@@ -156,8 +149,8 @@ export default function Redwick() {
         <div><div className={s.label}>Before you join</div><h2>Frequently asked questions</h2><a href="mailto:support@proplogai.com">support@proplogai.com ↗</a></div>
         <Accordion items={questions}/>
       </section>
-      <div className={s.final}><h2>Join early for a launch discount.</h2>
-        <a className={s.access} href="#waitlist">Join the waitlist</a>
+      <div className={s.final}><h2>{live?'Choose your RedWick plan.':'Join early for a launch discount.'}</h2>
+        <a className={s.access} href={live?'#plans':'#waitlist'}>{live?'View plans':'Join the waitlist'}</a>
       </div>
       <footer><Brand/><div><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a></div>
         <small>RedWick provides educational tools. Trading involves risk of loss. We do not provide investment advice, brokerage services, funded accounts or guaranteed payouts.</small>
