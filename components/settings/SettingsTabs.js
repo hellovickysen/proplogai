@@ -1,5 +1,7 @@
 "use client";
 
+import MarketingPreferences from './MarketingPreferences';
+import WeeklyReview from './WeeklyReview';
 import { useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { changePassword, savePreferences } from '@/app/dashboard/settings/actions';
@@ -211,6 +213,8 @@ function ProfileTab({ user, prefs }) {
           <span className="text-sm text-white/70">{user.email}</span>
           <span className="ml-auto rounded-full bg-emerald-500/15 px-2 py-0.5 font-mono text-xs text-emerald-300">verified</span>
         </div>
+        <WeeklyReview />
+        <MarketingPreferences />
       </div>
 
       <div className={card}>
