@@ -1,0 +1,61 @@
+.bundle {padding:66px 0 80px;border-top:1px solid var(--line);scroll-margin:76px}
+.heading,.options,.options button,.identity,.instrument,.stage li {display:flex;align-items:center}
+.heading {justify-content:space-between;gap:18px;margin-bottom:24px}
+.heading>span,.identity {font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.14em;color:var(--accent)}
+.options {gap:6px;padding:5px;border:1px solid var(--line);border-radius:13px;background:#101013}
+.options button {gap:9px;justify-content:center;padding:10px 20px;border-radius:8px;color:#bcbdc5;font-size:14px;font-weight:500}
+.options button:hover {color:white}
+.options button[aria-pressed=true] {background:linear-gradient(112deg,#ffe2a8,#eeb462);color:#24180a}
+.stage {
+  display:grid;grid-template-columns: .8fr 1.2fr;align-items:center;gap:4%;min-height:460px;
+  padding:40px 3.5% 40px 4.5%;border-radius:24px;overflow:hidden;
+  border:1px solid transparent;
+  background:radial-gradient(ellipse at 0 0,#553b1c58,transparent 57%) padding-box,
+    linear-gradient(115deg,#161515,#0d0e11 65%) padding-box,
+    linear-gradient(135deg,#ac834a,#393534 32%,#25272d 75%,#655237) border-box;
+}
+.identity {font-size:11px;gap:14px;letter-spacing:.12em}
+.identity img {border-radius:50%;box-shadow:0 0 22px #ce21221c}
+.stage .copy h2 {font-size:clamp(38px,4.3vw,60px);letter-spacing:-.055em;line-height:1.04;margin:24px 0 19px;max-width:10em;text-wrap:balance}
+.copy em {font-style:normal;color:var(--accent)}
+.copy p {font-size:15px;line-height:1.85;max-width:400px}
+.copy strong,.copy a {display:block;font-size:14px;font-weight:500;margin-top:23px}
+.copy strong:before {content:'✓';color:var(--accent);margin-right:10px}
+.copy a {color:var(--accent)}
+.stage figure {min-width:0;overflow:hidden;border-radius:15px;border:1px solid #ffffff1c;background:#0b0d11;box-shadow:0 20px 44px #0005}
+.instrument {gap:14px;padding:16px 22px;border-bottom:1px solid var(--line);font-size:13px;color:var(--sub)}
+.instrument strong {color:#fafafa;font-size:16px;letter-spacing:-.025em}
+.instrument span:last-child {margin-left:auto}
+.chart {width:100%;padding:10px 18px 0}
+.stage figcaption {border-top:1px solid var(--line);padding:13px 16px;font-size:11px;color:var(--sub);text-align:center}
+.stage li {gap:16px;padding:12px 22px;font-size:14px}
+.stage li+li {border-top:1px solid #ffffff10}
+.stage li span {font-size:12px;color:var(--accent)}
+@media(prefers-reduced-motion:no-preference) {
+  .stage figure {animation:enter .3s ease-out}
+  @keyframes enter {from {opacity:.4;transform:translateY(6px)}}
+}
+@media(max-width:930px) {
+  .bundle {padding:46px 0}
+  .heading {flex-direction:column;gap:14px;margin-bottom:18px}
+  .stage {grid-template-columns:1fr;gap:26px;padding:30px}
+  .stage .copy h2 {max-width:none;margin:16px 0 12px}
+  .copy p {max-width:none}
+  .copy strong,.copy a {margin-top:12px}
+  .identity img {width:48px}
+}
+@media(max-width:560px) {
+  .stage {padding:19px 14px 14px;gap:20px;border-radius:18px}
+  .copy {padding:0 5px}
+  .stage .copy h2 {font-size:clamp(28px,8.4vw,40px)}
+  .copy p,.copy strong,.copy a {font-size:13px}
+  .identity {font-size:10px;gap:10px}
+  .options {width:100%;gap:2px;padding:4px}
+  .options button {flex:1;padding:10px 4px;gap:5px;font-size:12px}
+  .options svg {width:15px}
+  .instrument {font-size:10px;padding:11px 10px;gap:8px}
+  .instrument strong {font-size:12px}
+  .chart {padding:8px 4px 0}
+  .stage figcaption {font-size:10px;padding:10px}
+  .stage li {padding:10px;font-size:12px;gap:9px}
+}
