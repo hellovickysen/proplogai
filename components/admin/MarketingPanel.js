@@ -44,6 +44,7 @@ export default function MarketingPanel({data}) {
     try {
       const result=await marketingAdmin(action,input);
       if (result.error) return setNotice(result.error);
+      if (action==='test') {setNotice('Confirmation submitted. Check the test inbox.');return;}
       navigate('Campaigns');setNotice(action==='draft'?'Draft saved. No emails sent.':'Campaign updated.');
       setDraft(empty);router.refresh();
     } catch { setNotice('Update failed. Refresh before retrying.'); }
@@ -75,6 +76,10 @@ export default function MarketingPanel({data}) {
     <div className="flex flex-wrap items-center gap-2">{['Campaigns','Subscribers','Segments','Journeys','Compose'].map(t=>
       <button key={t} className={tab===t?primary:button} onClick={()=>navigate(t)}>{t}</button>)}
       <span className="ml-auto text-xs text-white/60">Signup {signup?'on':'off'} · {enabled?'Dispatch configured':'Drafts only'}</span></div>
+    {data.pilot && <div className={card+' flex flex-wrap items-center justify-between gap-3'}>
+      <div><strong>Private signup test</strong><p className="break-all text-sm text-white/65">Send a confirmation only to {data.pilot}</p></div>
+      <button type="button" disabled={busy} className={button} onClick={()=>change('test',{})}>Send confirmation test</button>
+    </div>}
     <p role="status" className="text-sm text-cyan-200">{notice}</p>
     {tab==='Journeys' && <div className="grid gap-4 sm:grid-cols-2">{journeys.map(([name,segment,topic,subject,body,target])=>
       <article className={card} key={segment}><h2 className="font-semibold">{name}</h2>

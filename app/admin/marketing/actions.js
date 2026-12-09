@@ -3,6 +3,7 @@ import {createClient} from '@/lib/supabase/server';
 import {createAdminClient,ADMIN_EMAIL} from '@/lib/supabase/admin';
 import {audience,provider} from '@/lib/marketing-server.mjs';
 import {eligible,validateDraft} from '@/lib/marketing.mjs';
+import {pilotAddress,requestConfirmation} from '@/lib/marketing-signup.mjs';
 import {revalidatePath} from 'next/cache';
 
 export async function marketingAdmin(action='load',input={}) {
@@ -14,6 +15,14 @@ export async function marketingAdmin(action='load',input={}) {
   let enabled = false;
   try { provider(); enabled = !!process.env.MARKETING_CRON_SECRET; } catch {}
   try {
+    if (action==='test') {
+      const email=pilotAddress();
+      if (!email) return {error:'Private signup testing is unavailable.'};
+      const state=await requestConfirmation(db,email,'admin-test/'+user.id);
+      if (state==='accepted') return {ok:true};
+      if (state==='skipped') return {error:'Already subscribed, suppressed or recently requested. No new email sent.'};
+      return {error:'Submission could not be confirmed. Check Resend before retrying.'};
+    }
     if (action==='load') {
       const [rows,jobs,quota,metrics] = await Promise.all([audience(db),
         campaigns().select('id,subject,body,topic,segment,target,selection,state,due_at,created_at,submitted_at,error_code,broadcast_id,synced')
@@ -21,7 +30,7 @@ export async function marketingAdmin(action='load',input={}) {
         db.from('marketing_quota').select('month',{count:'exact',head:true}).eq('month',new Date().toISOString().slice(0,7)+'-01'),
         db.from('marketing_metrics').select('*')]);
       if (jobs.error || quota.error || metrics.error) throw new Error();
-      return {rows,jobs:jobs.data.map(j=>({...j,metrics:metrics.data.find(m=>m.broadcast_id===j.broadcast_id)})),used:quota.count,enabled,signup:process.env.MARKETING_SIGNUP_ENABLED==='true'};
+      return {pilot:pilotAddress(),rows,jobs:jobs.data.map(j=>({...j,metrics:metrics.data.find(m=>m.broadcast_id===j.broadcast_id)})),used:quota.count,enabled,signup:process.env.MARKETING_SIGNUP_ENABLED==='true'};
     }
     if (action==='draft') {
       const {subject,body,topic,segment,target}=input;

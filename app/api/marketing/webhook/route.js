@@ -11,8 +11,10 @@ export async function POST(request) {
       .eq('email',event.block).eq('suppressed',false);
     if (result.error) return new Response(null,{status:503});
   }
-  if (event.broadcast && event.emailId) {
-    const result=await db.from('marketing_events').upsert({event_id:event.id,broadcast_id:event.broadcast,
+  const testEvent = event.recipient && event.recipient === process.env.EMAIL_TEST_RECIPIENT?.toLowerCase()
+    && ['email.delivered','email.bounced','email.complained','email.suppressed'].includes(event.type);
+  if ((event.broadcast || testEvent) && event.emailId) {
+    const result=await db.from('marketing_events').upsert({event_id:event.id,broadcast_id:event.broadcast || null,
       email_id:event.emailId,kind:event.type},{ignoreDuplicates:true,onConflict:'event_id'});
     if (result.error) return new Response(null,{status:503});
   }

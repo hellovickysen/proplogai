@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { canConfirm, digestOf } from '@/lib/marketing-signup.mjs';
 import { createAdminClient } from '@/lib/supabase/admin';
 
 export const dynamic = 'force-dynamic';
@@ -11,9 +11,11 @@ export function GET() {
 }
 export async function POST(request,{params}) {
   const db = createAdminClient();
-  if (!db || process.env.MARKETING_SIGNUP_ENABLED !== 'true') return new Response(null,{status:503});
+  if (!db) return new Response(null,{status:503});
   if (!/^[a-f0-9]{64}$/.test(params.token)) return new Response(null,{status:400});
-  const {data,error} = await db.rpc('marketing_confirm',{digest:createHash('sha256').update(params.token).digest('hex')});
+  const digest = digestOf(params.token);
+  if (!await canConfirm(db,digest)) return new Response(null,{status:403});
+  const {data,error} = await db.rpc('marketing_confirm',{digest});
   if (error) return new Response('Please retry later.',{status:503});
   return page(data ? '<p>Your subscription is confirmed.</p>' : '<p>This link has expired or was already used. Request a fresh link if needed.</p>');
 }
