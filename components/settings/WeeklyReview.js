@@ -27,7 +27,7 @@ export default function WeeklyReview() {
       <h3 className="font-semibold">Weekly journal review</h3>
       <p className="my-2 text-white/65">{pref.paused
         ? 'Paused because your account or email changed. Turn off and re-enable to update your selection.'
-        : pref.account ? 'Get your note count and one focus for ' + pref.name + ' on Mondays at 08:00 (' + zone + '). Weeks without trades are skipped.'
+        : pref.account ? 'Get your note count and one focus for ' + pref.name + ' on Mondays from 08:00 (' + zone + '). Weeks without trades are skipped.'
         : 'Select a single active trading account to enable reviews.'}</p>
       <button type="button" className="rounded-lg border border-white/20 px-3 py-2 disabled:opacity-50"
         disabled={busy || (!pref.enabled && !pref.account)} onClick={toggle}>

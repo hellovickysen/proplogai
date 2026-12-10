@@ -24,13 +24,13 @@ export async function marketingAdmin(action='load',input={}) {
       return {error:'Submission could not be confirmed. Check Resend before retrying.'};
     }
     if (action==='load') {
-      const [rows,jobs,quota,metrics] = await Promise.all([audience(db),
+      const [rows,jobs,quota,metrics,health] = await Promise.all([audience(db),
         campaigns().select('id,subject,body,topic,segment,target,selection,state,due_at,created_at,submitted_at,error_code,broadcast_id,synced')
           .order('created_at',{ascending:false}).limit(100),
         db.from('marketing_quota').select('month',{count:'exact',head:true}).eq('month',new Date().toISOString().slice(0,7)+'-01'),
-        db.from('marketing_metrics').select('*')]);
+        db.from('marketing_metrics').select('*'),db.from('email_health').select('*').maybeSingle()]);
       if (jobs.error || quota.error || metrics.error) throw new Error();
-      return {pilot:pilotAddress(),rows,jobs:jobs.data.map(j=>({...j,metrics:metrics.data.find(m=>m.broadcast_id===j.broadcast_id)})),used:quota.count,enabled,signup:process.env.MARKETING_SIGNUP_ENABLED==='true'};
+      return {health:health.data,pilot:pilotAddress(),rows,jobs:jobs.data.map(j=>({...j,metrics:metrics.data.find(m=>m.broadcast_id===j.broadcast_id)})),used:quota.count,enabled,signup:process.env.MARKETING_SIGNUP_ENABLED==='true'};
     }
     if (action==='draft') {
       const {subject,body,topic,segment,target}=input;

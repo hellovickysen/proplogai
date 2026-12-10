@@ -49,18 +49,18 @@ export async function setAffiliateStatus(affiliateId, status) {
       let to = null;
       try {
         const { data: u } = await admin.auth.admin.getUserById(row.user_id);
-        to = u?.user?.email || null;
+        to = u?.user?.email_confirmed_at ? u.user.email : null;
       } catch (lookupErr) {
         console.error('Affiliate email lookup failed:', lookupErr?.message || lookupErr);
       }
-      to = to || row.email; // fallback to the stored email
       if (to) {
         const { subject, html } = buildAffiliateApprovedEmail({
           name: row.name,
           referralUsername: row.referral_username,
           commissionPct: Math.round((Number(row.commission_rate) || 0.2) * 100),
         });
-        await sendEmail({ to, subject, html });
+        const sent = await sendEmail({ to, subject, html, idempotencyKey: 'affiliate-approved/' + affiliateId });
+        if (!sent.ok) console.error('[affiliate] approval email unavailable');
       }
     } catch (mailErr) {
       console.error('Affiliate approval email error (non-fatal):', mailErr?.message || mailErr);

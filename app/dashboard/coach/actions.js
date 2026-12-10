@@ -106,6 +106,7 @@ export async function sendCoachReportEmail() {
   if (!user) return { error: 'You must be signed in.' };
 
   // Plan check — email reports are Elite-only
+  if (!user.email_confirmed_at || !user.email) return { error: 'Verify your email before requesting a report.' };
   const access = await getUserAccess(supabase, user);
   if (!access.canUse('email_coach')) return { error: 'Email coach reports require the Elite plan.' };
 
@@ -120,7 +121,7 @@ export async function sendCoachReportEmail() {
     .maybeSingle();
 
   if (!insight || !insight.mistakes) {
-    return { error: 'No Propol review found. Generate one first.' };
+    return { error: 'No PropLogAI review found. Generate one first.' };
   }
 
   // Fetch trade stats for the email
@@ -141,7 +142,8 @@ export async function sendCoachReportEmail() {
 
   const result = await sendEmail({
     to: user.email,
-    subject: '✦ Your Propol AI Coach Review',
+    subject: '✦ Your PropLogAI Coach Review',
+    idempotencyKey: 'coach/' + insight.id + '/' + Math.floor(Date.now()/60000),
     html,
   });
 

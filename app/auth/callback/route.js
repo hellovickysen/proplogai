@@ -9,7 +9,7 @@ export async function GET(request) {
 
   // Validate next param to prevent open redirects
   const rawNext = searchParams.get('next') ?? '/dashboard';
-  const next = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/dashboard';
+  const next = rawNext.startsWith('/') && !/^\/[/\\]/.test(rawNext) && !/[\r\n\t]/.test(rawNext) ? rawNext : '/dashboard';
 
   const supabase = createClient();
 
@@ -38,7 +38,7 @@ export async function GET(request) {
   if (code) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (error) {
-      return NextResponse.redirect(`${origin}/login?error=oauth_failed`);
+      return NextResponse.redirect(origin + (next === '/dashboard/settings' ? '/login?error=recovery_failed' : '/login?error=oauth_failed'));
     }
   }
 

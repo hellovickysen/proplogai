@@ -84,6 +84,7 @@ export default function LoginPage() {
       const p = new URLSearchParams(window.location.search);
       if (p.get('signup') === '1' || p.get('mode') === 'signup') setMode('signup');
       if (p.get('verified') === '1') setMsg('Email verified! You can now sign in.');
+      if (p.get('error') === 'recovery_failed') setError('Reset link expired or opened in another browser. Request a new link here.');
       if (p.get('error') === 'verification_failed') setError('Verification link expired or invalid. Please try signing up again.');
       if (p.get('error') === 'oauth_failed') setError('Google sign-in failed. If you signed up with email and password, try signing in with your password instead.');
     } catch (e) {}
@@ -95,6 +96,27 @@ export default function LoginPage() {
     if (msg.includes('Email not confirmed')) return 'Please verify your email before signing in. Check your inbox.';
     if (msg.includes('Invalid login')) return 'Invalid email or password.';
     return msg;
+  }
+
+  async function requestReset() {
+    setError(null);
+    setMsg(null);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError('Enter your email address above to request a reset link.');
+      return;
+    }
+    setLoading(true);
+    try {
+      const { error } = await createClient().auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: window.location.origin + '/auth/callback?next=/dashboard/settings',
+      });
+      if (error) throw error;
+      setMsg('If your account supports password reset, open the email link in this browser. In Settings, choose Change password.');
+    } catch {
+      setError('Could not request a reset link. Please try again later.');
+    } finally {
+      setLoading(false);
+    }
   }
 
   async function handleSubmit(e) {
@@ -288,6 +310,8 @@ export default function LoginPage() {
               </button>
             </div>
             {mode === 'signup' && <PasswordStrength password={password} />}
+            {mode === 'signin' && <button type="button" disabled={loading} onClick={requestReset}
+              className="mt-2 text-sm text-cyan-400 hover:underline disabled:opacity-60">Forgot password?</button>}
           </div>
 
           {error ? <p className="text-sm text-red-400">{error}</p> : null}

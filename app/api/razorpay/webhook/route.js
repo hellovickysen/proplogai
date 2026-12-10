@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { verifyWebhookSignature } from '@/lib/razorpay';
-import { sendEmail, isEmailConfigured } from '@/lib/email';
+import { billingEmail } from '@/lib/email-jobs.mjs';
 import { buildPaymentReceiptEmail, buildPaymentFailedEmail } from '@/lib/subscription-emails';
 import { PLAN_PRICE_USD, MAX_COMMISSION_RATE } from '@/lib/affiliate';
 
@@ -118,17 +118,18 @@ export async function POST(request) {
           last_payment_at: new Date().toISOString(),
         });
         // Send payment receipt email
-        if (isEmailConfigured() && updatedSub?.user_id && payment) {
+        if (updatedSub?.user_id && payment?.id) {
           try {
             const { data: u } = await supabase.auth.admin.getUserById(updatedSub.user_id);
             if (u?.user?.email) {
               const { data: subRow } = await supabase.from('subscriptions').select('billing_cycle').eq('user_id', updatedSub.user_id).maybeSingle();
               const receipt = buildPaymentReceiptEmail({
                 amount: payment.amount,
-                billingCycle: subRow?.billing_cycle || 'monthly',
+                currency: payment.currency,
+                billingCycle: subRow?.billing_cycle,
                 nextBillingDate: currentEnd,
               });
-              await sendEmail({ to: u.user.email, subject: receipt.subject, html: receipt.html });
+              await billingEmail(supabase, u.user, 'receipt', payment.id, receipt);
             }
           } catch (e) { console.error('Receipt email error:', e); }
         }
@@ -195,7 +196,7 @@ export async function POST(request) {
         if (payment) {
           console.log(`Payment failed: ${payment.id}, error: ${payment.error_code} - ${payment.error_description}`);
           // Send payment failed email
-          if (isEmailConfigured()) {
+          if (payment.id) {
             try {
               const subEntity = event.payload.subscription?.entity;
               if (subEntity) {
@@ -203,8 +204,8 @@ export async function POST(request) {
                 if (failedSub?.data?.user_id) {
                   const { data: u } = await supabase.auth.admin.getUserById(failedSub.data.user_id);
                   if (u?.user?.email) {
-                    const failedEmail = buildPaymentFailedEmail({ errorMessage: payment.error_description });
-                    await sendEmail({ to: u.user.email, subject: failedEmail.subject, html: failedEmail.html });
+                    const failedEmail = buildPaymentFailedEmail({ errorMessage: null });
+                    await billingEmail(supabase, u.user, 'failed', payment.id, failedEmail);
                   }
                 }
               }

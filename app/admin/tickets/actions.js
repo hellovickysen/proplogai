@@ -103,7 +103,11 @@ export async function updateTicketStatus(ticketId, status) {
       // Send resolution email
       try {
         const { sendTicketResolvedEmail } = await import('@/lib/email');
-        await sendTicketResolvedEmail(ticket.user_email, ticket);
+        const { data: owner } = await sb.auth.admin.getUserById(ticket.user_id);
+        if (owner?.user?.email_confirmed_at) {
+          const sent = await sendTicketResolvedEmail(owner.user.email, { ...ticket, id: ticketId });
+          if (!sent.ok) console.error('[ticket] resolution email unavailable');
+        }
       } catch (e) {
         console.error('[updateTicketStatus] Resolution email failed:', e?.message);
       }
@@ -158,7 +162,7 @@ export async function replyToTicket(ticketId, message) {
   return { ok: true };
 }
 
-export async function closeTicket(ticketId, sendTranscript = true) {
+export async function closeTicket(ticketId, sendTranscript = false) {
   const admin = await requireAdmin();
   const sb = createAdminClient();
   if (!sb) return { error: 'Admin client not configured.' };
@@ -171,34 +175,22 @@ export async function closeTicket(ticketId, sendTranscript = true) {
 
   if (!ticket) return { error: 'Ticket not found.' };
 
-  const { data: replies } = await sb
+  const { data: replies, error: repliesError } = await sb
     .from('ticket_replies')
     .select('sender_role, message, screenshot_urls, created_at')
     .eq('ticket_id', ticketId)
     .order('created_at', { ascending: true });
 
-  // Send transcript email only if requested
+  if (repliesError) return { error: 'Could not load replies. Ticket remains open.' };
   if (sendTranscript) {
-    try {
-      const { sendTicketTranscript } = await import('@/lib/email');
-      await sendTicketTranscript(ticket.user_email, ticket, replies || []);
-    } catch (e) {
-      console.error('[closeTicket] Transcript email failed:', e?.message);
+    const { sendTicketTranscript } = await import('@/lib/email');
+    const { data: owner } = await sb.auth.admin.getUserById(ticket.user_id);
+    const recipient = owner?.user;
+    if (!recipient?.email_confirmed_at || !recipient.email) {
+      return { error: 'No verified address available. Ticket remains open.' };
     }
-  }
-
-  // Notify ticket owner
-  try {
-    const transcriptNote = sendTranscript ? ' A transcript was sent to your email.' : '';
-    await sb.from('notifications').insert({
-      user_id: ticket.user_id,
-      type: TYPES.TICKET_CLOSED,
-      title: 'Ticket Closed',
-      message: `Your ticket "${ticket.subject}" has been closed.${transcriptNote}`,
-      metadata: { link: '/dashboard/support' },
-    });
-  } catch (e) {
-    console.error('[closeTicket] Notification failed:', e?.message);
+    const result = await sendTicketTranscript(recipient.email, ticket, replies || []);
+    if (!result.ok) return { error: 'Transcript submission failed. Ticket remains open. Retry or close without a transcript.' };
   }
 
   await cleanupScreenshots(sb, collectScreenshotUrls(ticket, replies));
@@ -209,6 +201,20 @@ export async function closeTicket(ticketId, sendTranscript = true) {
     .eq('id', ticketId);
 
   if (error) return { error: error.message };
+
+  // Notify ticket owner
+  try {
+    const transcriptNote = sendTranscript ? ' Your transcript was submitted for delivery.' : '';
+    await sb.from('notifications').insert({
+      user_id: ticket.user_id,
+      type: TYPES.TICKET_CLOSED,
+      title: 'Ticket Closed',
+      message: `Your ticket "${ticket.subject}" has been closed.${transcriptNote}`,
+      metadata: { link: '/dashboard/support' },
+    });
+  } catch (e) {
+    console.error('[closeTicket] Notification failed:', e?.message);
+  }
 
   revalidatePath('/admin/tickets');
   revalidatePath('/dashboard/support');

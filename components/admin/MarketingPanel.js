@@ -76,6 +76,12 @@ export default function MarketingPanel({data}) {
     <div className="flex flex-wrap items-center gap-2">{['Campaigns','Subscribers','Segments','Journeys','Compose'].map(t=>
       <button key={t} className={tab===t?primary:button} onClick={()=>navigate(t)}>{t}</button>)}
       <span className="ml-auto text-xs text-white/60">Signup {signup?'on':'off'} · {enabled?'Dispatch configured':'Drafts only'}</span></div>
+    {data.health && <details className={card}>
+      <summary className="cursor-pointer font-semibold">Service email delivery · {data.health.deliveries} delivered in 24 hours</summary>
+      <p className="mt-3 text-sm text-white/75">App reservations · {data.health.attempts_day} / 95 in 24 hours · {data.health.attempts_month} / 2,900 in 31 days</p>
+      <p className="mt-2 text-sm text-white/75">Queue · {data.health.pending} pending · {data.health.failed_jobs} failed · {data.health.unresolved} unresolved submissions in 24 hours</p>
+      <p className="mt-2 text-sm text-white/75">Personal weekly reviews · {data.health.weekly_readers} opted in</p>
+    </details>}
     {data.pilot && <div className={card+' flex flex-wrap items-center justify-between gap-3'}>
       <div><strong>Private signup test</strong><p className="break-all text-sm text-white/65">Send a confirmation only to {data.pilot}</p></div>
       <button type="button" disabled={busy} className={button} onClick={()=>change('test',{})}>Send confirmation test</button>
