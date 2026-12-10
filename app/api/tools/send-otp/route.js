@@ -1,3 +1,4 @@
+import { sendEmail } from '@/lib/mail-transport.mjs';
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { validateEmail } from '@/lib/disposable-emails';
@@ -7,42 +8,13 @@ const supabase = () => createClient(
   process.env.SUPABASE_SERVICE_ROLE_KEY,
 );
 
-/* ── Rate limiter ──────────────────────────────────────────── */
-
-const emailHits = new Map(); // email -> [timestamps]
-const ipHits = new Map();    // ip -> [timestamps]
-const HOUR = 60 * 60 * 1000;
-
-function isLimited(map, key, max) {
-  const now = Date.now();
-  const list = (map.get(key) || []).filter((t) => now - t < HOUR);
-  if (list.length >= max) return true;
-  list.push(now);
-  map.set(key, list);
-  return false;
-}
-
-/* ── Generate 6-digit OTP ──────────────────────────────────── */
-
-function generateOTP() {
-  return String(Math.floor(100000 + Math.random() * 900000));
-}
-
-/* ── Send email via Resend ─────────────────────────────────── */
+import { generateOTP,codeDigest } from '@/lib/tool-code.mjs';
 
 async function sendOTPEmail(email, code) {
-  const key = process.env.RESEND_API_KEY;
-  if (!key) throw new Error('Email service not configured.');
-
-  const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${key}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      from: process.env.RESEND_FROM_EMAIL || 'PropLogAI <noreply@proplogai.com>',
-      to: [email],
+  const res = await sendEmail({
+      to: email,
+      idempotencyKey: 'tool/' + crypto.randomUUID(),
+      text: 'Your PropLogAI verification code is ' + code + '. It expires in 10 minutes. Ignore this message if you did not request it.',
       subject: 'Your PropLogAI Verification Code',
       html: `
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 400px; margin: 0 auto; padding: 32px;">
@@ -56,12 +28,9 @@ async function sendOTPEmail(email, code) {
           <p style="color: #bbb; font-size: 12px;">PropLogAI — AI-powered trading journal for prop firm traders</p>
         </div>
       `,
-    }),
   });
 
   if (!res.ok) {
-    const t = await res.text();
-    console.error('[send-otp] Resend error:', res.status, t.slice(0, 200));
     throw new Error('Failed to send verification email.');
   }
 }
@@ -79,51 +48,25 @@ export async function POST(request) {
       return NextResponse.json({ error }, { status: 400 });
     }
 
-    // Rate limits
-    if (isLimited(emailHits, email.toLowerCase(), 3)) {
-      return NextResponse.json({ error: 'Too many requests for this email. Try again in an hour.' }, { status: 429 });
-    }
-    if (isLimited(ipHits, ip, 10)) {
-      return NextResponse.json({ error: 'Too many requests. Try again later.' }, { status: 429 });
-    }
-
+    const addr = email.trim().toLowerCase();
+    if (addr.length>254 || /[,;<>]/.test(addr)) return NextResponse.json({error:'Invalid email.'},{status:400});
     const code = generateOTP();
-    const expires = new Date(Date.now() + 10 * 60 * 1000).toISOString(); // 10 minutes
-
-    // Upsert into tool_leads
     const db = supabase();
-    const { error: dbErr } = await db
-      .from('tool_leads')
-      .upsert(
-        {
-          email: email.toLowerCase().trim(),
-          otp_code: code,
-          otp_expires: expires,
-          otp_attempts: 0,
-          ip_address: ip,
-          verified: false,
-        },
-        { onConflict: 'email', ignoreDuplicates: false },
-      );
-
-    // If upsert fails (no unique constraint on email), try insert
-    if (dbErr) {
-      await db.from('tool_leads').insert({
-        email: email.toLowerCase().trim(),
-        otp_code: code,
-        otp_expires: expires,
-        otp_attempts: 0,
-        ip_address: ip,
-        verified: false,
-      });
+    const digest = codeDigest(addr,code);
+    const { data, error: dbError } = await db.rpc('issue_tool_code',{
+      addr,client_key_in:codeDigest('client',ip),code_digest:digest,
+    });
+    if (dbError) return NextResponse.json({error:'Verification unavailable. Try again later.'},{status:503});
+    if (!data) return NextResponse.json({error:'Too many requests. Try again later.'},{status:429});
+    try {
+      await sendOTPEmail(addr,code);
+    } catch {
+      await db.from('tool_leads').update({otp_code:null,otp_expires:null}).eq('email',addr).eq('otp_code',digest);
+      return NextResponse.json({error:'Could not send the code. Please retry later.'},{status:503});
     }
-
-    // Send OTP email
-    await sendOTPEmail(email.trim(), code);
 
     return NextResponse.json({ success: true, message: 'Verification code sent.' });
-  } catch (err) {
-    console.error('[send-otp] Error:', err);
-    return NextResponse.json({ error: err.message || 'Failed to send verification code.' }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: 'Failed to send verification code.' }, { status: 500 });
   }
 }

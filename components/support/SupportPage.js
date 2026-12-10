@@ -170,7 +170,7 @@ function TicketDetail({ ticket, onBack }) {
     const res = await closeTicket(ticket.id, sendTranscript);
     if (res.error) { if (toast) toast.error(res.error); }
     else {
-      const msg = sendTranscript ? 'Ticket closed. Transcript sent to your email.' : 'Ticket closed.';
+      const msg = sendTranscript ? 'Ticket closed. Transcript submitted for delivery.' : 'Ticket closed.';
       if (toast) toast.success(msg);
       onBack();
       router.refresh();
