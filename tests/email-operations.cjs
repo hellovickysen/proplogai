@@ -4,12 +4,12 @@ const read=name=>require('node:fs').readFileSync('supabase/migrations/'+name+'.s
 (async()=>{
  const db=new PGlite();
  await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;
- create schema auth;create table auth.users(id uuid primary key default gen_random_uuid());
+ create schema auth;create table auth.users(id uuid primary key default gen_random_uuid(),email text,email_confirmed_at timestamptz,deleted_at timestamptz);
  create table tool_leads(id uuid primary key default gen_random_uuid(),email text unique,verified boolean default false,otp_code text,otp_expires timestamptz,otp_attempts integer default 0);
  create table marketing_events(email_id text,received_at timestamptz,kind text,broadcast_id text);
  grant select on marketing_events to service_role;
  create schema net;create function net.http_get(url text,headers jsonb,timeout_milliseconds int) returns bigint language sql as 'select 101::bigint';`);
- for(const name of ['20261203_email_delivery','20261211_tool_verification','20261212_email_operations','20261213_email_scheduler','20261214_requested_trial_reminder']){
+ for(const name of ['20261203_email_delivery','20261211_tool_verification','20261212_email_operations','20261213_email_scheduler','20261214_requested_trial_reminder','20261215_refund_notice_review']){
   const sql=read(name).replace(/^create extension .*$/gm,'');
   await db.exec(sql);await db.exec(sql);
  }
@@ -42,8 +42,20 @@ const read=name=>require('node:fs').readFileSync('supabase/migrations/'+name+'.s
  assert.equal(await one('select tick_email_worker(false)'),101);
  assert.equal(Number(await one('select count(*) from claim_email_jobs(false,true)')),1);
  assert.equal(Number(await one('select count(*) from claim_email_jobs(false,true)')),0);
+ const owner=await one('select id from auth.users');
+ const approve="select approve_refund_notice('rfnd_test','"+owner+"')";
+ await db.exec("update auth.users set email='reader@example.test',email_confirmed_at=now();set role service_role;insert into email_refund_review(refund_id,payment_id,amount,currency) values ('rfnd_test','pay_test',500,'INR')");
+ assert.equal(await one(approve),false);
+ await db.exec("update email_outbox set logical_key='receipt/pay_test'");
+ assert.equal(await one(approve),false);
+ await db.exec("update email_outbox set address_hash=encode(sha256(convert_to('reader@example.test','UTF8')),'hex')");
+ assert.equal(await one("select approve_refund_notice('rfnd_test',gen_random_uuid())"),false);
+ assert.equal(await one(approve),true);assert.equal(await one(approve),false);
+ assert.equal(await one('select notice_state from refund_notice_status'),'queued');
+ assert.equal(await one("select payload->>'amount' from email_outbox where kind='refund'"),'500');
  for(const role of ['anon','authenticated']){
   await db.exec('reset role;set role '+role);
+  for(const q of [approve,'select * from refund_notice_status','select * from email_refund_review'])await assert.rejects(db.query(q),/permission denied/);
   for(const sql of ["select consume_email_tick('abc')","select reserve_app_mail('x','y','z')","select consume_tool_code('a','b')","select issue_tool_code('a','b','c')","select * from email_ticks","select tick_email_worker(true)"])await assert.rejects(db.query(sql),/permission denied/);
  }
  await db.close();console.log('PASS code expiry/replay, shared limits, suppression, scheduler authentication, leasing and permissions');

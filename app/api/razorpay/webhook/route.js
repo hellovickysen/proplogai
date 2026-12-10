@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { verifyWebhookSignature } from '@/lib/razorpay';
 import { billingEmail } from '@/lib/email-jobs.mjs';
+import { recordRefund } from '@/lib/refund-notice.mjs';
 import { buildPaymentReceiptEmail, buildPaymentFailedEmail } from '@/lib/subscription-emails';
 import { PLAN_PRICE_USD, MAX_COMMISSION_RATE } from '@/lib/affiliate';
 
@@ -71,8 +72,16 @@ export async function POST(request) {
 
     const supabase = getAdminClient();
 
+    // Independent deduplication by refund ID also handles two partial refunds on one payment.
+    let reviewFailed=false;
+    if (eventType==='refund.processed') {
+      try { await recordRefund(supabase,event); }
+      catch { reviewFailed=true; console.error('[mail] refund review unavailable'); }
+    }
+    const retryReview=()=>NextResponse.json({error:'Refund review unavailable'},{status:503});
     // Idempotency check — skip if already processed
     if (idempotencyKey && await isDuplicateEvent(supabase, idempotencyKey, eventType)) {
+      if (reviewFailed) return retryReview();
       return NextResponse.json({ status: 'ok', duplicate: true });
     }
 
@@ -194,7 +203,6 @@ export async function POST(request) {
         // Individual payment failed
         const payment = event.payload.payment?.entity;
         if (payment) {
-          console.log(`Payment failed: ${payment.id}, error: ${payment.error_code} - ${payment.error_description}`);
           // Send payment failed email
           if (payment.id) {
             try {
@@ -230,6 +238,7 @@ export async function POST(request) {
         console.log(`Unhandled webhook event: ${eventType}`);
     }
 
+    if (reviewFailed) return retryReview();
     return NextResponse.json({ status: 'ok' });
   } catch (err) {
     console.error('Razorpay webhook error:', err);

@@ -1,4 +1,5 @@
 'use client';
+import {refundMessage} from '@/lib/refund-notice.mjs';
 import {useState} from 'react';
 import {useRouter} from 'next/navigation';
 import {marketingAdmin} from '@/app/admin/marketing/actions';
@@ -45,6 +46,7 @@ export default function MarketingPanel({data}) {
       const result=await marketingAdmin(action,input);
       if (result.error) return setNotice(result.error);
       if (action==='test') {setNotice('Confirmation submitted. Check the test inbox.');return;}
+      if (action==='refund') {setNotice('Refund notice queued. No payment was changed.');router.refresh();return;}
       navigate('Campaigns');setNotice(action==='draft'?'Draft saved. No emails sent.':'Campaign updated.');
       setDraft(empty);router.refresh();
     } catch { setNotice('Update failed. Refresh before retrying.'); }
@@ -81,6 +83,19 @@ export default function MarketingPanel({data}) {
       <p className="mt-3 text-sm text-white/75">App reservations · {data.health.attempts_day} / 95 in 24 hours · {data.health.attempts_month} / 2,900 in 31 days</p>
       <p className="mt-2 text-sm text-white/75">Queue · {data.health.pending} pending · {data.health.failed_jobs} failed · {data.health.unresolved} unresolved submissions in 24 hours</p>
       <p className="mt-2 text-sm text-white/75">Personal weekly reviews · {data.health.weekly_readers} opted in</p>
+    </details>}
+    {data.refunds==null ? <p role="status">Refund review unavailable.</p> : data.refunds.length>0 && <details className={card}>
+      <summary className="cursor-pointer font-semibold">Refund notices · {data.refunds.filter(r=>!r.notice_state).length} awaiting review</summary>
+      <p className="mt-2 text-sm text-white/70">Check Razorpay for an existing notification before sending. This action only emails the verified owner of the original receipt.</p>
+      {data.refunds.map(r=><article key={r.refund_id} className="mt-4 border-t border-white/10 pt-3 text-sm">
+        <strong className="break-all">{r.refund_id} · {r.payment_id}</strong>
+        <p className="my-2">{refundMessage(r).text}</p>
+        {r.notice_state ? <p>Notice status · {r.notice_state}</p> : !r.receipt_owner ? <p>No matching receipt. Sending blocked.</p> :
+          <button type="button" className={button} disabled={busy} onClick={()=>{
+            if (window.confirm('Email the verified receipt owner about '+r.refund_id+'? This cannot be recalled.'))
+              change('refund',{id:r.refund_id,owner:r.receipt_owner});
+          }}>Approve refund email</button>}
+      </article>)}
     </details>}
     {data.pilot && <div className={card+' flex flex-wrap items-center justify-between gap-3'}>
       <div><strong>Private signup test</strong><p className="break-all text-sm text-white/65">Send a confirmation only to {data.pilot}</p></div>
