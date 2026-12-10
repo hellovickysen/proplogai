@@ -2,6 +2,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { topics } from '@/lib/marketing.mjs';
+import { welcome } from '@/lib/marketing-welcome.mjs';
 
 export async function marketingSettings(selection) {
   const { data: {user} } = await createClient().auth.getUser();
@@ -19,5 +20,8 @@ export async function marketingSettings(selection) {
   const write = data ? db.from('marketing_contacts').update(record).eq('email',email).eq('suppressed',false)
     : db.from('marketing_contacts').insert(record);
   const result = await write.select('topics').single();
+  if (!result.error && !data?.topics.includes('insights') && result.data.topics.includes('insights')) {
+    await welcome(db,{email});
+  }
   return result.error ? null : result.data;
 }

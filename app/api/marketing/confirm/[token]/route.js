@@ -1,5 +1,6 @@
 import { canConfirm, digestOf } from '@/lib/marketing-signup.mjs';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { welcome } from '@/lib/marketing-welcome.mjs';
 
 export const dynamic = 'force-dynamic';
 function page(content) {
@@ -17,5 +18,6 @@ export async function POST(request,{params}) {
   if (!await canConfirm(db,digest)) return new Response(null,{status:403});
   const {data,error} = await db.rpc('marketing_confirm',{digest});
   if (error) return new Response('Please retry later.',{status:503});
+  if (data) await welcome(db,{digest});
   return page(data ? '<p>Your subscription is confirmed.</p>' : '<p>This link has expired or was already used. Request a fresh link if needed.</p>');
 }
