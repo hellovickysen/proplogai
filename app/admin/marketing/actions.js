@@ -15,6 +15,13 @@ export async function marketingAdmin(action='load',input={}) {
   let enabled = false;
   try { provider(); enabled = !!process.env.MARKETING_CRON_SECRET; } catch {}
   try {
+    if (action==='refund') {
+      if (process.env.VERCEL_ENV!=='production' || process.env.EMAIL_QUEUE_ENABLED!=='true') return {error:'Service email delivery is off.'};
+      const result=await db.rpc('approve_refund_notice',{ref:input.id,expected_owner:input.owner});
+      if (result.error || !result.data) return {error:'Already handled or no verified match for the original receipt. Refresh and review.'};
+      revalidatePath('/admin/marketing');
+      return {ok:true};
+    }
     if (action==='test') {
       const email=pilotAddress();
       if (!email) return {error:'Private signup testing is unavailable.'};
@@ -24,13 +31,14 @@ export async function marketingAdmin(action='load',input={}) {
       return {error:'Submission could not be confirmed. Check Resend before retrying.'};
     }
     if (action==='load') {
-      const [rows,jobs,quota,metrics,health] = await Promise.all([audience(db),
+      const [rows,jobs,quota,metrics,health,refunds] = await Promise.all([audience(db),
         campaigns().select('id,subject,body,topic,segment,target,selection,state,due_at,created_at,submitted_at,error_code,broadcast_id,synced')
           .order('created_at',{ascending:false}).limit(100),
         db.from('marketing_quota').select('month',{count:'exact',head:true}).eq('month',new Date().toISOString().slice(0,7)+'-01'),
-        db.from('marketing_metrics').select('*'),db.from('email_health').select('*').maybeSingle()]);
+        db.from('marketing_metrics').select('*'),db.from('email_health').select('*').maybeSingle(),
+        db.from('refund_notice_status').select('*').order('notice_state',{nullsFirst:true}).order('recorded_at',{ascending:false}).limit(100)]);
       if (jobs.error || quota.error || metrics.error) throw new Error();
-      return {health:health.data,pilot:pilotAddress(),rows,jobs:jobs.data.map(j=>({...j,metrics:metrics.data.find(m=>m.broadcast_id===j.broadcast_id)})),used:quota.count,enabled,signup:process.env.MARKETING_SIGNUP_ENABLED==='true'};
+      return {refunds:refunds.data,health:health.data,pilot:pilotAddress(),rows,jobs:jobs.data.map(j=>({...j,metrics:metrics.data.find(m=>m.broadcast_id===j.broadcast_id)})),used:quota.count,enabled,signup:process.env.MARKETING_SIGNUP_ENABLED==='true'};
     }
     if (action==='draft') {
       const {subject,body,topic,segment,target}=input;
