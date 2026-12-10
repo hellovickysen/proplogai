@@ -16,7 +16,20 @@ test('transport uses the legacy sender and stable key, requires an acceptance ID
   assert.equal(result.id, 'accepted');
   assert.equal(request.headers['Idempotency-Key'], 'receipt/1');
   assert.equal(JSON.parse(request.body).from, env.RESEND_FROM_EMAIL);
+  assert.equal(JSON.parse(request.body).reply_to, undefined);
   assert.equal((await sendEmail(message, env, async () => Response.json({}))).ok, false);
+});
+
+test('production replies go to Workspace support without changing the sender or recipient', async () => {
+  const from = 'PropLogAI <noreply@proplogai.com>';
+  const result = await sendEmail(message, { ...env, VERCEL_ENV: 'production', RESEND_FROM: from }, async (_, req) => {
+    const payload = JSON.parse(req.body);
+    assert.equal(payload.from, from);
+    assert.deepEqual(payload.to, [message.to]);
+    assert.equal(payload.reply_to, 'support@proplogai.com');
+    return Response.json({ id: 'accepted' });
+  });
+  assert.equal(result.ok, true);
 });
 
 test('preview blocks unknown recipients and errors never expose provider text', async () => {
