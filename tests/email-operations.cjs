@@ -9,7 +9,7 @@ const read=name=>require('node:fs').readFileSync('supabase/migrations/'+name+'.s
  create table marketing_events(email_id text,received_at timestamptz,kind text,broadcast_id text);
  grant select on marketing_events to service_role;
  create schema net;create function net.http_get(url text,headers jsonb,timeout_milliseconds int) returns bigint language sql as 'select 101::bigint';`);
- for(const name of ['20261203_email_delivery','20261211_tool_verification','20261212_email_operations','20261213_email_scheduler']){
+ for(const name of ['20261203_email_delivery','20261211_tool_verification','20261212_email_operations','20261213_email_scheduler','20261214_requested_trial_reminder']){
   const sql=read(name).replace(/^create extension .*$/gm,'');
   await db.exec(sql);await db.exec(sql);
  }
