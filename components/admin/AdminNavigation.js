@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 const destinations = [
-  ['Overview', '/admin'], ['Users', '/admin/users'], ['Affiliates', '/admin/affiliates'],
+  ['Overview', '/admin'], ['RedWick', '/admin/redwick'], ['Users', '/admin/users'], ['Affiliates', '/admin/affiliates'],
   ['Promos', '/admin/promos'], ['Discounts', '/admin/discounts'], ['Tickets', '/admin/tickets'],
   ['AI Usage', '/admin/ai-usage'], ['Revenue', '/admin/revenue'], ['Prop Firms', '/admin/prop-firms'], ['Lead Gen', '/admin/lead-gen'], ['Email marketing', '/admin/marketing'],
 ];

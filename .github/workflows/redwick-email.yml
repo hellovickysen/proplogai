@@ -1,0 +1,23 @@
+name: RedWick email worker
+on:
+  schedule:
+    - cron: '3,8,13,18,23,28,33,38,43,48,53,58 * * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: redwick-email
+  cancel-in-progress: false
+jobs:
+  deliver:
+    if: github.ref == 'refs/heads/main' && vars.REDWICK_WORKER_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Process queued RedWick mail
+        env:
+          TOKEN: ${{ secrets.REDWICK_CRON_SECRET }}
+        run: |
+          test -n "$TOKEN"
+          curl --silent --show-error --fail-with-body --max-time 70 \
+            --request POST --header "Authorization: Bearer $TOKEN" \
+            https://proplogai.com/api/cron/redwick

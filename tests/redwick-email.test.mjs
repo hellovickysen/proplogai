@@ -1,0 +1,67 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { campaign, checkout, message, send } from '../lib/redwick/automation.mjs';
+import { deliver } from '../lib/redwick/worker.mjs';
+import { csv } from '../lib/redwick/csv.mjs';
+
+const env = {VERCEL_ENV:'production',REDWICK_EMAIL_ENABLED:'true',RESEND_API_KEY:'stub',RESEND_FROM:'demo@example.invalid',
+  REDWICK_SALES_OPEN:'true',REDWICK_LAUNCH_ENABLED:'true',REDWICK_COURSE_READY:'true',REDWICK_LAUNCH_AT:'2027-01-05T12:00:00+05:30',
+  REDWICK_EARLY_PRICE_INR:'17999',REDWICK_BUNDLE_URL:'https://rzp.io/demo',RAZORPAY_KEY_ID:'rzp_live_fake',RAZORPAY_KEY_SECRET:'stub'};
+const row = {email:'buyer@example.invalid',discount_code:'RW-TEST',unsubscribe_token:'demo',offer_inr:17999,checkout_url:'https://rzp.io/example',attempts:1};
+const link = {reference_id:row.discount_code,amount:1799900,currency:'INR',short_url:row.checkout_url,status:'created'};
+test('launch requires production, sender, gates, price and explicit time',()=>{
+  const now=Date.parse('2027-01-06T00:00:00Z');
+  assert.equal(campaign({},now),null);
+  assert.equal(campaign({...env,VERCEL_ENV:'preview'},now),null);
+  assert.equal(campaign({...env,REDWICK_LAUNCH_ENABLED:'false'},now),null);
+  assert.equal(campaign(env,now-86400000),null);
+  assert.equal(campaign({...env,REDWICK_SALES_OPEN:'false'},now).kind,'welcome');
+  for(const key of ['REDWICK_COURSE_READY','RESEND_FROM','REDWICK_EARLY_PRICE_INR','REDWICK_BUNDLE_URL','REDWICK_LAUNCH_AT']) {
+    assert.throws(()=>campaign({...env,[key]:''},now));
+  }
+  assert.equal(campaign(env,now).kind,'launch');
+});
+test('welcome hides pricing, launch includes the unique code, opt-out and validated payment link',()=>{
+  const welcome=message(row,'welcome'), launch=message(row,'launch');
+  assert.doesNotMatch(welcome.html,/₹|RW-TEST|rzp.io/);
+  assert.match(launch.html,/₹17,999/);
+  assert.match(launch.text,/RW-TEST/);
+  assert.match(launch.headers['List-Unsubscribe'],/token=demo/);
+  assert.throws(()=>message({...row,checkout_url:'https://rzp.io.evil.example/link'},'launch'));
+});
+test('provider retry uses identical key and payload, distinct campaigns use separate keys',async()=>{
+  const calls=[];
+  const mock=async(url,init)=>{calls.push(init);return Response.json({id:'sent'})};
+  for(const kind of ['welcome','welcome','launch'])assert.equal(await send(row,kind,env,mock),'sent');
+  assert.equal(calls[0].body,calls[1].body);
+  assert.equal(calls[0].headers['Idempotency-Key'],calls[1].headers['Idempotency-Key']);
+  assert.notEqual(calls[1].headers['Idempotency-Key'],calls[2].headers['Idempotency-Key']);
+});
+test('one Razorpay link per subscriber, no extra notifications, recovery verifies amount',async()=>{
+  const buyer = {...row,checkout_url:null};
+  assert.equal(await checkout(buyer,env,async(url,options)=>{
+    const body=JSON.parse(options.body);
+    assert.deepEqual(body.notify,{email:false,sms:false});
+    assert.equal(body.amount,1799900);
+    return Response.json(link);
+  }),link.short_url);
+  const mock=amount=>async(url,options)=>options.method==='POST'?new Response('',{status:400}):Response.json({payment_links:[{...link,amount}]});
+  assert.equal(await checkout(buyer,env,mock(link.amount)),link.short_url);
+  await assert.rejects(checkout(buyer,env,mock(100)));
+  assert.equal(await checkout(row,env,async()=>assert.fail()),link.short_url);
+});
+test('delivery checks suppression before sending and backs off on provider error',async()=>{
+  const writes=[];
+  const stub=active=>({rpc:async()=>({data:[row]}),from(){return this},update(v){writes.push(v);return this},eq(){return this},is(){return this},select(){return this},maybeSingle:async()=>({data:active?row:null})});
+  assert.equal(await deliver(stub(false),{kind:'welcome'},env,async()=>assert.fail()),'skipped');
+  assert.equal(await deliver(stub(true),{kind:'welcome'},env,async()=>new Response('',{status:429})),'failed');
+  assert.equal(writes.at(-1).last_error,'mail_429');
+  assert.ok(Date.parse(writes.at(-1).next_attempt)>Date.now());
+  assert.equal(await deliver(stub(true),{kind:'launch'},env,async()=>Response.json({id:'ok'})),'accepted');
+  assert.equal(writes.at(-1).launch_id,'ok');
+});
+test('CSV omits tokens and codes and escapes spreadsheet formulas',()=>{
+  const data=csv([{...row,email:'+demo@example.invalid'}]);
+  assert.match(data,/"'\+demo/);
+  assert.doesNotMatch(data,/RW-TEST|unsubscribe|checkout/);
+});
