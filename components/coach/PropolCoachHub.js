@@ -7,6 +7,7 @@ import QuickLogModal from '@/components/trades/QuickLogModal';
 import { generateCoachReport } from '@/app/dashboard/coach/actions';
 import { MIN_REVIEW_TRADES } from '@/lib/coach-review.mjs';
 import CoachTabs from './CoachTabs';
+import EmailReportButton from './EmailReportButton';
 import OverviewTab from './OverviewTab';
 import TradeAnalysisTab from './TradeAnalysisTab';
 import MonthlyReviewTab from './MonthlyReviewTab';
@@ -96,6 +97,7 @@ export default function PropolCoachHub({
         planAccess={planAccess} tradeCount={tradeCount} interactive={interactive} onLog={openLog} />}
     </div>
     <div id="coach-panel-review" role="tabpanel" aria-labelledby="coach-tab-review" hidden={tab !== 'review'}>
+      {tab === 'review' && reports.length > 0 && planAccess?.effectivePlan === 'elite' && <EmailReportButton />}
       {tab === 'review' && <MonthlyReviewTab reports={reports} usedThisMonth={coachUsed} limit={coachLimit}
         onGenerate={generate} generating={busy} canGenerate={canGenerate} limitReached={limitReached}
         tradeCount={tradeCount} interactive={interactive} onLog={openLog} expanded={expandedReport} onExpand={setExpandedReport} />}
