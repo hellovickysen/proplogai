@@ -3,6 +3,7 @@ import ToolCard from '@/components/tools/ToolCard';
 import Link from 'next/link';
 import LandingNav from '@/components/landing/LandingNav';
 import LandingFooter from '@/components/landing/LandingFooter';
+import NewsletterPrompt from '@/components/landing/NewsletterPrompt';
 
 export const metadata = {
   title: 'Free Prop Trading Tools | PropLogAI',
@@ -89,6 +90,8 @@ export default function PublicToolsPage() {
             <ToolCard key={tool.href} {...tool} />
           ))}
         </div>
+
+        <NewsletterPrompt>What did you plan before your last trade, and what changed once it was open?</NewsletterPrompt>
 
         {/* CTA */}
         <div className="mt-16 rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-center md:p-10">

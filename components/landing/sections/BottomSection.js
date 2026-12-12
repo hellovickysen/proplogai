@@ -42,6 +42,11 @@ export default function BottomSection() {
           <aside>
             <span className="note-meta">Your first journal prompt</span>
             <blockquote>“If this trade had closed in a loss, would I still be happy with the entry?”</blockquote>
+            {process.env.MARKETING_SIGNUP_ENABLED === 'true' && (
+              <Link href="/newsletter" className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-[#91efda] hover:underline">
+                Get a free weekly journal prompt <span aria-hidden="true">→</span>
+              </Link>
+            )}
           </aside>
         </div>
       </section>
