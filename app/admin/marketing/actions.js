@@ -5,6 +5,7 @@ import {audience,provider} from '@/lib/marketing-server.mjs';
 import {eligible,validateDraft} from '@/lib/marketing.mjs';
 import {pilotAddress,requestConfirmation} from '@/lib/marketing-signup.mjs';
 import {revalidatePath} from 'next/cache';
+import {kitAvailable,syncKit} from '@/lib/kit-sync.mjs';
 
 export async function marketingAdmin(action='load',input={}) {
   const {data:{user}} = await createClient().auth.getUser();
@@ -15,6 +16,18 @@ export async function marketingAdmin(action='load',input={}) {
   let enabled = false;
   try { provider(); enabled = !!process.env.MARKETING_CRON_SECRET; } catch {}
   try {
+    if (action==='sync-kit') {
+      if (!kitAvailable()) return {error:'Kit is not connected.'};
+      try {
+        const stats=await syncKit(db);
+        revalidatePath('/admin/marketing');
+        return {stats};
+      } catch (error) {
+        if (error.message==='free_limit') return {error:'Sync paused at the Kit free plan limit.'};
+        if (error.message==='batch_limit') return {error:'Batch limit reached. Sync again before sending.'};
+        return {error:'Kit sync incomplete. Check consent and the Kit connection before retrying.'};
+      }
+    }
     if (action==='refund') {
       if (process.env.VERCEL_ENV!=='production' || process.env.EMAIL_QUEUE_ENABLED!=='true') return {error:'Service email delivery is off.'};
       const result=await db.rpc('approve_refund_notice',{ref:input.id,expected_owner:input.owner});
@@ -38,7 +51,7 @@ export async function marketingAdmin(action='load',input={}) {
         db.from('marketing_metrics').select('*'),db.from('email_health').select('*').maybeSingle(),
         db.from('refund_notice_status').select('*').order('notice_state',{nullsFirst:true}).order('recorded_at',{ascending:false}).limit(100)]);
       if (jobs.error || quota.error || metrics.error) throw new Error();
-      return {refunds:refunds.data,health:health.data,pilot:pilotAddress(),rows,jobs:jobs.data.map(j=>({...j,metrics:metrics.data.find(m=>m.broadcast_id===j.broadcast_id)})),used:quota.count,enabled,signup:process.env.MARKETING_SIGNUP_ENABLED==='true'};
+      return {kit:kitAvailable(),refunds:refunds.data,health:health.data,pilot:pilotAddress(),rows,jobs:jobs.data.map(j=>({...j,metrics:metrics.data.find(m=>m.broadcast_id===j.broadcast_id)})),used:quota.count,enabled,signup:process.env.MARKETING_SIGNUP_ENABLED==='true'};
     }
     if (action==='draft') {
       const {subject,body,topic,segment,target}=input;
