@@ -1,4 +1,4 @@
-import { sendEmail } from '@/lib/mail-transport.mjs';
+import { sendEmail, toolMessage } from '@/lib/email';
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { validateEmail } from '@/lib/disposable-emails';
@@ -14,20 +14,7 @@ async function sendOTPEmail(email, code) {
   const res = await sendEmail({
       to: email,
       idempotencyKey: 'tool/' + crypto.randomUUID(),
-      text: 'Your PropLogAI verification code is ' + code + '. It expires in 10 minutes. Ignore this message if you did not request it.',
-      subject: 'Your PropLogAI Verification Code',
-      html: `
-        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 400px; margin: 0 auto; padding: 32px;">
-          <h2 style="color: #111; margin-bottom: 8px;">Your Verification Code</h2>
-          <p style="color: #666; margin-bottom: 24px;">Enter this code to reveal your Prop Test analysis results:</p>
-          <div style="background: #f4f4f5; border-radius: 12px; padding: 24px; text-align: center; margin-bottom: 24px;">
-            <span style="font-size: 36px; font-weight: bold; letter-spacing: 8px; color: #111;">${code}</span>
-          </div>
-          <p style="color: #999; font-size: 13px;">This code expires in 10 minutes. If you didn't request this, ignore this email.</p>
-          <hr style="border: none; border-top: 1px solid #eee; margin: 24px 0;" />
-          <p style="color: #bbb; font-size: 12px;">PropLogAI — AI-powered trading journal for prop firm traders</p>
-        </div>
-      `,
+      ...toolMessage(code),
   });
 
   if (!res.ok) {

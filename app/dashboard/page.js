@@ -1,3 +1,5 @@
+import JournalMoment from '@/components/dashboard/JournalMoment';
+import { journalMoment } from '@/lib/journal-moments.mjs';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { computeStats, equitySeries, equityChartData, fmtMoney, num, getTradingDate, pnlResult } from '@/lib/stats';
@@ -75,7 +77,7 @@ export default async function DashboardPage() {
 
   let tradesQuery = supabase
     .from('trades')
-    .select('id, pair, direction, pnl, setup, setup_id, setup_followed, no_setup_reason, timeframe, session, trade_date, closed_at, created_at, entry_price, exit_price, journal_entries(emotions, note, screenshot_url, screenshot_urls, confidence)')
+    .select('id, user_id, account_id, pair, direction, pnl, setup, setup_id, setup_followed, no_setup_reason, timeframe, session, trade_date, closed_at, created_at, entry_price, exit_price, journal_entries(user_id, created_at, emotions, note, screenshot_url, screenshot_urls, confidence)')
     .eq('user_id', user.id);
   tradesQuery = applyAccountFilter(tradesQuery, activeAccountId);
   const { data: trades, error: tradesError } = await tradesQuery
@@ -93,6 +95,18 @@ export default async function DashboardPage() {
     );
   }
 
+  let moment=null;
+  if (process.env.JOURNAL_TIPS_ENABLED==='true') {
+    let journalAccount=activeAccountId;
+    if (!activeAccountId && trades?.length) {
+      const {data:owned}=await supabase.from('accounts').select('id,is_primary')
+        .eq('user_id',user.id).eq('is_archived',false).limit(2);
+      if (owned?.length===1 && owned[0].is_primary) journalAccount=owned[0].id;
+    }
+    if (journalAccount || !trades?.length) moment=journalMoment(trades || [],user.id,journalAccount,user.created_at);
+  }
+  const prompt=moment && <JournalMoment key={moment.kind} moment={moment} owner={user.id} />;
+
   // Enrich trades with journal data from the joined relation
   const list = (trades || []).map((t) => {
     const j = Array.isArray(t.journal_entries) ? t.journal_entries[0] : t.journal_entries;
@@ -107,7 +121,7 @@ export default async function DashboardPage() {
         confidence: j.confidence != null ? j.confidence : null,
       };
     }
-    const { journal_entries, ...trade } = t;
+    const { journal_entries, user_id, account_id, ...trade } = t;
     return { ...trade, _journal };
   });
 
@@ -212,6 +226,7 @@ export default async function DashboardPage() {
         <div className="ws-hero-copy"><h1>Dashboard</h1><p className="ws-today">Your journal is ready for its first trade.</p></div>
         <Link href="/dashboard/trades/new" className="ws-primary">Log your first trade</Link>
       </header>
+      {prompt}
     </div>;
   }
 
@@ -265,6 +280,7 @@ export default async function DashboardPage() {
         </div>
       </header>
 
+      {prompt}
       <dl className="ws-metrics" aria-label="Account performance">
         <Stat label="Net P&amp;L" value={fmtMoney(s.net)} tone={pnlResult(s.net).text} />
         <Stat label="Win rate" value={s.winRate.toFixed(0) + '%'} />

@@ -1,9 +1,10 @@
 "use server";
 
+import { journalActivity } from '@/lib/journal-activity';
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
 import { analyzeCoachReport } from '@/lib/ai';
-import { sendEmail, isEmailConfigured } from '@/lib/email';
+import { sendEmail, isEmailConfigured, coachMessage } from '@/lib/email';
 import { notify, TYPES } from '@/lib/notifications';
 import { getUserAccess } from '@/lib/plans';
 import { getUserTradeContext } from '@/lib/tradeContext';
@@ -84,6 +85,8 @@ export async function generateCoachReport() {
   const { error } = await supabase.from('ai_insights').insert(row);
   if (error) return { error: error.message };
 
+  await journalActivity(user.id);
+
   // ── Notification ──
   await notify(supabase, user.id, TYPES.AI_COACH_REPORT, 'Propol Review Ready', report.headline || 'Your AI coaching review is ready', { link: '/dashboard/coach' });
 
@@ -123,15 +126,10 @@ export async function sendCoachReportEmail() {
     return { error: 'No PropLogAI review found. Generate one first.' };
   }
 
-  const link = 'https://proplogai.com/dashboard/coach?tab=review';
-  const html = '<h1>Your PropLogAI Coach review</h1><p>Sign in to read your saved reviews. Your trade details stay in your account.</p><a href="'+link+'">Open my reviews</a>';
-
   const result = await sendEmail({
     to: user.email,
-    subject: '✦ Your PropLogAI Coach Review',
-    text: 'Sign in to read your saved PropLogAI Coach reviews: ' + link,
+    ...coachMessage(),
     idempotencyKey: 'coach/' + insight.id + '/' + Math.floor(Date.now()/60000),
-    html,
   });
 
   if (!result.ok) return { error: result.error };

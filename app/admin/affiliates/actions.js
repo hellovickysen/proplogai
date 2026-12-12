@@ -54,12 +54,12 @@ export async function setAffiliateStatus(affiliateId, status) {
         console.error('Affiliate email lookup failed:', lookupErr?.message || lookupErr);
       }
       if (to) {
-        const { subject, html } = buildAffiliateApprovedEmail({
+        const message = buildAffiliateApprovedEmail({
           name: row.name,
           referralUsername: row.referral_username,
           commissionPct: Math.round((Number(row.commission_rate) || 0.2) * 100),
         });
-        const sent = await sendEmail({ to, subject, html, idempotencyKey: 'affiliate-approved/' + affiliateId });
+        const sent = await sendEmail({ to, ...message, idempotencyKey: 'affiliate-approved/' + affiliateId });
         if (!sent.ok) console.error('[affiliate] approval email unavailable');
       }
     } catch (mailErr) {

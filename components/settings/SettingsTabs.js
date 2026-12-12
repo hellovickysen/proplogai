@@ -1,6 +1,7 @@
 "use client";
 
 import MarketingPreferences from './MarketingPreferences';
+import JournalTips from './JournalTips';
 import WeeklyReview from './WeeklyReview';
 import TrialReminder from './TrialReminder';
 import { useState } from 'react';
@@ -214,6 +215,7 @@ function ProfileTab({ user, prefs }) {
           <span className="text-sm text-white/70">{user.email}</span>
           <span className="ml-auto rounded-full bg-emerald-500/15 px-2 py-0.5 font-mono text-xs text-emerald-300">verified</span>
         </div>
+        <JournalTips />
         <WeeklyReview />
         <TrialReminder />
         <MarketingPreferences />
