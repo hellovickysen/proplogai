@@ -51,7 +51,7 @@ export default function LandingFooter({ showGuides = false }) {
               </p>
               <div className="footer-newsletter-body">
                 <h3 className="footer-newsletter-title mb-1.5 text-[15px] font-semibold leading-snug text-white">
-                  {showGuides ? 'For your next session.' : 'One useful read for the week ahead.'}
+                  {showGuides ? 'For your next session.' : 'A two-minute journal exercise each week.'}
                 </h3>
                 {showGuides && (
                   <ul className="footer-guide-links mt-3.5">
@@ -64,7 +64,13 @@ export default function LandingFooter({ showGuides = false }) {
                     ))}
                   </ul>
                 )}
-                {process.env.MARKETING_SIGNUP_ENABLED === 'true' ? <Newsletter /> : !showGuides && <Link href="/blogs/" className="text-sm text-cyan-300">Read the blog</Link>}
+                {process.env.MARKETING_SIGNUP_ENABLED === 'true' ? (
+                  <div className={showGuides ? 'mt-4 border-t border-white/15 pt-5' : ''}>
+                    {showGuides && <h3 className="mb-1 text-base font-semibold text-white">Weekly Trading Insights</h3>}
+                    <Link href="/newsletter#sample" className="text-sm text-cyan-200 underline underline-offset-4">Read a sample before subscribing</Link>
+                    <Newsletter />
+                  </div>
+                ) : !showGuides && <Link href="/blogs/" className="text-sm text-cyan-300">Read the blog</Link>}
               </div>
             </div>
           </div>

@@ -2,6 +2,7 @@ export const dynamic = 'force-static';
 
 const PAGES = [
   { path: '/', changefreq: 'weekly', priority: '1.0' },
+  ...(process.env.MARKETING_SIGNUP_ENABLED === 'true' ? [{ path: '/newsletter', changefreq: 'monthly', priority: '0.6' }] : []),
   { path: '/about', changefreq: 'monthly', priority: '0.6' },
   { path: '/contact', changefreq: 'monthly', priority: '0.5' },
   { path: '/pricing', changefreq: 'weekly', priority: '0.8' },

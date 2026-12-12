@@ -1,5 +1,5 @@
-'use client';
 import StudioSurface from '@/components/layout/StudioSurface';
+import NewsletterPrompt from '@/components/landing/NewsletterPrompt';
 import ConsistencyCalculator from '@/components/tools/ConsistencyCalculator';
 import Link from 'next/link';
 import Head from 'next/head';
@@ -42,6 +42,7 @@ export default function PublicConsistencyCalculatorPage() {
         <div className="mt-4">
           <ConsistencyCalculator />
         </div>
+        <NewsletterPrompt>Look at your biggest winning trade. Which of your usual rules did you follow that day?</NewsletterPrompt>
 
         {/* CTA Banner */}
         <div className="mt-10 rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-center md:p-8">
