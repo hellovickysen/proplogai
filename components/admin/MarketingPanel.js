@@ -45,6 +45,13 @@ export default function MarketingPanel({data}) {
     try {
       const result=await marketingAdmin(action,input);
       if (result.error) return setNotice(result.error);
+      if (action==='sync-kit') {
+        const {added,tagged,removed,optedOut,skipped}=result.stats;
+        setNotice('Kit sync complete. Added '+added+' contacts, applied '+tagged+' tags, removed '+removed+
+          ' tags, processed '+optedOut+' opt-outs and skipped '+skipped+' unavailable addresses.');
+        router.refresh();
+        return;
+      }
       if (action==='test') {setNotice('Confirmation submitted. Check the test inbox.');return;}
       if (action==='refund') {setNotice('Refund notice queued. No payment was changed.');router.refresh();return;}
       navigate('Campaigns');setNotice(action==='draft'?'Draft saved. No emails sent.':'Campaign updated.');
@@ -113,6 +120,17 @@ export default function MarketingPanel({data}) {
         setFilter(key);setTopic('');setSearch('');navigate('Subscribers');
       }}>{label}<strong className="text-cyan-200">{active.filter(c=>groups(c).includes(key)).length}</strong></button>)}</div>}
     {tab==='Subscribers' && <div className={card}>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div><strong>Kit newsletter sync</strong>
+          <p className="text-sm text-white/70">{data.kit
+            ? 'Sync before sending in Kit. Choose the matching PropLogAI topic tag for each broadcast.'
+            : 'Kit sync is off. Add KIT_API_KEY to the production environment to connect.'}</p>
+        </div>
+        <button type="button" className={button} disabled={!data.kit||busy} onClick={()=>{
+          if (window.confirm('Sync opted-in email addresses and topic tags with Kit and apply opt-outs in both systems? This sends no broadcast.'))
+            change('sync-kit',{});
+        }}>Sync with Kit</button>
+      </div>
       <div className="grid gap-3 md:grid-cols-3"><label className="text-sm text-white/70">Search email<input className={control} type="search" value={search} onChange={e=>setSearch(e.target.value)}/></label>
         <Choice label="Segment" options={{...segments,off:'Opted out or blocked'}} value={filter} onChange={setFilter}/>
         <Choice label="Topic" options={{'':'Any topic',...topics}} value={topic} onChange={setTopic}/></div>
