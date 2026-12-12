@@ -1,10 +1,11 @@
 'use server';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { disableTips } from '@/lib/journal-activity';
 import { topics } from '@/lib/marketing.mjs';
 import { welcome } from '@/lib/marketing-welcome.mjs';
 
-export async function marketingSettings(selection) {
+export async function marketingSettings(selection,allMarketing=false) {
   const { data: {user} } = await createClient().auth.getUser();
   const db = createAdminClient();
   if (!user?.email_confirmed_at || !user.email || !db) return null;
@@ -16,6 +17,10 @@ export async function marketingSettings(selection) {
   if (!Array.isArray(selection) || selection.length>6 || selection.some(t=>typeof t !== 'string' || !Object.hasOwn(topics,t))) return null;
   if (process.env.MARKETING_SIGNUP_ENABLED !== 'true' && selection.some(t=>!data?.topics.includes(t))) return null;
   const chosen = [...new Set(selection)];
+  if (allMarketing===true && chosen.length===0 && process.env.JOURNAL_TIPS_ENABLED==='true') {
+    const stopped=await db.from('journal_tip_preferences').update(disableTips()).eq('user_id',user.id);
+    if (stopped.error) return null;
+  }
   const record = {email,user_id:user.id,topics:chosen,source:'verified-settings'};
   const write = data ? db.from('marketing_contacts').update(record).eq('email',email).eq('suppressed',false)
     : db.from('marketing_contacts').insert(record);

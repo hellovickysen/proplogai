@@ -1,5 +1,6 @@
 "use server";
 
+import { journalActivity } from '@/lib/journal-activity';
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
 import { analyzeCoachReport } from '@/lib/ai';
@@ -83,6 +84,8 @@ export async function generateCoachReport() {
 
   const { error } = await supabase.from('ai_insights').insert(row);
   if (error) return { error: error.message };
+
+  await journalActivity(user.id);
 
   // ── Notification ──
   await notify(supabase, user.id, TYPES.AI_COACH_REPORT, 'Propol Review Ready', report.headline || 'Your AI coaching review is ready', { link: '/dashboard/coach' });

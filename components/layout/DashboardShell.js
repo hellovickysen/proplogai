@@ -1,3 +1,4 @@
+import JournalVisit from '@/components/dashboard/JournalVisit';
 import { redirect } from 'next/navigation';
 import { cookies } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
@@ -228,7 +229,7 @@ export default async function DashboardShell({ children }) {
             </div>
           </div>
         </SmartHeader>
-        <main className="flex-1"><SubscriptionBanner subscription={subscription} planAccess={planAccess} /><AccountScopeGate accounts={accounts} activeAccountId={activeAccountId}>{children}</AccountScopeGate></main>
+        <main className="flex-1">{process.env.JOURNAL_TIPS_ENABLED==='true' && <JournalVisit />}<SubscriptionBanner subscription={subscription} planAccess={planAccess} /><AccountScopeGate accounts={accounts} activeAccountId={activeAccountId}>{children}</AccountScopeGate></main>
         <RiskFooter />
       </div>
       <PwaInstallPrompt userId={user.id} />

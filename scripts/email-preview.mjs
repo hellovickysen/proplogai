@@ -1,3 +1,4 @@
+import { tipMessage } from '../lib/journal-tips.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -49,7 +50,10 @@ function exportPreview(directory,logo) {
 
   for(const [key,m] of Object.entries(auth)) writeFileSync(join(directory,'supabase',key+'.html'),m.html);
   writeFileSync(join(directory,'supabase','subjects.txt'),Object.entries(auth).map(([k,m])=>k+'   '+m.subject).join('\n'));
-  const groups = {'App emails':appExamples(),'Proposed Kit series':campaigns,'Supabase Auth':auth};
+  const tips=Object.fromEntries(Object.entries({start:'First trade',note:'Missing note',coach:'Coach invitation',
+    resume:'Short break',return:'Return to journal',help:'Setup help'}).map(([kind,name])=>
+    [name,tipMessage(kind,'sample','Alex','Preview only · Mailing address omitted')]));
+  const groups = {'App emails':appExamples(),'Personal journal tips':tips,'Proposed Kit series':campaigns,'Supabase Auth':auth};
   const messages = Object.values(groups).flatMap(group=>Object.values(group).map(({subject,html,text})=>({subject,html,text})));
   let index=0;
   const options=Object.entries(groups).map(([group,items])=>'<optgroup label="'+group+'">'+Object.keys(items).map(k=>
