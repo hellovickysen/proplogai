@@ -1,4 +1,5 @@
 import { tipMessage } from '../lib/journal-tips.mjs';
+import { accountWelcome } from '../lib/account-welcome.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -17,6 +18,7 @@ export function appExamples() {
     description:'Can I add a note after saving a trade?',created_at:'2026-12-12T08:32Z'};
   const payment = {amount:125000,currency:'INR',billingCycle:'Monthly',nextBillingDate:'2027-01-13'};
   return {
+    'Account welcome':accountWelcome({user_metadata:{full_name:'Alex'}}),
     'Payment receipt':billing.buildPaymentReceiptEmail(payment),
     'Verification code':toolMessage('482961'),
     'Weekly review':weeklyMessage(12,9,'sample'),

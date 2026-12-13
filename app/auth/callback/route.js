@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { queueAccountWelcome } from '@/lib/account-welcome.mjs';
 
 export async function GET(request) {
   const { searchParams, origin } = new URL(request.url);
@@ -12,15 +14,17 @@ export async function GET(request) {
   const next = rawNext.startsWith('/') && !/^\/[/\\]/.test(rawNext) && !/[\r\n\t]/.test(rawNext) ? rawNext : '/dashboard';
 
   const supabase = createClient();
+  const appOrigin = origin === 'https://proplogai.com' || origin === 'https://www.proplogai.com';
 
   // Email verification flow (token_hash + type from email link)
   if (token_hash && type) {
-    const { error } = await supabase.auth.verifyOtp({ token_hash, type: type });
+    const { data, error } = await supabase.auth.verifyOtp({ token_hash, type: type });
     if (error) {
       return NextResponse.redirect(`${origin}/login?error=verification_failed`);
     }
     // For signup verification, redirect to login with success message
     if (type === 'signup' || type === 'email') {
+      if (appOrigin) await queueAccountWelcome(data?.user, createAdminClient);
       return NextResponse.redirect(`${origin}/login?verified=1`);
     }
     // For password recovery, redirect to settings
@@ -36,9 +40,12 @@ export async function GET(request) {
 
   // OAuth flow (code from Google/GitHub etc.)
   if (code) {
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     if (error) {
       return NextResponse.redirect(origin + (next === '/dashboard/settings' ? '/login?error=recovery_failed' : '/login?error=oauth_failed'));
+    }
+    if (appOrigin && next !== '/dashboard/settings' && data?.user?.app_metadata?.provider === 'google') {
+      await queueAccountWelcome(data.user, createAdminClient);
     }
   }
 
