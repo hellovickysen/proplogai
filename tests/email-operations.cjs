@@ -53,6 +53,19 @@ const read=name=>require('node:fs').readFileSync('supabase/migrations/'+name+'.s
  assert.equal(await one(approve),true);assert.equal(await one(approve),false);
  assert.equal(await one('select notice_state from refund_notice_status'),'queued');
  assert.equal(await one("select payload->>'amount' from email_outbox where kind='refund'"),'500');
+ await db.exec('reset role');
+ const welcome=read('20261217_account_welcome');
+ await db.exec(welcome);await db.exec(welcome);
+ assert.equal(await one("select count(*)::int from email_outbox where kind='account-welcome'"),0);
+ await db.exec("update email_outbox set state='accepted';set role service_role");
+ const enqueue="insert into email_outbox(logical_key,user_id,address_hash,kind,payload) values('account-welcome/"+owner+"','"+owner+"','hash','account-welcome','{}') on conflict(logical_key) do nothing";
+ await db.exec(enqueue);await db.exec(enqueue);
+ assert.equal(await one("select count(*)::int from claim_email_jobs(false,false)"),0);
+ assert.equal(await one("select kind from claim_email_jobs(false,true)"),'account-welcome');
+ await db.exec(enqueue);
+ assert.equal(await one("select count(*)::int from claim_email_jobs(false,true)"),0);
+ assert.equal(await one("select count(*)::int from email_outbox where kind='account-welcome'"),1);
+ await assert.rejects(db.exec(enqueue.replaceAll('account-welcome','unexpected')),/email_outbox_kind_check/);
  for(const role of ['anon','authenticated']){
   await db.exec('reset role;set role '+role);
   for(const q of [approve,'select * from refund_notice_status','select * from email_refund_review'])await assert.rejects(db.query(q),/permission denied/);

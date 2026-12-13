@@ -14,7 +14,8 @@ import SubscriptionBanner from '@/components/ui/SubscriptionBanner';
 import { sendEmail, isEmailConfigured } from '@/lib/email';
 import { buildTrialEndingEmail } from '@/lib/subscription-emails';
 import { notify, TYPES } from '@/lib/notifications';
-import { ADMIN_EMAIL } from '@/lib/supabase/admin';
+import { ADMIN_EMAIL, createAdminClient } from '@/lib/supabase/admin';
+import { queueAccountWelcome } from '@/lib/account-welcome.mjs';
 import LazySearchBar from '@/components/layout/LazySearchBar';
 import LiveClock from '@/components/layout/LiveClock';
 import '@/app/dashboard/workspace.css';
@@ -86,6 +87,7 @@ export default async function DashboardShell({ children }) {
     getAccounts(supabase, user.id),
     getActiveAccountId(supabase, user.id),
     getAccountStats(supabase, user.id, today),
+    queueAccountWelcome(user, createAdminClient),
   ]);
 
   const prefs = prefsResult?.data || {};

@@ -9,7 +9,7 @@ import { coachMessage } from '../lib/email.js';
 
 test('every app message has an accessible brand, preview and text alternative',()=>{
   const examples = appExamples();
-  assert.equal(Object.keys(examples).length,13);
+  assert.equal(Object.keys(examples).length,14);
   for (const {subject,text,html} of Object.values(examples)) {
     assert.ok(subject && text.includes('support@proplogai.com'));
     assert.match(html,/https:\/\/proplogai.com\/api\/logo/);
