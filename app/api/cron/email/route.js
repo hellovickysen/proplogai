@@ -5,6 +5,10 @@ import { deliverJob } from '@/lib/email-jobs.mjs';
 import { isEmailConfigured } from '@/lib/mail-transport.mjs';
 
 export const dynamic = 'force-dynamic';
+// Identical Supabase RPC POST bodies must still acquire new leases on every tick.
+// Never reuse an empty batch, old lease, recipient lookup or delivery response.
+export const fetchCache = 'force-no-store';
+export const revalidate = 0;
 export const maxDuration = 60;
 
 export async function GET(request) {
