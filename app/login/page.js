@@ -1,7 +1,10 @@
 "use client";
 
 import StudioSurface from '@/components/layout/StudioSurface';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useContext } from 'react';
+import {InsightsEnabled} from '@/components/landing/RegistrationInsights';
+import {dashboardAfterRegistration} from '@/lib/registration-insights.mjs';
+import {requestInsights,insightsStatus} from '@/public/weekly-insights-v1.mjs';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
@@ -78,6 +81,10 @@ export default function LoginPage() {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [showVerify, setShowVerify] = useState(false);
   const [resending, setResending] = useState(false);
+  const insightsEnabled=useContext(InsightsEnabled);
+  const [optIn,setOptIn]=useState(false);
+  const [insights,setInsights]=useState('');
+  const requested=insightsEnabled && mode==='signup' && optIn;
 
   useEffect(() => {
     try {
@@ -152,8 +159,12 @@ export default function LoginPage() {
       } else if (data.user && !data.session) {
         // Email verification required
         setShowVerify(true);
+        if(requested) {
+          setInsights('pending');
+          requestInsights(data.user.email||email).then(setInsights);
+        }
       } else if (data.session) {
-        router.push('/dashboard');
+        router.push(dashboardAfterRegistration(requested,'email'));
         router.refresh();
         return;
       }
@@ -185,11 +196,12 @@ export default function LoginPage() {
   async function handleGoogle() {
     setGoogleLoading(true);
     setError(null);
+    const next=dashboardAfterRegistration(requested,'google');
     const supabase = createClient();
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: window.location.origin + '/auth/callback',
+        redirectTo: window.location.origin + '/auth/callback' + (requested?'?next='+encodeURIComponent(next):''),
       },
     });
     if (error) {
@@ -213,6 +225,10 @@ export default function LoginPage() {
             We sent a verification link to <strong className="text-white/80">{email}</strong>. Click the link to verify your account, then come back and sign in.
           </p>
 
+          {insights && <p role="status" className="mt-4 text-sm text-cyan-200">
+            Weekly Trading Insights · {insights==='pending'?'Requesting your confirmation…':insightsStatus[insights]}
+            {!['requested','pending'].includes(insights) && <a className="ml-1 underline" href="/newsletter">Try separately</a>}
+          </p>}
           {msg && <p className="mt-4 text-sm text-emerald-400">{msg}</p>}
           {error && <p className="mt-4 text-sm text-red-400">{error}</p>}
 
@@ -226,7 +242,7 @@ export default function LoginPage() {
 
           <div className="mt-4">
             <button
-              onClick={() => { setShowVerify(false); setMode('signin'); setError(null); setMsg(null); }}
+              onClick={() => { setShowVerify(false); setOptIn(false); setInsights(''); setMode('signin'); setError(null); setMsg(null); }}
               className="text-sm text-white/50 hover:text-white/70"
             >
               Back to sign in
@@ -254,9 +270,15 @@ export default function LoginPage() {
           {mode === 'signin' ? 'Sign in to your trading journal.' : 'Start journaling smarter today.'}
         </p>
 
+        {mode==='signup' && insightsEnabled && <label className="mb-5 flex cursor-pointer items-start gap-3 text-sm leading-5 text-white/80">
+          <input type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-cyan-300" checked={optIn} disabled={loading||googleLoading} onChange={e=>setOptIn(e.target.checked)}/>
+          <span>Send me the free journal checklist and Weekly Trading Insights.
+            <span className="mt-1 block text-xs text-white/60">Optional for Google or email signup. Confirm separately by email. Unsubscribe anytime.</span>
+          </span>
+        </label>}
         <button
           onClick={handleGoogle}
-          disabled={googleLoading}
+          disabled={googleLoading||loading}
           className="mb-4 flex w-full items-center justify-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm font-medium text-white/80 transition-colors hover:bg-white/[0.08] disabled:opacity-60"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
@@ -317,14 +339,14 @@ export default function LoginPage() {
           {error ? <p className="text-sm text-red-400">{error}</p> : null}
           {msg ? <p className="text-sm text-emerald-400">{msg}</p> : null}
 
-          <button type="submit" disabled={loading} className="mt-1 rounded-xl px-4 py-3 font-semibold text-[#08080f] transition-transform hover:-translate-y-0.5 disabled:opacity-60" style={{ background: 'linear-gradient(120deg,#a78bfa,#22d3ee)' }}>
+          <button type="submit" disabled={loading||googleLoading} className="mt-1 rounded-xl px-4 py-3 font-semibold text-[#08080f] transition-transform hover:-translate-y-0.5 disabled:opacity-60" style={{ background: 'linear-gradient(120deg,#a78bfa,#22d3ee)' }}>
             {loading ? 'Please wait...' : mode === 'signin' ? 'Sign in' : 'Create account'}
           </button>
         </form>
 
         <p className="mt-6 text-center text-sm text-white/55">
           {mode === 'signin' ? "Don't have an account? " : 'Already have an account? '}
-          <button onClick={() => { setMode(mode === 'signin' ? 'signup' : 'signin'); setError(null); setMsg(null); }} className="text-cyan-400 hover:underline">
+          <button disabled={loading||googleLoading} onClick={() => { setOptIn(false);setInsights('');setMode(mode === 'signin' ? 'signup' : 'signin'); setError(null); setMsg(null); }} className="text-cyan-400 hover:underline">
             {mode === 'signin' ? 'Sign up' : 'Sign in'}
           </button>
         </p>

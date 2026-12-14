@@ -1,9 +1,9 @@
 # Weekly Trading Insights
 ## One trade, four weeks
 
-Give every confirmed subscriber one exercise they can finish in two minutes, in any journal. Send from Varun at PropLogAI. Keep the weekly cadence promised on the signup page. The exercise must work without a login, paid plan or link click.
+Give every confirmed subscriber one exercise they can finish in two minutes, in any journal. Use PropLogAI branding. Keep the weekly cadence promised on the signup page. The exercise must work without a login, paid plan or link click.
 
-The immediate welcome already exists. The proposed four follow-ups replace the ordinary weekly issue during onboarding. Nothing in this plan activates sending.
+The confirmation page and immediate welcome link to the printable [journal checklist](https://proplogai.com/newsletter/checklist). The four private Kit drafts replace the ordinary weekly issue during onboarding. An operator reviews the recipient filters and releases each issue.
 
 | Earliest day | Subject | Reader leaves with |
 | --- | --- | --- |
