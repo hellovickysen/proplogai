@@ -14,9 +14,9 @@ test('identical service polls after an empty batch must see a newly queued welco
   globalThis.workerFixture={
     createAdminClient:()=>db, isEmailConfigured:()=>true,
     deliverJob:async(_,job)=>{delivered.push(job.logical_key);return 'accepted'},
-    getUserAccess:()=>{},processTips:async()=>[],
+    getUserAccess:()=>{},processTips:async()=>[],remindersReady:env=>env.JOURNAL_REMINDERS_ENABLED==='true',
   };
-  const stub='data:text/javascript,'+encodeURIComponent('export const {createAdminClient,isEmailConfigured,deliverJob,getUserAccess,processTips}=globalThis.workerFixture');
+  const stub='data:text/javascript,'+encodeURIComponent('export const {createAdminClient,isEmailConfigured,deliverJob,getUserAccess,processTips,remindersReady}=globalThis.workerFixture');
   registerHooks({resolve(name,ctx,next){
     if(name.startsWith('@/lib/'))return {url:stub,shortCircuit:true};
     return next(name,ctx);
@@ -33,4 +33,6 @@ test('identical service polls after an empty batch must see a newly queued welco
   assert.deepEqual(await poll('c'),{states:[]});
   assert.equal(claims,3);
   assert.deepEqual(delivered,['account-welcome/uid']);
+  process.env.JOURNAL_REMINDERS_ENABLED='true';
+  assert.deepEqual(await poll('d'),{states:[],reminders:'enabled',tips:[]});
 });

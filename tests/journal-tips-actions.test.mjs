@@ -75,3 +75,15 @@ test('real settings actions, separate consent, one-click and stale unsubscribe l
   assert.deepEqual(marketing.topics,[]);
   assert.ok(!saved.includes('weekly_email_preferences'));
 });
+test('exercise mode requires individual choices and does not enroll anyone in the newsletter',async()=>{
+  process.env.JOURNAL_TIPS_ENABLED='true';
+  process.env.JOURNAL_REMINDERS_ENABLED='true';
+  const choice={...enable,action:'request-reminders'};
+  assert.ok((await journalTipSettings(enable)).error);
+  for(const kinds of [[],['note','note'],['promo'],null])assert.ok((await journalTipSettings({...choice,kinds})).error);
+  const p=await journalTipSettings({...choice,kinds:['note','return']});
+  assert.deepEqual(p.kinds,['note','return']);assert.equal(p.frequent,false);
+  assert.deepEqual(marketing.topics,[]);
+  await POST(null,{params:{token:prefs.revision}});
+  assert.equal(prefs.enabled,false);assert.deepEqual(prefs.reminder_kinds,[]);
+});

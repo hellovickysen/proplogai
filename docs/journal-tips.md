@@ -2,7 +2,15 @@
 
 This is a separate, off-by-default account preference. The newsletter, requested Monday review, trial reminder and essential account messages retain their own settings. Kit receives no activity data. The in-app prompts need no newsletter subscription.
 
-## Release
+## Requested journal exercises
+
+Apply the requested journal reminders migration after the original journal tips migration. It leaves every selection empty. In Settings, readers must choose individual exercises for a verified account. The worker checks the selection before reserving a slot and again before submission. Turning off reminders clears the selection. A newsletter opt-in never enables this service.
+
+Set `JOURNAL_REMINDERS_ENABLED=true`, `JOURNAL_TIPS_ENABLED=true`, `JOURNAL_TIPS_AUDIENCE=opted-in` and `EMAIL_LEDGER_ENABLED=true`. Keep `JOURNAL_TIPS_SEND_ENABLED=false`. Conflicting delivery switches disable both paths. To stop reminders, turn off `JOURNAL_REMINDERS_ENABLED` and deploy. Leave unsubscribe available.
+
+The six exercises are self-contained. They include no upsell, product link or request to return. The five-entry exercise is a manual review, independent of access to Coach. Only the original campaign templates use the marketing delivery settings below. Never transfer reminder selections to that audience.
+
+## Original campaign release
 
 1. Review the app changes and existing schema on the intended environment. The project owner applies `supabase/migrations/20261216_journal_tips.sql` after the earlier delivery, trial, marketing and refund migrations. The migration replaces the existing budget function to include journal tips in the optional allowance. Compare its current definition for drift first. No existing account is enrolled. No new scheduled job is created.
 2. Enable `JOURNAL_TIPS_ENABLED=true` only where the migration is installed. Leave `JOURNAL_TIPS_SEND_ENABLED` off. Test with a verified account in Settings → Profile → Personal journal tips. Verify a single active account or one unarchived primary account, a valid time zone and a distinct unsubscribe revision. Confirm no tracking row is created by merely visiting. Disable clears activity timestamps and manual IDs. Pause suspends recording and sending for 30 days.

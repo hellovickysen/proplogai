@@ -1,4 +1,4 @@
-import { processTips } from '@/lib/journal-tip-worker.mjs';
+import { processTips, remindersReady } from '@/lib/journal-tip-worker.mjs';
 import { getUserAccess } from '@/lib/plans';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { deliverJob } from '@/lib/email-jobs.mjs';
@@ -36,6 +36,7 @@ export async function GET(request) {
   // An optional reminder never holds up a billing batch or a requested review.
   if (!data.length) {
     const tips=await processTips(db,getUserAccess).catch(()=>['review']);
+    if (remindersReady(process.env)) return Response.json({states,reminders:'enabled',tips});
     if (tips.length) return Response.json({states,tips});
   }
   return Response.json({ states });
