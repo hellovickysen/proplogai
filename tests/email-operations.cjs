@@ -56,10 +56,30 @@ const read=name=>require('node:fs').readFileSync('supabase/migrations/'+name+'.s
  await db.exec('reset role');
  const welcome=read('20261217_account_welcome');
  await db.exec(welcome);await db.exec(welcome);
+ await db.exec("create table marketing_confirmations(token_hash text primary key,email text,client_hash text,created_at timestamptz default now());create table marketing_contacts(email text,topics text[],suppressed boolean)");
+ const fast=read('20261218_email_delivery_and_signup');
+ await db.exec(fast);await db.exec(fast);
+ const reserve=(i,ip=1,proof=i)=>"select marketing_protected_request('a"+i+"@example.test',repeat('"+ip+"',64),lpad('"+i+"',64,'0'),lpad('"+proof+"',64,'0'))";
+ await db.exec("set role service_role");
+ assert.equal(await one(reserve(1)),'allowed');
+ assert.equal(await one(reserve(1)),'invalid');
+ assert.equal(await one(reserve(1,1,2)),'skip');
+ assert.equal(await one(reserve(2)),'allowed');
+ assert.equal(await one(reserve(3)),'busy');
+ for(let i=3;i<=5;i++)assert.equal(await one(reserve(i,i)),'allowed');
+ assert.equal(await one(reserve(6,6)),'busy');
+ await db.exec('reset role');
+ const ticks=await one('select count(*)::int from email_ticks');
  assert.equal(await one("select count(*)::int from email_outbox where kind='account-welcome'"),0);
  await db.exec("update email_outbox set state='accepted';set role service_role");
  const enqueue="insert into email_outbox(logical_key,user_id,address_hash,kind,payload) values('account-welcome/"+owner+"','"+owner+"','hash','account-welcome','{}') on conflict(logical_key) do nothing";
  await db.exec(enqueue);await db.exec(enqueue);
+ await db.exec('reset role');
+ assert.equal(await one('select count(*)::int from email_ticks'),ticks+1);
+ await db.exec("create or replace function net.http_get(url text,headers jsonb,timeout_milliseconds int) returns bigint language plpgsql as $$ begin raise exception 'offline'; end $$");
+ await db.exec(enqueue.replace('account-welcome/','fallback/'));
+ assert.equal(await one("select state from email_outbox where logical_key like 'fallback/%'"),'queued');
+ await db.exec("delete from email_outbox where logical_key like 'fallback/%';set role service_role");
  assert.equal(await one("select count(*)::int from claim_email_jobs(false,false)"),0);
  assert.equal(await one("select kind from claim_email_jobs(false,true)"),'account-welcome');
  await db.exec(enqueue);
@@ -68,6 +88,7 @@ const read=name=>require('node:fs').readFileSync('supabase/migrations/'+name+'.s
  await assert.rejects(db.exec(enqueue.replaceAll('account-welcome','unexpected')),/email_outbox_kind_check/);
  for(const role of ['anon','authenticated']){
   await db.exec('reset role;set role '+role);
+  await assert.rejects(db.query(reserve(7,7)),/permission denied/);
   for(const q of [approve,'select * from refund_notice_status','select * from email_refund_review'])await assert.rejects(db.query(q),/permission denied/);
   for(const sql of ["select consume_email_tick('abc')","select reserve_app_mail('x','y','z')","select consume_tool_code('a','b')","select issue_tool_code('a','b','c')","select * from email_ticks","select tick_email_worker(true)"])await assert.rejects(db.query(sql),/permission denied/);
  }
