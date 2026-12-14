@@ -12,6 +12,7 @@ const read=name=>require('node:fs').readFileSync('supabase/migrations/'+name+'.s
  create table affiliates(user_id uuid,status text);`);
  await db.exec(read('20261209_marketing'));
  for(let i=0;i<2;i++)await db.exec(read('20261210_marketing_welcome'));
+ for(let i=0;i<2;i++)await db.exec(read('20261219_newsletter_series'));
  const one=async sql=>Object.values((await db.query(sql)).rows[0])[0];
  const claim="select claim_newsletter_welcome('a@example.test',repeat('a',64))";
  const leave="select leave_newsletter(repeat('a',64))";
@@ -19,6 +20,9 @@ const read=name=>require('node:fs').readFileSync('supabase/migrations/'+name+'.s
  assert.equal(await one(claim),null);
  await db.exec("select marketing_request('a@example.test','client','digest');select marketing_confirm('digest')");
  const id=await one(claim);assert.ok(id);assert.equal(await one(claim),null);
+ assert.equal(await one('select confirmed from newsletter_history'),null);
+ await db.exec("insert into newsletter_report(contact_id,revision,issue,delivered_at) select id,revision,1,now() from newsletter_history");
+ assert.equal(await one('select jsonb_array_length(reports) from newsletter_history'),1);
  await db.exec("update marketing_welcomes set state='submitted',provider_id='test';update marketing_contacts set topics=array['insights','blog']");
  await db.exec("select leave_newsletter('wrong')");
  assert.equal(await one('select cardinality(topics) from marketing_contacts'),2);
@@ -31,7 +35,7 @@ const read=name=>require('node:fs').readFileSync('supabase/migrations/'+name+'.s
  assert.equal(Number(await one('select count(*) from marketing_welcomes')),20);
  for(const role of ['anon','authenticated']){
    await db.exec('reset role;set role '+role);
-   for(const s of [claim,leave,'select * from marketing_welcomes'])await assert.rejects(db.query(s),/permission denied/);
+   for(const s of [claim,leave,'select * from marketing_welcomes','select * from newsletter_history','select * from newsletter_report','select * from newsletter_setup'])await assert.rejects(db.query(s),/permission denied/);
  }
  await db.close();console.log('PASS welcome database checks');
 })().catch(e=>{console.error(e);process.exitCode=1});

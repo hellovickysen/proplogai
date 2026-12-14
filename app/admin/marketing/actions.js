@@ -6,6 +6,7 @@ import {eligible,validateDraft} from '@/lib/marketing.mjs';
 import {pilotAddress,requestConfirmation} from '@/lib/marketing-signup.mjs';
 import {revalidatePath} from 'next/cache';
 import {kitAvailable,syncKit} from '@/lib/kit-sync.mjs';
+import {progress,readerHistory,reviewedReport} from '@/lib/newsletter-automation.mjs';
 
 export async function marketingAdmin(action='load',input={}) {
   const {data:{user}} = await createClient().auth.getUser();
@@ -43,6 +44,22 @@ export async function marketingAdmin(action='load',input={}) {
       if (state==='skipped') return {error:'Already subscribed, suppressed or recently requested. No new email sent.'};
       return {error:'Submission could not be confirmed. Check Resend before retrying.'};
     }
+    if (action==='report-issue') {
+      const c=(await audience(db)).find(c=>c.id===input.id);
+      const history=(await readerHistory(db)).get(input.id);
+      const report=reviewedReport(c,history,input);
+      if(!report)return {error:'Check consent, issue order and delivery and response times. Refresh before retrying.'};
+      const prior=history.reports[report.issue-1];
+      const table=db.from('newsletter_report');
+      if(prior) {
+        const update=table.update({action:report.action,action_at:report.action_at})
+          .eq('contact_id',c.id).eq('revision',c.revision).eq('issue',report.issue);
+        const saved=await (prior.action?update.eq('action',prior.action):update.is('action',null)).select('issue').single();
+        if(saved.error)throw Error();
+      } else if((await table.insert(report)).error)throw Error();
+      revalidatePath('/admin/marketing');
+      return {ok:true};
+    }
     if (action==='load') {
       const [rows,jobs,quota,metrics,health,refunds] = await Promise.all([audience(db),
         campaigns().select('id,subject,body,topic,segment,target,selection,state,due_at,created_at,submitted_at,error_code,broadcast_id,synced')
@@ -51,6 +68,12 @@ export async function marketingAdmin(action='load',input={}) {
         db.from('marketing_metrics').select('*'),db.from('email_health').select('*').maybeSingle(),
         db.from('refund_notice_status').select('*').order('notice_state',{nullsFirst:true}).order('recorded_at',{ascending:false}).limit(100)]);
       if (jobs.error || quota.error || metrics.error) throw new Error();
+      const history=await readerHistory(db).catch(()=>null);
+      if(history)for(const c of rows){
+        if(c.suppressed||!c.topics.includes('insights'))continue;
+        const h=history.get(c.id);
+        c.newsletter={...progress(c,h),reports:h?.reports||[]};
+      }
       return {kit:kitAvailable(),refunds:refunds.data,health:health.data,pilot:pilotAddress(),rows,jobs:jobs.data.map(j=>({...j,metrics:metrics.data.find(m=>m.broadcast_id===j.broadcast_id)})),used:quota.count,enabled,signup:process.env.MARKETING_SIGNUP_ENABLED==='true'};
     }
     if (action==='draft') {
