@@ -1,6 +1,6 @@
 'use client';
 import { useId, useState } from 'react';
-import { solveNewsletterCheck } from '@/lib/newsletter-proof.mjs';
+import { requestInsights, insightsStatus } from '@/public/weekly-insights-v1.mjs';
 
 export default function Newsletter({ standalone = false }) {
   const id = useId();
@@ -11,21 +11,10 @@ export default function Newsletter({ standalone = false }) {
     if (busy) return;
     const form = event.currentTarget;
     setStatus('submitting');
-    try {
-      const fields=new FormData(form);
-      const submit=payload=>fetch('/api/marketing/subscribe', { method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({email:fields.get('email'),website:fields.get('website'),...payload}) });
-      const check=await submit({step:'check'});
-      if (check.status===422) return setStatus('invalid');
-      if (!check.ok) throw new Error();
-      const {token}=await check.json();
-      const result=await submit({token,count:await solveNewsletterCheck(token)});
-      if (result.status===429) return setStatus('busy');
-      if (!result.ok) throw new Error();
-      form.reset();
-      setStatus('requested');
-    } catch { setStatus('error'); }
+    const fields=new FormData(form);
+    const outcome=await requestInsights(fields.get('email'),fields.get('website'));
+    if(outcome==='requested')form.reset();
+    setStatus(outcome);
   }
   return <form onSubmit={subscribe} method="post" action="/api/marketing/subscribe"
     aria-label="Weekly Trading Insights" className="mt-5 flex flex-col gap-2.5">
@@ -48,10 +37,7 @@ export default function Newsletter({ standalone = false }) {
       <p id={id + '-terms'} className="text-xs text-slate-300">One email a week. Confirm by email. Unsubscribe anytime. <a className="underline" href="/privacy">Privacy</a></p>
     </>}
     <p role="status" className="text-sm leading-relaxed text-cyan-200 empty:hidden">
-      {status === 'requested' && 'If eligible, check your inbox for a confirmation link. It expires in 24 hours. Already subscribed? You’re all set.'}
-      {status === 'busy' && 'We’ve reached the signup limit. Please try again later.'}
-      {status === 'invalid' && 'Please use a valid, permanent email address.'}
-      {status === 'error' && 'We couldn’t request a confirmation email. Please try again in a moment.'}
+      {insightsStatus[status]}
     </p>
   </form>;
 }

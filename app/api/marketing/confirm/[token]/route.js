@@ -19,5 +19,5 @@ export async function POST(request,{params}) {
   const {data,error} = await db.rpc('marketing_confirm',{digest});
   if (error) return new Response('Please retry later.',{status:503});
   if (data) await welcome(db,{digest});
-  return page(data ? '<p>Your subscription is confirmed.</p>' : '<p>This link has expired or was already used. Request a fresh link if needed.</p>');
+  return page(data ? '<p>Your subscription is confirmed. Your first exercise is ready.</p><a href="/newsletter/checklist" style="display:inline-block;padding:12px 18px;border-radius:10px;background:#91efda;color:#090d16;font-weight:600">Open your free journal checklist</a><p>Fill it in, print it or save a PDF.</p>' : '<p>This link has expired or was already used. Request a fresh link if needed.</p>');
 }

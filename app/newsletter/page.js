@@ -33,7 +33,7 @@ export default function NewsletterPage() {
             One trade.<br /><span className="text-[#c6b1ff]">One question.</span>
           </h1>
           <p className="mb-7 mt-6 max-w-md text-base leading-relaxed text-slate-300 sm:text-lg">
-            Each week, get a two-minute exercise to review one decision in your trading journal. Use any journal you like.
+            Confirm your email to get a free, printable trading journal checklist. Each week, get one two-minute exercise you can use in any journal.
           </p>
           <Newsletter standalone />
           <a href="#sample" className="mt-5 inline-block text-sm text-[#91efda] underline underline-offset-4 lg:hidden">Read a sample first ↓</a>
@@ -60,7 +60,7 @@ export default function NewsletterPage() {
             </div>
             <p>Now uncover the result. If it changes how you grade the decision, write down why.</p>
           </div>
-          <p className="mt-6 font-mono text-xs text-[#495769]">Varun · PropLogAI</p>
+          <p className="mt-6 font-mono text-xs text-[#495769]">PropLogAI</p>
           <a href="#subscribe" className="mt-5 inline-block py-2 text-sm font-semibold text-[#443276] underline underline-offset-4 lg:hidden">
             Back to signup ↑
           </a>
