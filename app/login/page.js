@@ -298,8 +298,9 @@ export default function LoginPage() {
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div>
-            <label className="mb-1.5 block font-mono text-xs uppercase tracking-wider text-white/55">Email</label>
+            <label htmlFor="email" className="mb-1.5 block font-mono text-xs uppercase tracking-wider text-white/55">Email</label>
             <input
+              id="email"
               type="email"
               required
               autoComplete="email"
@@ -310,9 +311,10 @@ export default function LoginPage() {
             />
           </div>
           <div>
-            <label className="mb-1.5 block font-mono text-xs uppercase tracking-wider text-white/55">Password</label>
+            <label htmlFor="password" className="mb-1.5 block font-mono text-xs uppercase tracking-wider text-white/55">Password</label>
             <div className="relative">
               <input
+                id="password"
                 type={showPassword ? 'text' : 'password'}
                 required
                 minLength={mode === 'signup' ? 8 : undefined}
@@ -325,8 +327,8 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 transition-colors hover:text-white/60"
-                tabIndex={-1}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute inset-y-0 right-0 grid w-10 place-items-center rounded-r-lg text-white/50 transition-colors hover:text-white/80 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan-300"
               >
                 {showPassword ? <EyeOffIcon /> : <EyeIcon />}
               </button>

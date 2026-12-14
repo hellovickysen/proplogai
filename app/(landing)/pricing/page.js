@@ -65,15 +65,6 @@ export default function PricingPage() {
       <>
     <LandingNav ctaLabel="Start free" pricingHref="#feature-comparison" />
     <div className="min-h-screen bg-[#07070b] text-white">
-      {/* Header */}
-      <div className="border-b border-white/10">
-        <div className="mx-auto max-w-5xl px-4 py-4 flex items-center justify-between">
-          <Link href="/login" className="rounded-lg px-4 py-2 text-sm font-medium text-white/70 border border-white/15 hover:bg-white/5 transition-colors">
-            Sign in
-          </Link>
-        </div>
-      </div>
-
       {/* Hero */}
       <div className="px-4 pt-16 pb-10 text-center">
         <h1 className="font-display text-3xl font-bold sm:text-4xl">
@@ -129,12 +120,12 @@ export default function PricingPage() {
         <div id="feature-comparison" className="mt-16 scroll-mt-6">
           <h2 className="text-center font-display text-xl font-bold mb-8">Feature comparison</h2>
           <div className="rounded-2xl border border-white/10 bg-white/[0.03] overflow-hidden">
-            <table className="w-full text-sm">
+            <table className="w-full table-fixed break-words text-xs sm:table-auto sm:text-sm">
               <thead>
                 <tr className="border-b border-white/10">
-                  <th className="text-left px-6 py-4 text-white/50 font-mono text-xs uppercase tracking-wider">Feature</th>
-                  <th className="text-center px-6 py-4 text-white/50 font-mono text-xs uppercase tracking-wider">Basic</th>
-                  <th className="text-center px-6 py-4 text-violet-300/70 font-mono text-xs uppercase tracking-wider">Elite</th>
+                  <th scope="col" className="w-[44%] px-2 py-4 text-left font-mono text-xs uppercase tracking-wider text-white/50 sm:w-auto sm:px-6">Feature</th>
+                  <th scope="col" className="px-2 py-4 text-center font-mono text-xs uppercase tracking-wider text-white/50 sm:px-6">Basic</th>
+                  <th scope="col" className="px-2 py-4 text-center font-mono text-xs uppercase tracking-wider text-violet-300/70 sm:px-6">Elite</th>
                 </tr>
               </thead>
               <tbody>
@@ -158,9 +149,9 @@ export default function PricingPage() {
                   ['Referral rewards', '✓', '✓'],
                 ].map(([feature, basic, elite], i) => (
                   <tr key={i} className="border-b border-white/5 last:border-0">
-                    <td className="px-6 py-3 text-white/70">{feature}</td>
-                    <td className="px-6 py-3 text-center text-white/50">{basic}</td>
-                    <td className="px-6 py-3 text-center text-white/80">{elite}</td>
+                    <th scope="row" className="px-2 py-3 text-left font-normal text-white/70 sm:px-6">{feature}</th>
+                    <td className="px-2 py-3 text-center text-white/50 sm:px-6">{basic}</td>
+                    <td className="px-2 py-3 text-center text-white/80 sm:px-6">{elite}</td>
                   </tr>
                 ))}
               </tbody>
