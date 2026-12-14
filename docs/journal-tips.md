@@ -4,6 +4,10 @@ This is a separate, off-by-default account preference. The newsletter, requested
 
 ## Requested journal exercises
 
+The dashboard is the onboarding entry point for both email and Google registrations. The journal onboarding migration records its launch time once. From that point, new accounts get dismissible in-app prompts by default. A browser-local visit timestamp supports the return prompt even without email permission. The Profile switch controls dashboard prompts independently of email.
+
+The first verified dashboard visit offers all six email reminders for the active or sole primary account. A single affirmative choice records the six selections and the local time zone. “Maybe later” dismisses the invitation across devices. Neither action changes the newsletter. After a choice, use Settings to manage the exercises. Existing accounts, prior reminder preferences and blocked addresses are excluded from the invitation.
+
 Apply the requested journal reminders migration after the original journal tips migration. It leaves every selection empty. In Settings, readers must choose individual exercises for a verified account. The worker checks the selection before reserving a slot and again before submission. Turning off reminders clears the selection. A newsletter opt-in never enables this service.
 
 Set `JOURNAL_REMINDERS_ENABLED=true`, `JOURNAL_TIPS_ENABLED=true`, `JOURNAL_TIPS_AUDIENCE=opted-in` and `EMAIL_LEDGER_ENABLED=true`. Keep `JOURNAL_TIPS_SEND_ENABLED=false`. Conflicting delivery switches disable both paths. To stop reminders, turn off `JOURNAL_REMINDERS_ENABLED` and deploy. Leave unsubscribe available.

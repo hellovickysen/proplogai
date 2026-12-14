@@ -76,6 +76,54 @@ const sql=name=>require('node:fs').readFileSync('supabase/migrations/'+name+'.sq
   const final=await inspect();
   await db.exec('update journal_tip_preferences set enabled=false');
   assert.equal(await reserve(final),null);
+  for(let i=0;i<2;i++)await db.exec(sql('20261221_journal_onboarding'));
+  const state=id=>one('select journal_onboarding_state($1)',[id]);
+  const hash=require('node:crypto').createHash('sha256').update('signup@example.test').digest('hex');
+  const choose=(id,choice,account=a,zone='Asia/Kolkata',expected=hash)=>
+    one("select journal_onboarding_choose($1,$2,$3,$4,$5)",[id,choice,account,zone,expected]);
+  for(const role of ['anon','authenticated']) {
+    await db.exec('set role '+role);
+    await assert.rejects(state(u),/permission denied/);
+    await assert.rejects(choose(u,'later'),/permission denied/);
+    await assert.rejects(db.exec('select * from journal_onboarding'),/permission denied/);
+    await db.exec('reset role');
+  }
+  assert.equal((await state(u)).newSignup,false);
+  assert.equal(await choose(u,'all-six-v1'),false);
+  const freshId='00000000-0000-4000-8000-000000000003',primary='00000000-0000-4000-8000-000000000004';
+  const laterId='00000000-0000-4000-8000-000000000005';
+  await db.exec(`insert into auth.users values('${freshId}','signup@example.test',null,null,null,now()),
+    ('${laterId}','later@example.test',now(),null,null,now());
+    insert into accounts(id,user_id) values('${primary}','${freshId}');`);
+  assert.equal((await state(freshId)).offer,false);
+  await db.exec(`update auth.users set email_confirmed_at=now() where id='${freshId}';set role service_role`);
+  assert.deepEqual(await state(freshId),{inApp:true,newSignup:true,offer:true});
+  assert.equal(await choose(laterId,'later'),true);
+  assert.equal((await state(laterId)).offer,false);
+  assert.equal((await state(laterId)).inApp,true);
+  assert.equal(await choose(laterId,'all-six-v1'),false);
+  assert.equal(await choose(freshId,'all-six-v1',a),false);
+  assert.equal(await choose(freshId,'all-six-v1',primary,'UTC','wrong'),false);
+  assert.equal(await choose(freshId,'all-six-v1',primary,'Invalid/City'),false);
+  assert.equal(await choose(freshId,'app-off'),true);
+  assert.equal(await one('select count(*)::int from journal_tip_preferences where enabled'),0);
+  assert.deepEqual(await state(freshId),{inApp:false,newSignup:true,offer:true});
+  assert.equal(await choose(freshId,'all-six-v1',primary),true);
+  assert.equal((await state(freshId)).inApp,false);
+  assert.equal(await choose(freshId,'all-six-v1',primary),false);
+  assert.equal(await choose(freshId,'later'),false);
+  assert.equal(await choose(freshId,'app-on'),true);
+  assert.deepEqual(await state(freshId),{inApp:true,newSignup:true,offer:false});
+  assert.deepEqual(await one("select reminder_kinds from journal_tip_preferences where enabled and frequent and zone='Asia/Kolkata'"),
+    ['start','note','coach','help','resume','return']);
+  await db.exec("update journal_tip_preferences set enabled=false,reminder_kinds='{}'");
+  assert.equal(await choose(freshId,'all-six-v1',primary),false);
+  assert.equal(await one('select count(*)::int from journal_tip_preferences where enabled'),0);
+  await db.exec('reset role');
+  assert.equal(await one('select count(*)::int from marketing_contacts'),0);
+  await db.exec(sql('20261221_journal_onboarding'));
+  assert.equal((await state(freshId)).newSignup,true);
+  assert.equal((await state(laterId)).offer,false);
   await db.close();
   console.log('PASS journal tips migration, roles, stale state, cooldowns, opt-out and quota');
 })().catch(e=>{console.error(e.message,e.position,e.where);process.exitCode=1});
