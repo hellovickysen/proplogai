@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {addressHash} from '../lib/email-jobs.mjs';
 import {nextTip,tipMessage} from '../lib/journal-tips.mjs';
 import {journalMoment} from '../lib/journal-moments.mjs';
-import {checkTip,tipsReady} from '../lib/journal-tip-worker.mjs';
+import {checkTip,tipsReady,remindersReady} from '../lib/journal-tip-worker.mjs';
+import {journalReminder} from '../lib/journal-reminders.mjs';
 
 const now=Date.parse('2026-12-13T10:00:00Z');
 const ago=n=>new Date(now-n*86400000).toISOString();
@@ -63,7 +64,8 @@ test('dispatch requires all switches, ledger, provider, address and production',
     assert.equal(await checkTip({},'u',null,off),'disabled');
   }
 });
-function fixture({s=entry,account='A',email='test@example.test',stale=false,optedOut=false}={}) {
+function fixture({s=entry,account='A',email='test@example.test',stale=false,optedOut=false,kinds=[],withdraw=false}={}) {
+  let checks=0;
   const updates=[];
   return {updates,auth:{admin:{getUserById:async()=>({data:{user:{id:'u',email,email_confirmed_at:ago(2)}}})}},
     rpc:async(name,args)=>{
@@ -82,7 +84,7 @@ function fixture({s=entry,account='A',email='test@example.test',stale=false,opte
           if(table==='accounts')return {data:{id:account,name:'Main'}};
           assert.equal(table,'journal_tip_preferences');
           assert.equal(filters.enabled,true);assert.equal(filters.last_seen,s.seen);
-          return {data:optedOut?null:{address_hash:addressHash('test@example.test')}};
+          return {data:optedOut?null:{address_hash:addressHash('test@example.test'),reminder_kinds:withdraw&&checks++>0?[]:kinds}};
         }};
     }};
 }
@@ -100,4 +102,30 @@ test('actual worker rechecks consent, scope, address, quota and send outcomes',a
   },now);
   assert.equal(state,'accepted');assert.deepEqual(db.updates,[{state:'accepted'}]);
   assert.equal(await checkTip(fixture(),'u',access,env,async()=>({ok:false}),now),'review');
+});
+test('requested exercises are separate from campaign delivery and recheck the exact request',async()=>{
+  const service={...env,MARKETING_POSTAL_ADDRESS:'',JOURNAL_REMINDERS_ENABLED:'true',JOURNAL_TIPS_SEND_ENABLED:'false'};
+  assert.equal(tipsReady(service),false);
+  assert.equal(remindersReady(service),true);
+  for (const key of Object.keys(service).filter(k=>k!=='MARKETING_POSTAL_ADDRESS'))
+    assert.equal(remindersReady({...service,[key]:''}),false);
+  const both={...env,JOURNAL_REMINDERS_ENABLED:'true'};
+  assert.equal(tipsReady(both)||remindersReady(both),false);
+  for(const args of [{},{kinds:['start']},{kinds:['note'],withdraw:true},{kinds:['note'],stale:true},{kinds:['note'],optedOut:true}])
+    assert.equal(await checkTip(fixture(args),'u',null,service,()=>assert.fail(),now),'skipped');
+  assert.equal(await checkTip(fixture({kinds:['note']}),'u',null,env,()=>assert.fail(),now),'skipped');
+  for(const [kind,s] of [['note',entry],['start',base],['coach',coach],['resume',away(3)],['return',away(7)],
+      ['help',{...base,joined:ago(9),opted:ago(9),seen:ago(8)}]]){
+    const message=journalReminder(kind,'revision','Alex R');
+    assert.match(message.text,/Hi Alex,/);
+    assert.match(message.text,/Your exercise/);
+    assert.match(message.text,/Stop journal reminders/);
+    assert.doesNotMatch(message.html,/dashboard|upgrade|trial offer|utm_|newsletter|api\/marketing/i);
+    assert.equal(message.headers['List-Unsubscribe-Post'],'List-Unsubscribe=One-Click');
+    let calls=0;
+    const state=await checkTip(fixture({kinds:[kind],s}),'u',null,service,async m=>{
+      calls++;assert.equal(m.html,message.html);return {ok:true};
+    },now);
+    assert.equal(state,'accepted');assert.equal(calls,1);
+  }
 });

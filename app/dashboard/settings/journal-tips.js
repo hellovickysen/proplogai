@@ -6,6 +6,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { addressHash } from '@/lib/email-jobs.mjs';
 import { journalActivity, disableTips } from '@/lib/journal-activity';
 import { tipAccount } from '@/lib/journal-tip-worker.mjs';
+import { validReminderSelection } from '@/lib/journal-reminders.mjs';
 
 export async function recordJournalVisit() {
   if (process.env.JOURNAL_TIPS_ENABLED!=='true') return false;
@@ -28,14 +29,17 @@ export async function journalTipSettings(change) {
   }
   const account=await tipAccount(client,user);
   const hash=addressHash(user.email);
-  if (change?.action==='enable') {
+  const reminders=process.env.JOURNAL_REMINDERS_ENABLED==='true';
+  if (change?.action==='enable'||change?.action==='request-reminders') {
+    if (reminders ? change.action!=='request-reminders'||!validReminderSelection(change.kinds) : change.action!=='enable') return failure;
     if (!account || change.account!==account.id) return {error:'Select one trading account and reload Settings.'};
     const zone=change.zone;
     if (typeof zone!=='string'|| !/^(UTC|[A-Za-z_]+\/[A-Za-z_+0-9/-]+)$/.test(zone)) return failure;
     try { new Intl.DateTimeFormat('en-US',{timeZone:zone}); } catch { return failure; }
     const now=new Date().toISOString();
     const saved=await table().upsert({user_id:uid,enabled:true,account_id:account.id,zone,
-      frequent:change.frequent===true,revision:randomUUID(),address_hash:hash,changed_at:now,
+      reminder_kinds:reminders?change.kinds:[],
+      frequent:reminders?change.kinds.includes('resume'):change.frequent===true,revision:randomUUID(),address_hash:hash,changed_at:now,
       last_seen:now,last_action:null,manual_ids:[],pause_until:null,check_after:now});
     if (saved.error) return failure;
   } else if (change?.action==='pause') {
@@ -43,10 +47,11 @@ export async function journalTipSettings(change) {
       .eq('user_id',uid).eq('enabled',true);
     if (saved.error) return failure;
   }
-  const {data:p,error}=await table().select('enabled,zone,frequent,account_id,address_hash,pause_until')
+  const {data:p,error}=await table().select('enabled,zone,frequent,account_id,address_hash,pause_until,reminder_kinds')
     .eq('user_id',uid).maybeSingle();
   if (error) return {error:'Journal tip preferences are unavailable.'};
   return {enabled:!!p?.enabled,zone:p?.zone,account:account?.id,name:account?.name,frequent:p?.frequent,
-    changed:!!p?.enabled && (p.address_hash!==hash || p.account_id!==account?.id),
+    reminders,kinds:p?.reminder_kinds||[],
+    changed:!!p?.enabled && (p.address_hash!==hash || p.account_id!==account?.id || reminders!==validReminderSelection(p.reminder_kinds)),
     paused:Date.parse(p?.pause_until)>Date.now()};
 }

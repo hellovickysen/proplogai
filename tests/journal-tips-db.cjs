@@ -24,6 +24,9 @@ const sql=name=>require('node:fs').readFileSync('supabase/migrations/'+name+'.sq
     insert into journal_tip_preferences(user_id,account_id,address_hash,zone,last_seen)
       values('${u}','${a}',encode(sha256(convert_to('reader@example.test','UTF8')),'hex'),
       (select name from pg_timezone_names where extract(hour from now() at time zone name)=10 limit 1),now()-interval '2 days');`);
+  for(let i=0;i<2;i++)await db.exec(sql('20261220_requested_journal_reminders'));
+  assert.deepEqual(await one('select reminder_kinds from journal_tip_preferences'),[]);
+  await assert.rejects(db.exec("update journal_tip_preferences set reminder_kinds=array['upsell']"),/constraint/);
   for(const role of ['anon','authenticated']){
     await db.exec('set role '+role);
     for(const query of ['select * from journal_tip_preferences','select * from journal_tip_log',
