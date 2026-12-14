@@ -2,6 +2,7 @@
 
 import { useEffect,useState } from 'react';
 import { journalTipSettings } from '@/app/dashboard/settings/journal-tips';
+import {saveReminderChoice} from '@/app/dashboard/settings/reminder-choice';
 
 const options=[
   ['start','First entry · If I haven’t started after two days'],
@@ -37,9 +38,25 @@ export default function JournalTips() {
     } catch {setStatus('Please try again.');}
     finally {setBusy(false);}
   }
+  async function toggleInApp() {
+    setBusy(true);
+    try{
+      const result=await saveReminderChoice({owner:pref.owner,choice:pref.inApp?'app-off':'app-on'});
+      if(!result.ok)return setStatus(result.error);
+      setPref({...pref,inApp:!pref.inApp});
+      setStatus(pref.inApp?'In-app reminders are off.':'In-app reminders are on.');
+    }catch{setStatus('Unable to save the in-app preference. Please retry.');}
+    finally{setBusy(false);}
+  }
   const button='rounded-lg border border-white/20 px-3 py-2 disabled:opacity-50';
   return <fieldset id="journal-tips" disabled={busy} className="mt-5 border-t border-white/10 pt-4 text-sm">
     <legend className="font-semibold">{pref.reminders?'Personal journal reminders':'Personal journal tips'}</legend>
+    {typeof pref.inApp==='boolean' && <div className="my-3 flex items-center justify-between gap-4 rounded-xl bg-white/5 p-3">
+      <div><p className="font-medium">In-app reminders</p><p className="mt-1 text-xs text-white/70">Show journal prompts on the dashboard. This won’t change email delivery.</p></div>
+      <button type="button" role="switch" aria-label="In-app reminders" aria-checked={pref.inApp}
+        onClick={toggleInApp} className={button+(pref.inApp?' bg-cyan-200 text-slate-950':'')}>{pref.inApp?'On':'Off'}</button>
+    </div>}
+    <h3 className="mt-4 font-medium">Email reminders</h3>
     <p className="my-2 text-white/65">{pref.changed?'Paused after a preference, account or address change. Turn off and re-enable for your current account.':
       pref.paused?'Paused for 30 days. Turn off to stop permanently.':!pref.account?'Choose a single trading account to enable tips.':
       <>Occasional reminders for {pref.name} based on dashboard visits and saved entries. Up to two a week, in the morning ({zone}). We use your last visit and up to five recent manually logged trade IDs. Private notes and results stay in your account.</>}</p>

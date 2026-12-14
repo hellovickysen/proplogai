@@ -50,7 +50,8 @@ export async function journalTipSettings(change) {
   const {data:p,error}=await table().select('enabled,zone,frequent,account_id,address_hash,pause_until,reminder_kinds')
     .eq('user_id',uid).maybeSingle();
   if (error) return {error:'Journal tip preferences are unavailable.'};
-  return {enabled:!!p?.enabled,zone:p?.zone,account:account?.id,name:account?.name,frequent:p?.frequent,
+  const {data:state}=await db.rpc('journal_onboarding_state',{uid});
+  return {owner:uid,inApp:state?.inApp,enabled:!!p?.enabled,zone:p?.zone,account:account?.id,name:account?.name,frequent:p?.frequent,
     reminders,kinds:p?.reminder_kinds||[],
     changed:!!p?.enabled && (p.address_hash!==hash || p.account_id!==account?.id || reminders!==validReminderSelection(p.reminder_kinds)),
     paused:Date.parse(p?.pause_until)>Date.now()};

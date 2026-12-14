@@ -1,4 +1,7 @@
 import JournalMoment from '@/components/dashboard/JournalMoment';
+import ReminderChoice from '@/components/dashboard/ReminderChoice';
+import { readJournalOnboarding } from '@/lib/journal-onboarding';
+import { remindersReady } from '@/lib/journal-tip-worker.mjs';
 import { journalMoment } from '@/lib/journal-moments.mjs';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
@@ -77,7 +80,7 @@ export default async function DashboardPage() {
 
   let tradesQuery = supabase
     .from('trades')
-    .select('id, user_id, account_id, pair, direction, pnl, setup, setup_id, setup_followed, no_setup_reason, timeframe, session, trade_date, closed_at, created_at, entry_price, exit_price, journal_entries(user_id, created_at, emotions, note, screenshot_url, screenshot_urls, confidence)')
+    .select('id, user_id, account_id, pair, direction, pnl, setup, setup_id, setup_followed, no_setup_reason, timeframe, session, trade_date, closed_at, created_at, entry_price, exit_price, journal_entries(user_id, created_at, emotions, note, lesson, screenshot_url, screenshot_urls, confidence)')
     .eq('user_id', user.id);
   tradesQuery = applyAccountFilter(tradesQuery, activeAccountId);
   const { data: trades, error: tradesError } = await tradesQuery
@@ -95,17 +98,26 @@ export default async function DashboardPage() {
     );
   }
 
-  let moment=null;
+  let moment=null,choice=null;
   if (process.env.JOURNAL_TIPS_ENABLED==='true') {
+    const onboarding=await readJournalOnboarding(user.id);
+    const offer=onboarding?.offer && remindersReady(process.env) && user.email!==process.env.ADMIN_EMAIL;
     let journalAccount=activeAccountId;
-    if (!activeAccountId && trades?.length) {
-      const {data:owned}=await supabase.from('accounts').select('id,is_primary')
+    let label=accountName;
+    if (!activeAccountId && (trades?.length || offer)) {
+      const {data:owned}=await supabase.from('accounts').select('id,is_primary,name')
         .eq('user_id',user.id).eq('is_archived',false).limit(2);
-      if (owned?.length===1 && owned[0].is_primary) journalAccount=owned[0].id;
+      if (owned?.length===1 && owned[0].is_primary) {
+        journalAccount=owned[0].id;
+        label=owned[0].name;
+      }
     }
-    if (journalAccount || !trades?.length) moment=journalMoment(trades || [],user.id,journalAccount,user.created_at);
+    if (offer && journalAccount)choice=<ReminderChoice owner={user.id} account={journalAccount} name={label} />;
+    if (onboarding?.inApp && (journalAccount || !trades?.length)) {
+      moment=journalMoment(trades || [],user.id,journalAccount,user.created_at,Date.now(),onboarding.newSignup);
+    }
   }
-  const prompt=moment && <JournalMoment key={moment.kind} moment={moment} owner={user.id} />;
+  const prompt=<>{choice}{moment && <JournalMoment key={moment.kind} moment={moment} owner={user.id} showSettings={!choice} />}</>;
 
   // Enrich trades with journal data from the joined relation
   const list = (trades || []).map((t) => {

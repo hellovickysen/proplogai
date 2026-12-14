@@ -1,4 +1,5 @@
 import JournalVisit from '@/components/dashboard/JournalVisit';
+import {readJournalOnboarding} from '@/lib/journal-onboarding';
 import { redirect } from 'next/navigation';
 import { cookies } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
@@ -64,6 +65,7 @@ export default async function DashboardShell({ children }) {
     accountsData,
     activeAccountIdData,
     todayAccountStats,
+    onboarding,
   ] = await Promise.all([
     supabase
       .from('user_preferences')
@@ -87,6 +89,7 @@ export default async function DashboardShell({ children }) {
     getAccounts(supabase, user.id),
     getActiveAccountId(supabase, user.id),
     getAccountStats(supabase, user.id, today),
+    readJournalOnboarding(user.id),
     queueAccountWelcome(user, createAdminClient),
   ]);
 
@@ -231,7 +234,7 @@ export default async function DashboardShell({ children }) {
             </div>
           </div>
         </SmartHeader>
-        <main className="flex-1">{process.env.JOURNAL_TIPS_ENABLED==='true' && <JournalVisit />}<SubscriptionBanner subscription={subscription} planAccess={planAccess} /><AccountScopeGate accounts={accounts} activeAccountId={activeAccountId}>{children}</AccountScopeGate></main>
+        <main className="flex-1">{process.env.JOURNAL_TIPS_ENABLED==='true' && <JournalVisit key={user.id} owner={user.id} inApp={!!onboarding?.inApp} newSignup={!!onboarding?.newSignup} />}<SubscriptionBanner subscription={subscription} planAccess={planAccess} /><AccountScopeGate accounts={accounts} activeAccountId={activeAccountId}>{children}</AccountScopeGate></main>
         <RiskFooter />
       </div>
       <PwaInstallPrompt userId={user.id} />

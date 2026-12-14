@@ -7,6 +7,15 @@ import {checkTip,tipsReady,remindersReady} from '../lib/journal-tip-worker.mjs';
 import {journalReminder} from '../lib/journal-reminders.mjs';
 
 const now=Date.parse('2026-12-13T10:00:00Z');
+test('new-signup dashboard exercises require no email choice and respect account scope',()=>{
+  const one={user_id:'u',account_id:'A',id:'one',journal_entries:[]};
+  const choose=t=>journalMoment(t,'u','A',new Date(now-8*86400000).toISOString(),now,true);
+  assert.equal(choose([]).kind,'help');
+  assert.equal(choose([one]).kind,'missing');
+  assert.equal(choose([{...one,account_id:'B'}]),null);
+  assert.equal(choose(Array(5).fill(one)).kind,'review');
+  assert.equal(choose([{...one,journal_entries:[{user_id:'u',lesson:'done'}]}]),null);
+});
 const ago=n=>new Date(now-n*86400000).toISOString();
 const base={history:false,joined:ago(3),opted:ago(3),seen:ago(2),manual:0,done:[],account:'A',revision:'revision'};
 const entry={...base,history:true,trades:1,fresh:1,manual:1,missing:1,recent:ago(1.5),action:ago(1.5),seen:ago(1)};
