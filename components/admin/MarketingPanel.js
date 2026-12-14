@@ -14,6 +14,43 @@ function Choice({label,options,value,onChange}) {
   return <label className="block text-sm text-white/70">{label}<select className={control} value={value}
     onChange={e=>onChange(e.target.value)}>{Object.entries(options).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>;
 }
+function Insights({rows,busy,change}) {
+  const [selected,setSelected]=useState('');
+  const [issue,setIssue]=useState('');
+  const [action,setAction]=useState('');
+  const readers=rows.filter(c=>c.newsletter);
+  const c=readers.find(r=>r.id===selected);
+  const n=c?.newsletter;
+  const prior=n?.reports[Number(issue)-1];
+  function save(e){
+    e.preventDefault();
+    const f=new FormData(e.currentTarget);
+    const time=key=>f.get(key)?new Date(f.get(key)).toISOString():null;
+    change('report-issue',{id:c.id,revision:c.revision,issue:Number(issue),action:action||null,
+      delivered:time('delivered'),at:time('at')});
+  }
+  return <section className={card+' space-y-4'}>
+    <h2 className="font-semibold">Weekly Trading Insights</h2>
+    <p className="text-sm text-white/70">Issues are due seven days after the welcome or last recorded delivery. Review Kit reports before recording a delivery. Count verified content clicks and replies only. Ignore opens and automated clicks.</p>
+    <div className="grid grid-cols-2 gap-2 md:grid-cols-4">{[1,2,3,4].map(i=>
+      <div className="rounded-lg bg-white/5 p-3 text-sm" key={i}>Issue {i} due · <strong>{readers.filter(r=>r.newsletter.issue===i).length}</strong></div>)}</div>
+    <p className="text-sm text-cyan-200">{[...new Set(readers.map(r=>r.newsletter.label))].map(label=>
+      label+' · '+readers.filter(r=>r.newsletter.label===label).length).join('   /   ')||'No newsletter records available.'}</p>
+    <Choice label="Reader" value={selected} onChange={v=>{setSelected(v);setIssue('');setAction('');}}
+      options={{'':'Select a reader',...Object.fromEntries(readers.map(r=>[r.id,r.email+' · '+r.newsletter.label+(r.newsletter.issue?' · Issue '+r.newsletter.issue+' due':'')]))}}/>
+    {n?.tags.length>0 && <form onSubmit={save} className="space-y-3 text-sm">
+      {n.reports.map(r=><p key={r.issue}>Issue {r.issue} · {new Date(r.delivered).toLocaleString()} · {r.action||'Delivered'}</p>)}
+      <Choice label="Reviewed issue" value={issue} onChange={v=>{setIssue(v);setAction('');}}
+        options={{'':'Select an issue',...Object.fromEntries([1,2,3,4].filter(i=>n.issue===i||n.reports[i-1]&&n.reports[i-1].action!=='reply').map(i=>[i,'Issue '+i]))}}/>
+      {issue && <div key={issue} className="space-y-3">
+        {!prior && <label>Delivered in local time<input className={control} type="datetime-local" step="1" name="delivered" required/></label>}
+        <Choice label="Reviewed response" value={action} onChange={setAction} options={{'':prior?'Choose a response':'Delivery only',...(prior?.action?{}:{content_click:'Content click'}),reply:'Reply'}}/>
+        {action && <label>Response in local time<input className={control} type="datetime-local" step="1" name="at" required/></label>}
+        <button className={primary} disabled={busy||Boolean(prior&&!action)}>Save reviewed report</button>
+      </div>}
+    </form>}
+  </section>;
+}
 function Preview({draft}) {
   return <article className="break-words rounded-xl bg-[#101522] p-6 text-sm leading-6 text-slate-200">
     <strong className="text-teal-300">PropLogAI</strong>
@@ -54,6 +91,7 @@ export default function MarketingPanel({data}) {
       }
       if (action==='test') {setNotice('Confirmation submitted. Check the test inbox.');return;}
       if (action==='refund') {setNotice('Refund notice queued. No payment was changed.');router.refresh();return;}
+      if (action==='report-issue') {setNotice('Report saved. Kit tags update on the next sync.');router.refresh();return;}
       navigate('Campaigns');setNotice(action==='draft'?'Draft saved. No emails sent.':'Campaign updated.');
       setDraft(empty);router.refresh();
     } catch { setNotice('Update failed. Refresh before retrying.'); }
@@ -82,9 +120,10 @@ export default function MarketingPanel({data}) {
       ['Subscribed',active.length],['Opted out or blocked',rows.length-active.length],
       ['Scheduled',jobs.filter(j=>j.state==='scheduled').length],['Monthly contacts reserved',used+' / 1,000']
     ].map(([label,n])=><div className={card} key={label}><p className="text-xs text-white/60">{label}</p><p className="mt-2 text-2xl font-semibold tabular-nums">{n}</p></div>)}</div>
-    <div className="flex flex-wrap items-center gap-2">{['Campaigns','Subscribers','Segments','Journeys','Compose'].map(t=>
+    <div className="flex flex-wrap items-center gap-2">{['Campaigns','Subscribers','Segments','Insights','Journeys','Compose'].map(t=>
       <button key={t} className={tab===t?primary:button} onClick={()=>navigate(t)}>{t}</button>)}
       <span className="ml-auto text-xs text-white/60">Signup {signup?'on':'off'} · {enabled?'Dispatch configured':'Drafts only'}</span></div>
+    {tab==='Insights' && <Insights key={JSON.stringify(rows.map(r=>r.newsletter?.reports))} rows={rows} change={change} busy={busy}/>}
     {data.health && <details className={card}>
       <summary className="cursor-pointer font-semibold">Service email delivery · {data.health.deliveries} delivered in 24 hours</summary>
       <p className="mt-3 text-sm text-white/75">App reservations · {data.health.attempts_day} / 95 in 24 hours · {data.health.attempts_month} / 2,900 in 31 days</p>
