@@ -124,8 +124,8 @@ export default function PricingPage() {
               <thead>
                 <tr className="border-b border-white/10">
                   <th scope="col" className="w-[44%] px-2 py-4 text-left font-mono text-xs uppercase tracking-wider text-white/50 sm:w-auto sm:px-6">Feature</th>
-                  <th scope="col" className="px-2 py-4 text-center font-mono text-xs uppercase tracking-wider text-white/50 sm:px-6">Basic</th>
-                  <th scope="col" className="px-2 py-4 text-center font-mono text-xs uppercase tracking-wider text-violet-300/70 sm:px-6">Elite</th>
+                  <th scope="col" className="px-1 py-4 text-center font-mono text-xs uppercase tracking-wider text-white/50 sm:px-6">Basic</th>
+                  <th scope="col" className="px-1 py-4 text-center font-mono text-xs uppercase tracking-wider text-violet-300/70 sm:px-6">Elite</th>
                 </tr>
               </thead>
               <tbody>
@@ -138,7 +138,7 @@ export default function PricingPage() {
                   ['AI trade analyses', '3/month', '100/month'],
                   ['AI coach reviews', '1/month', '4/month'],
                   ['Calendar insights', '—', '✓'],
-                  ['Screenshots/trade', '1', '10'],
+                  ['Screenshots per trade', '1', '10'],
                   ['Custom setups', '3', 'Unlimited'],
                   ['Trophy uploads', '5', 'Unlimited'],
                   ['CSV export', '—', '✓'],
@@ -150,8 +150,8 @@ export default function PricingPage() {
                 ].map(([feature, basic, elite], i) => (
                   <tr key={i} className="border-b border-white/5 last:border-0">
                     <th scope="row" className="px-2 py-3 text-left font-normal text-white/70 sm:px-6">{feature}</th>
-                    <td className="px-2 py-3 text-center text-white/50 sm:px-6">{basic}</td>
-                    <td className="px-2 py-3 text-center text-white/80 sm:px-6">{elite}</td>
+                    <td className="px-1 py-3 text-center text-white/50 sm:px-6">{basic}</td>
+                    <td className="px-1 py-3 text-center text-white/80 sm:px-6">{elite}</td>
                   </tr>
                 ))}
               </tbody>
