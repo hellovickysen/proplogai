@@ -6,7 +6,7 @@ import { recentRuleHistory } from '@/lib/rulebook-history.mjs';
 const primaryLimits = [
   ['daily_loss_limit', 'Daily loss limit'],
   ['maximum_trades_per_day', 'Trades per day'],
-  ['maximum_lot_contract_size', 'Max position size'],
+  ['maximum_lot_contract_size', 'Max position size per trade'],
 ];
 const secondaryLimits = [
   ['risk_per_trade', 'Risk per trade'],

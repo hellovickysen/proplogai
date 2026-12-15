@@ -2194,7 +2194,9 @@ export default function AIAnalyticsMockup() {
   }, []);
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/ai-analytics/local-data", { cache: "no-store" })
+    const tourId = new URLSearchParams(window.location.search).get("demo");
+    const query = tourId ? "?tour=7&demo=" + encodeURIComponent(tourId) : "";
+    fetch("/api/ai-analytics/local-data" + query, { cache: "no-store" })
       .then(async (response) => {
         const payload = await response.json();
         if (!response.ok) throw new Error(payload.error || "Unable to load account analytics.");

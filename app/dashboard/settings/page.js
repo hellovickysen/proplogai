@@ -1,3 +1,4 @@
+import { GuideSlot } from '@/components/onboarding/WorkspaceTour';
 import StudioSurface from '@/components/layout/StudioSurface';
 import { createClient } from '@/lib/supabase/server';
 import SettingsTabs from '@/components/settings/SettingsTabs';
@@ -79,6 +80,7 @@ export default async function SettingsPage({ searchParams }) {
         <p className="text-sm text-white/55 mt-1">Profile, public sharing, journal preferences, and billing.</p>
       </header>
 
+      <GuideSlot />
       <SettingsTabs
         user={user}
         prefs={prefs}

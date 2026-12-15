@@ -1,3 +1,5 @@
+import { GuideSlot } from '@/components/onboarding/WorkspaceTour';
+import { headers } from 'next/headers';
 import JournalMoment from '@/components/dashboard/JournalMoment';
 import ReminderChoice from '@/components/dashboard/ReminderChoice';
 import { readJournalOnboarding } from '@/lib/journal-onboarding';
@@ -70,6 +72,7 @@ function Stat({ label, value, tone }) {
 }
 
 export default async function DashboardPage() {
+  const demo = headers().has('x-workspace-demo');
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
@@ -99,7 +102,7 @@ export default async function DashboardPage() {
   }
 
   let moment=null,choice=null;
-  if (process.env.JOURNAL_TIPS_ENABLED==='true') {
+  if (!demo && process.env.JOURNAL_TIPS_ENABLED==='true') {
     const onboarding=await readJournalOnboarding(user.id);
     const offer=onboarding?.offer && remindersReady(process.env) && user.email!==process.env.ADMIN_EMAIL;
     let journalAccount=activeAccountId;
@@ -196,7 +199,7 @@ export default async function DashboardPage() {
 
   // ── Notify on newly unlocked achievements ──
   const earnedAchievements = achievements.filter(a => a.earned);
-  if (earnedAchievements.length > 0) {
+  if (!demo && earnedAchievements.length > 0) {
     try {
       const { data: existingNotifs } = await supabase
         .from('notifications')
@@ -230,18 +233,6 @@ export default async function DashboardPage() {
   const expenseNet = totalPayout - totalExpense;
   const hasExpenseData = (expenseRows && expenseRows.length > 0) || (payoutRows && payoutRows.length > 0);
 
-  if (list.length === 0 && !activeAccountId) {
-    return <div className="ws-page ws-dashboard">
-      <ReferralCapture />
-      <header className="ws-hero">
-        <WorkspaceParticles />
-        <div className="ws-hero-copy"><h1>Dashboard</h1><p className="ws-today">Your journal is ready for its first trade.</p></div>
-        <Link href="/dashboard/trades/new" className="ws-primary">Log your first trade</Link>
-      </header>
-      {prompt}
-    </div>;
-  }
-
   const recent = list.slice(0, 6);
 
   const today = getTradingDate(); // UTC midnight = 5:30 AM IST trading day boundary
@@ -270,7 +261,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="ws-page ws-dashboard">
-      <ReferralCapture />
+      {!demo && <ReferralCapture />}
       <header className="ws-hero">
         <WorkspaceParticles />
         <div className="ws-hero-copy">
@@ -292,12 +283,13 @@ export default async function DashboardPage() {
         </div>
       </header>
 
+      <GuideSlot />
       {prompt}
       <dl className="ws-metrics" aria-label="Account performance">
         <Stat label="Net P&amp;L" value={fmtMoney(s.net)} tone={pnlResult(s.net).text} />
         <Stat label="Win rate" value={s.winRate.toFixed(0) + '%'} />
-        <Stat label="Profit factor" value={s.profitFactor === null ? '—' : s.profitFactor.toFixed(2)} />
-        <Stat label="Expectancy" value={s.n > 0 ? fmtMoney(s.net / s.n) : '—'} tone={pnlResult(s.n > 0 ? s.net / s.n : null).text} />
+        <Stat label="Profit factor" value={s.n === 0 ? '0.00' : s.profitFactor === null ? '—' : s.profitFactor.toFixed(2)} />
+        <Stat label="Expectancy" value={fmtMoney(s.n > 0 ? s.net / s.n : 0)} tone={pnlResult(s.n > 0 ? s.net / s.n : null).text} />
         <Stat label="Trades" value={String(s.n)} />
       </dl>
 
@@ -325,7 +317,7 @@ export default async function DashboardPage() {
           </div>
 
           {/* Expense Summary */}
-          {hasExpenseData && (
+          {(hasExpenseData || s.n === 0) && (
             <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -378,7 +370,7 @@ export default async function DashboardPage() {
       {/* Daily Coaching Card */}
       {list.length >= 5 && <div className="mb-4"><DailyCoachingCard persona={persona} report={coach} /></div>}
 
-      <BetaNotice />
+      {!demo && <BetaNotice />}
     </div>
   );
 }
