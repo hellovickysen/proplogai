@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import dynamic from 'next/dynamic';
 
 const ShareModal = dynamic(() => import('@/components/share/ShareModal'), {
@@ -38,15 +39,23 @@ export default function DashboardShareMenu({ dailyData, totalData, hasTodayTrade
   }
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="relative" onKeyDown={(event) => {
+      if (event.key === 'Escape' && open) {
+        setOpen(false);
+        ref.current?.querySelector('button')?.focus();
+      }
+    }}>
       <button
-        onClick={() => setOpen(o => !o)}
-        className="flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-white/60 hover:text-white transition-colors"
+        type="button"
+        onClick={() => setOpen(current => !current)}
+        aria-label="Share P&L"
+        aria-expanded={open}
+        title="Share P&L"
+        className="ws-icon-action rounded-[10px] border border-white/15 bg-white/5 text-white/75 transition-colors hover:bg-white/10 hover:text-white"
       >
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8M16 6l-4-4-4 4M12 2v13" />
         </svg>
-        Share
       </button>
 
       {/* Backdrop blur */}
@@ -57,7 +66,7 @@ export default function DashboardShareMenu({ dailyData, totalData, hasTodayTrade
       {/* Dropdown */}
       {open && (
         <div
-          className="absolute right-0 top-full mt-2 w-56 rounded-2xl py-2 z-[999]"
+          className="absolute left-0 top-full z-[999] mt-2 w-56 rounded-2xl py-2 sm:left-auto sm:right-0"
           style={{
             background: 'rgba(18, 18, 26, 0.95)',
             border: '1px solid rgba(167, 139, 250, 0.25)',
@@ -106,7 +115,10 @@ export default function DashboardShareMenu({ dailyData, totalData, hasTodayTrade
       )}
 
       {/* Share Modal */}
-      {modalType && <ShareModal type={modalType} data={modalData} onClose={() => { setModalType(null); setModalData(null); }} />}
+      {modalType && createPortal(
+        <ShareModal type={modalType} data={modalData} onClose={() => { setModalType(null); setModalData(null); }} />,
+        document.body
+      )}
     </div>
   );
 }

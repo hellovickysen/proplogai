@@ -56,6 +56,15 @@
 .studio-journal #trade-form :where(input[type=checkbox],input[type=radio]) { min-height: auto; }
 .studio-journal .studio-back { display: inline-grid; place-items: center; flex-shrink: 0; color: var(--studio-mint); border: 1px solid var(--studio-line); background: #112231; }
 .studio-journal .studio-back:hover { border-color: var(--studio-mint); }
+.studio-journal .studio-trade-action {
+  display: inline-grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px;
+  border: 1px solid var(--studio-line); border-radius: 10px; color: #d0dcea;
+  background: #162231; transition: background-color .15s, color .15s, border-color .15s;
+}
+.studio-journal .studio-trade-action:hover { background: #202f42; color: #f2f8ff; border-color: #5b718b; }
+.studio-journal .studio-trade-action[aria-pressed='true'] { background: #133440; color: #a7f4e5; border-color: #43808b; }
+.studio-journal .studio-delete-trade { background: #2a1c28; color: #fda4af; border-color: #634052; }
+.studio-journal .studio-delete-trade:hover { background: #3e2230; color: #fecdd3; border-color: #aa5870; }
 .studio-tools > .min-h-screen, .studio-marketing > .min-h-screen, .studio-reading > .min-h-screen,
 .studio-share > .min-h-screen, .studio-partner > .min-h-screen { background: transparent !important; }
 .studio-marketing .studio-field, .studio-reading .studio-field, .studio-public-tools .studio-field { top: 69px; }

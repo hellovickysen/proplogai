@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import WorkspaceParticles from '@/components/dashboard/WorkspaceParticles';
+import CoachHero from './CoachHero';
 import QuickLogModal from '@/components/trades/QuickLogModal';
 import { generateCoachReport } from '@/app/dashboard/coach/actions';
 import { MIN_REVIEW_TRADES } from '@/lib/coach-review.mjs';
@@ -12,7 +12,6 @@ import OverviewTab from './OverviewTab';
 import TradeAnalysisTab from './TradeAnalysisTab';
 import MonthlyReviewTab from './MonthlyReviewTab';
 import InsightsTab from './InsightsTab';
-import './coach.css';
 
 export default function PropolCoachHub({
   reports, analyses, tradeCount, persona, streaks, sessions, coachUsed, coachLimit, analysisUsed, analysisLimit,
@@ -78,13 +77,7 @@ export default function PropolCoachHub({
   }
 
   return <div className="ws-page coach-page">
-    <header className="ws-hero coach-hero">
-      <WorkspaceParticles />
-      <div><p className="ws-account"><i aria-hidden="true" /> Across all accounts</p>
-        <h1>Propol <span>AI Coach</span></h1>
-        <p className="coach-intro">A review of your trading habits and one focus for your next session.</p>
-      </div>
-    </header>
+    <CoachHero />
     {children}
     <CoachTabs active={tab} onChange={changeTab} interactive={interactive} />
     {error && <p className="coach-error" role="alert">{error}</p>}
