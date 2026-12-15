@@ -150,6 +150,7 @@ export default function CalendarTradeList({ trades }) {
   }
 
   function toggle(id) {
+    if (expandedId !== id) window.dispatchEvent(new CustomEvent('workspace-task-complete', { detail: 'calendar' }));
     setExpandedId((prev) => (prev === id ? null : id));
   }
 

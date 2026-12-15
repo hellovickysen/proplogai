@@ -162,7 +162,10 @@ export default function EquityChart({ data }) {
     return () => { svg.removeEventListener('mousemove', onM); svg.removeEventListener('touchmove', onT); svg.removeEventListener('mouseleave', off); svg.removeEventListener('touchend', off); if (raf.current) cancelAnimationFrame(raf.current); };
   });
 
-  if (!ok) return <div className="flex h-[200px] items-center justify-center text-sm text-white/55">Log at least two trades to see your equity curve.</div>;
+  if (!ok) return <section aria-label="P&L Performance">
+    <h2 className="font-display text-base font-semibold">P&amp;L Performance</h2>
+    <div className="flex h-[200px] items-center justify-center text-center text-sm text-white/55">Log at least two trades to see your equity curve.</div>
+  </section>;
 
   const labelCount = Math.min(data.length, 7, Math.max(2, Math.floor(CW / 70) + 1));
   const labelIndices = Array.from({ length: labelCount }, (_, i) =>

@@ -28,6 +28,10 @@ export default function ShareModal({ type, data, onClose }) {
     return 'proplogai-' + type + '-' + dateStr + '-' + ratio.replace(':', 'x') + '.png';
   }, [ratio, type, data]);
 
+  const exported = useCallback(() => {
+    if (type === 'daily' || type === 'total') window.dispatchEvent(new CustomEvent('workspace-task-complete', { detail: 'share' }));
+  }, [type]);
+
   const download = useCallback(async () => {
     if (!canvas) return;
     setDownloading(true);
@@ -36,11 +40,12 @@ export default function ShareModal({ type, data, onClose }) {
       link.download = getFilename();
       link.href = canvas.toDataURL('image/png');
       link.click();
+      exported();
     } catch (e) {
       console.error('Download failed:', e);
     }
     setDownloading(false);
-  }, [getFilename, canvas]);
+  }, [getFilename, canvas, exported]);
 
   const share = useCallback(async () => {
     if (!canvas) return;
@@ -57,17 +62,19 @@ export default function ShareModal({ type, data, onClose }) {
             ? 'Today\'s P&L: ' + fmtMoney(data.pnl)
             : (data.pair || 'Trade') + ' P&L: ' + fmtMoney(data.pnl),
         });
+        exported();
       } else {
         const link = document.createElement('a');
         link.download = getFilename();
         link.href = canvas.toDataURL('image/png');
         link.click();
+        exported();
       }
     } catch (e) {
       if (e.name !== 'AbortError') console.error('Share failed:', e);
     }
     setSharing(false);
-  }, [getFilename, type, data, canvas]);
+  }, [getFilename, type, data, canvas, exported]);
 
   const isStory = ratio === '9:16';
   const isSquare = ratio === '1:1';

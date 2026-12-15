@@ -582,6 +582,7 @@ export default function TradeForm({ mode = 'create', tradeId = null, initial = n
       <div className="space-y-6">
         <form
           id="trade-form"
+          data-walk-panel="trade"
           onSubmit={onSubmit}
           onChange={onDirtyChange ? () => onDirtyChange(true) : undefined}
           onClick={onDirtyChange ? (event) => {

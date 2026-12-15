@@ -24,14 +24,14 @@ const NAV = [
 
 
 
-export default function Sidebar({ email = '', fullName = '', avatarUrl = '', planAccess = null, credits = null, isAdmin = false, adminNotifCount = 0 }) {
+export default function Sidebar({ startExpanded = false, email = '', fullName = '', avatarUrl = '', planAccess = null, credits = null, isAdmin = false, adminNotifCount = 0 }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [collapsed, setCollapsed] = useState(true);
+  const [collapsed, setCollapsed] = useState(!startExpanded);
 
   useEffect(() => {
     const saved = localStorage.getItem('sidebar_collapsed');
-    if (saved === 'false') setCollapsed(false);
+    if (saved !== null) setCollapsed(saved !== 'false');
   }, []);
 
   function toggleCollapsed() {

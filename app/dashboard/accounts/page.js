@@ -8,7 +8,7 @@ import BlurGate from '@/components/ui/BlurGate';
 
 export const dynamic = 'force-dynamic';
 
-export default async function AccountsPage() {
+export default async function AccountsPage({searchParams}) {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect('/login');
@@ -59,6 +59,7 @@ export default async function AccountsPage() {
 
       <BlurGate feature="multi_account" access={planAccess}>
         <AccountManager
+          initiallyCreating={Boolean(searchParams?.demo) && searchParams?.form === 'new'}
           accounts={accounts}
           archivedAccounts={archivedAccounts || []}
           stats={accountStats}

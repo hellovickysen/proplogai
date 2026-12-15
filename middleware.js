@@ -1,3 +1,4 @@
+import { demoCookie, demoPath } from './lib/onboarding/session.mjs';
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse } from 'next/server';
 
@@ -22,6 +23,18 @@ export async function middleware(request) {
   const host = (request.headers.get('host') || '').toLowerCase();
   const partner = isPartnerHost(host);
   const pathname = request.nextUrl.pathname;
+
+  request.headers.delete('x-workspace-demo');
+  const params = request.nextUrl.searchParams;
+  const analytics = pathname === '/api/ai-analytics/local-data';
+  const tour = !partner && (pathname.startsWith('/dashboard') || analytics) && params.has('demo');
+  const demo = params.get('demo');
+  if (tour) {
+    if (request.method !== 'GET') return new NextResponse(null,{status:403});
+    if (demoPath(pathname,params.get('tour')) && /^[a-f0-9-]{36}$/.test(demo || '')) request.headers.set('x-workspace-demo',demo);
+    else if (analytics) return new NextResponse(null,{status:410});
+    else return NextResponse.redirect(new URL('/dashboard', request.url));
+  }
 
   // Decide the effective (internal) path once, so auth checks use the real target.
   let effectivePath = pathname;
@@ -83,12 +96,17 @@ export async function middleware(request) {
       data: { session },
     } = await supabase.auth.getSession();
 
+    if (tour && !request.cookies.get(demoCookie)?.value.startsWith(demo + '.')) {
+      if (analytics) return new NextResponse(null,{status:410});
+      return NextResponse.redirect(new URL('/dashboard', request.url));
+    }
     if (!session && isProtectedRoute) {
       const url = request.nextUrl.clone();
       url.pathname = '/login'; // on partner host this rewrites to /partner/login
       return NextResponse.redirect(url);
     }
   } catch (error) {
+    if (tour && analytics) return new NextResponse(null,{status:410});
     if (isProtectedRoute) {
       const url = request.nextUrl.clone();
       url.pathname = '/login';

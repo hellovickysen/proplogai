@@ -106,8 +106,8 @@ export default async function CalendarPage({ searchParams }) {
     return (
       <StudioSurface kind="journal">
         <div className="p-6 mx-auto">
-        <header className="studio-mast flex flex-wrap items-baseline justify-between gap-2"><h1>Calendar</h1><p className="studio-period">{MONTHS_SHORT[month]} {year} · {monthTrades.length} trade{monthTrades.length === 1 ? '' : 's'}</p></header>
-        <div className="flex flex-col items-center justify-center py-20 text-center">
+        <header data-walk="calendar" className="studio-mast flex flex-wrap items-baseline justify-between gap-2"><h1>Calendar</h1><p className="studio-period">{MONTHS_SHORT[month]} {year} · {monthTrades.length} trade{monthTrades.length === 1 ? '' : 's'}</p></header>
+        <div data-walk-panel="calendar" className="flex flex-col items-center justify-center py-20 text-center">
           <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-10">
             <div className="text-5xl mb-4 opacity-40">
               <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="mx-auto text-white/30">
@@ -205,7 +205,7 @@ export default async function CalendarPage({ searchParams }) {
   return (
     <StudioSurface kind="journal">
       <div className="p-6 mx-auto">
-      <header className="studio-mast flex flex-wrap items-baseline justify-between gap-2"><h1>Calendar</h1><p className="studio-period">{MONTHS_SHORT[month]} {year} · {monthTrades.length} trade{monthTrades.length === 1 ? '' : 's'}</p></header>
+      <header data-walk="calendar" className="studio-mast flex flex-wrap items-baseline justify-between gap-2"><h1>Calendar</h1><p className="studio-period">{MONTHS_SHORT[month]} {year} · {monthTrades.length} trade{monthTrades.length === 1 ? '' : 's'}</p></header>
 
       {/* Calendar Insights — blurred for Basic users */}
       {monthTrades.length > 0 && (
@@ -214,7 +214,7 @@ export default async function CalendarPage({ searchParams }) {
         </BlurGate>
       )}
 
-      <div className="rounded-2xl border border-white/10 bg-[#12121a] overflow-hidden">
+      <div data-walk-panel="calendar" className="rounded-2xl border border-white/10 bg-[#12121a] overflow-hidden">
         {/* Month navigation in the calendar card header */}
         <CalendarNavigation
           prevHref={`/dashboard/calendar?month=${prevParam}`}
