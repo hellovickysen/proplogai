@@ -12,8 +12,12 @@ export default function useCardPreview(cardRef, format) {
       try {
         const { default: capture } = await import('html2canvas');
         await document.fonts?.ready;
-        if (!current || !cardRef.current) return;
-        const canvas = await capture(cardRef.current, {
+        const card = cardRef.current;
+        if (!current || !card) return;
+        const images = card.querySelectorAll('[data-share-art], [data-share-logo]');
+        await Promise.all(Array.from(images, image => image.decode()));
+        if (!current) return;
+        const canvas = await capture(card, {
           scale: 3, useCORS: true, backgroundColor: '#0b1422', logging: false,
         });
         if (current) setResult({ format, attempt, canvas, url: canvas.toDataURL('image/png') });

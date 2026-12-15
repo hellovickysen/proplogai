@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client';
 import { processImageFile } from '@/lib/imageUtils';
 import { useToast } from '@/components/ui/Toast';
 import ScreenshotGallery from '@/components/ui/ScreenshotGallery';
+import ConfidenceMeter from '@/components/trades/ConfidenceMeter';
 
 export default function JournalInlineEdit({ tradeId, journal, userId, prefs, screenshots: initialScreenshots = [], editTradeHref = '', startInEditMode = false, hideButtons = false, onDirtyChange, onPreviewChange, skipRefresh = false }) {
   const router = useRouter();
@@ -310,18 +311,7 @@ export default function JournalInlineEdit({ tradeId, journal, userId, prefs, scr
               </div>
             )}
 
-            {/* Confidence */}
-            {confidence > 0 && (
-              <div className="flex items-center gap-2 mb-4">
-                <span className="font-mono text-xs uppercase tracking-wider text-white/40">Confidence</span>
-                <div className="flex gap-0.5">
-                  {[1, 2, 3, 4, 5].map(n => (
-                    <div key={n} className={`w-5 h-2 rounded-full ${n <= confidence ? 'bg-violet-400' : 'bg-white/10'}`} />
-                  ))}
-                </div>
-                <span className="text-xs text-white/40">{confidence}/5</span>
-              </div>
-            )}
+            <ConfidenceMeter value={confidence} />
 
             {/* Note */}
             {note && (

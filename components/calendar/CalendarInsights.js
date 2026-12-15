@@ -6,24 +6,28 @@ import { num, fmtMoney, pnlResult, pnlTones } from '@/lib/stats';
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const SHORT_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
+const metricCard = 'relative min-w-0 rounded-2xl border border-white/10 bg-white/[0.03] p-2.5 min-[480px]:max-sm:min-h-24 min-[480px]:max-sm:p-3 sm:p-5';
+const metricValue = 'mt-1 break-words font-display text-lg/6 font-bold min-[480px]:max-sm:text-xl/7 sm:mt-2 sm:text-2xl';
+
 /* ─── Tooltip ──────────────────────────────────────────────── */
 
 function Tooltip({ text }) {
   const [show, setShow] = useState(false);
   return (
-    <span className="relative ml-1 inline-block">
+    <span className="ml-1 inline-block shrink-0 sm:relative">
       <button
         type="button"
-        onMouseEnter={() => setShow(true)}
-        onMouseLeave={() => setShow(false)}
+        onPointerEnter={(event) => { if (event.pointerType === 'mouse') setShow(true); }}
+        onPointerLeave={(event) => { if (event.pointerType === 'mouse') setShow(false); }}
         onClick={() => setShow((s) => !s)}
         className="grid h-4 w-4 place-items-center rounded-full border border-white/15 text-[11px] text-white/30 hover:text-white/50"
         aria-label="Info"
+        aria-expanded={show}
       >
         i
       </button>
       {show && (
-        <span className="absolute bottom-full left-1/2 z-20 mb-2 w-52 -translate-x-1/2 rounded-lg border border-white/10 bg-[#12121a] px-3 py-2 text-xs leading-relaxed text-white/60 shadow-xl">
+        <span className="absolute inset-x-0 bottom-full z-20 mb-2 rounded-lg border border-white/10 bg-[#12121a] px-3 py-2 text-xs leading-relaxed text-white/60 shadow-xl sm:inset-x-auto sm:left-1/2 sm:w-52 sm:-translate-x-1/2">
           {text}
         </span>
       )}
@@ -58,7 +62,7 @@ function TradeWinGauge({ wins, losses, breakeven, total, winPct }) {
 
   return (
     <div className="flex flex-col items-center">
-      <div className="relative">
+      <div className="relative shrink-0">
         <svg width="150" height="85" viewBox="0 0 150 85">
           {/* Background arc (dark) */}
           <path
@@ -120,8 +124,8 @@ function TradeWinGauge({ wins, losses, breakeven, total, winPct }) {
           { label: 'Losses', count: losses, tone: pnlTones.loss },
         ].map(({ label, count, tone }) => (
           <div key={label} className="flex flex-col items-center gap-1.5">
-            <dt className="order-2 text-[10px] text-slate-400">{label}</dt>
-            <dd className={'grid h-9 w-9 place-items-center rounded-full border font-mono text-sm font-bold ' + tone.surface + ' ' + tone.text}>{count}</dd>
+            <dt className="order-2 whitespace-nowrap text-[10px] text-slate-400">{label}</dt>
+            <dd className={'grid h-9 min-w-9 place-items-center rounded-full border px-1 font-mono text-sm font-bold ' + tone.surface + ' ' + tone.text}>{count}</dd>
           </div>
         ))}
       </dl>
@@ -396,14 +400,14 @@ export default function CalendarInsights({ monthTrades, allTrades }) {
       customRender: true,
     },
     {
-      label: 'Day Streak',
-      tooltip: data.isAllTime ? 'Best ever consecutive winning days and worst losing streak across all time.' : 'Current consecutive winning or losing trading days this month.',
+      label: 'Day Streaks',
+      tooltip: 'Longest runs of winning and losing trading days in this view. A break-even trading day resets the streak.',
       customRender: true,
     },
   ];
 
   return (
-    <div className="mb-6">
+    <div>
       {/* Toggle */}
       <div className="mb-3 flex items-center justify-end gap-1">
         <span className="mr-1 font-mono text-[10px] uppercase tracking-wider text-white/35">View</span>
@@ -418,10 +422,10 @@ export default function CalendarInsights({ monthTrades, allTrades }) {
         ))}
       </div>
 
-      {/* Row 1-2: Win Rate gauge + 6 cards */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      {/* Win rate and trading patterns */}
+      <div className="grid grid-cols-2 gap-2 min-[480px]:max-sm:grid-cols-3 sm:gap-3 xl:grid-cols-4">
         {/* Win Rate gauge — spans 2 rows on desktop */}
-        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:row-span-2 flex flex-col items-center justify-center">
+        <div className="relative col-span-2 flex flex-col items-center justify-center rounded-2xl border border-white/10 bg-white/[0.03] p-5 min-[480px]:max-sm:col-span-3 sm:col-span-1 sm:row-span-2">
           <div className="flex w-full items-center">
             <span className="font-mono text-xs uppercase tracking-wider text-white/55">Win Rate</span>
             <Tooltip text="Win rate breakdown: wins, breakeven (P&L = 0), and losses" />
@@ -437,18 +441,17 @@ export default function CalendarInsights({ monthTrades, allTrades }) {
           </div>
         </div>
 
-        {/* 6 regular cards filling columns 2-4, rows 1-2 */}
         {cards.map((card) => (
-          <div key={card.label} className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+          <div key={card.label} className={metricCard}>
             <div className="flex items-center">
-              <span className="font-mono text-xs uppercase tracking-wider text-white/55">{card.label}</span>
+              <span className="font-mono text-[10px]/tight uppercase tracking-wider text-white/55 sm:text-xs">{card.label}</span>
               <Tooltip text={card.tooltip} />
             </div>
-            <div className={`mt-2 font-display text-2xl font-bold ${card.valueColor || 'text-white'}`}>
+            <div className={metricValue + ' ' + (card.valueColor || 'text-white')}>
               {card.value}
             </div>
             {card.sub && (
-              <div className={`mt-1 font-mono text-sm ${card.subColor || 'text-white/45'}`}>
+              <div className={`mt-0.5 break-words font-mono text-xs/4 sm:mt-1 sm:text-sm ${card.subColor || 'text-white/45'}`}>
                 {card.sub}{card.subSuffix && <span className="text-white/30">{card.subSuffix}</span>}
               </div>
             )}
@@ -456,64 +459,51 @@ export default function CalendarInsights({ monthTrades, allTrades }) {
         ))}
       </div>
 
-      {/* Row 3: Performance metrics */}
-      <div className="mt-3 grid grid-cols-2 gap-3 xl:grid-cols-4">
+      {/* Performance metrics */}
+      <div className="mt-2 grid grid-cols-2 gap-2 min-[480px]:max-sm:grid-cols-3 sm:mt-3 sm:gap-3 xl:grid-cols-4">
         {bottomCards.map((card) => (
-          <div key={card.label} className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+          <div key={card.label} className={metricCard + (card.label === 'Day Streaks' ? ' col-span-2 min-[480px]:max-sm:col-span-3 sm:col-span-1' : '')}>
             <div className="flex items-center">
-              <span className="font-mono text-xs uppercase tracking-wider text-white/55">{card.label}</span>
+              <span className="font-mono text-[10px]/tight uppercase tracking-wider text-white/55 sm:text-xs">{card.label}</span>
               <Tooltip text={card.tooltip} />
             </div>
 
             {card.label === 'Avg Win / Loss' ? (
-              <div className="mt-2 space-y-1">
-                <div className={'font-display text-lg font-bold ' + pnlResult(data.avgWin).text}>{fmtCompact(data.avgWin)}</div>
-                <div className={'font-display text-lg font-bold ' + pnlResult(-data.avgLoss).text}>{fmtCompact(-data.avgLoss)}</div>
+              <div className="mt-1 space-y-0.5 sm:mt-2 sm:space-y-1">
+                <div className={'break-words font-display text-base font-bold min-[480px]:max-sm:text-lg/6 sm:text-lg ' + pnlResult(data.avgWin).text}>{fmtCompact(data.avgWin)}</div>
+                <div className={'break-words font-display text-base font-bold min-[480px]:max-sm:text-lg/6 sm:text-lg ' + pnlResult(-data.avgLoss).text}>{fmtCompact(-data.avgLoss)}</div>
               </div>
-            ) : card.label === 'Day Streak' ? (
-              <div className="mt-2">
-                {data.isAllTime ? (
-                  <>
-                    {/* All-Time: show best ever streaks as main values */}
-                    <div className="flex items-baseline gap-2">
-                      <span className="font-display text-2xl font-bold text-emerald-400">{data.maxWinStreak}</span>
-                      <span className="text-sm text-white/40">best win streak</span>
+            ) : card.label === 'Day Streaks' ? (
+              <>
+                <dl className="mt-2 grid grid-cols-2 divide-x divide-white/10">
+                  {[
+                    { label: 'Longest win streak', days: data.maxWinStreak, color: 'text-emerald-400' },
+                    { label: 'Longest loss streak', days: data.maxLossStreak, color: 'text-rose-400' },
+                  ].map(({ label, days, color }) => (
+                    <div key={label} className="min-w-0 pr-2 last:pl-3 last:pr-0">
+                      <dt className="text-[11px] font-medium leading-tight text-slate-300">{label}</dt>
+                      <dd className={'mt-1 font-display text-xl font-bold leading-tight ' + color}>
+                        {days} {days === 1 ? 'day' : 'days'}
+                      </dd>
                     </div>
-                    <div className="mt-1 flex items-baseline gap-2">
-                      <span className="font-display text-2xl font-bold text-rose-400">{data.maxLossStreak}</span>
-                      <span className="text-sm text-white/40">worst loss streak</span>
-                    </div>
-                    {data.currentStreak > 0 && (
-                      <div className="mt-2 font-mono text-xs text-white/45">
-                        Current: {data.currentStreak} day{data.currentStreak !== 1 ? 's' : ''} {data.streakType === 'win' ? '🟢' : '🔴'} {data.streakType}
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <>
-                    {/* Month: show current streak as main value */}
-                    <div className="font-display text-2xl font-bold text-white">
-                      {data.currentStreak} day{data.currentStreak !== 1 ? 's' : ''}{' '}
-                      {data.currentStreak > 0 && '🔥'}
-                    </div>
-                    <div className="mt-1 flex items-center gap-2">
-                      <span className="rounded-md bg-emerald-500/20 px-2 py-0.5 font-mono text-xs font-bold text-emerald-400">
-                        {data.maxWinStreak}W
-                      </span>
-                      <span className="rounded-md bg-rose-500/20 px-2 py-0.5 font-mono text-xs font-bold text-rose-400">
-                        {data.maxLossStreak}L
-                      </span>
-                    </div>
-                  </>
-                )}
-              </div>
+                  ))}
+                </dl>
+                <p className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 border-t border-white/10 pt-2 text-xs/4 text-white/55">
+                  <span>Current streak</span>
+                  <strong className="font-medium text-slate-200">
+                    {data.currentStreak > 0
+                      ? data.currentStreak + (data.streakType === 'win' ? ' winning ' : ' losing ') + (data.currentStreak === 1 ? 'day' : 'days')
+                      : 'None'}
+                  </strong>
+                </p>
+              </>
             ) : (
               <>
-                <div className={`mt-2 font-display text-2xl font-bold ${card.valueColor || 'text-white'}`}>
+                <div className={metricValue + ' ' + (card.valueColor || 'text-white')}>
                   {card.value}
                 </div>
                 {card.sub && (
-                  <div className="mt-1 font-mono text-sm text-white/45">{card.sub}</div>
+                  <div className="mt-0.5 break-words font-mono text-xs/4 sm:mt-1 sm:text-sm text-white/45">{card.sub}</div>
                 )}
               </>
             )}

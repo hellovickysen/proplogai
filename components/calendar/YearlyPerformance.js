@@ -1,5 +1,21 @@
 import { num, fmtCalendarPnl, pnlResult } from '@/lib/stats';
 
+function PerformanceCell({ pnl = 0, count = 0, total = false }) {
+  const color = total ? 'border-cyan-400/15 bg-cyan-400/[0.05]' : count > 0 ? 'border-white/10 bg-white/[0.03]' : 'border-transparent';
+  return (
+    <td className="px-0.5 py-4 text-center">
+      <div className={'flex min-h-16 flex-col items-center justify-center rounded-xl border px-1 py-2 ' + color}>
+        <span className={'whitespace-nowrap font-mono text-sm font-bold ' + (count > 0 ? pnlResult(pnl).text : 'text-white/15')}>
+          {count > 0 ? fmtCalendarPnl(pnl) : '–'}
+        </span>
+        <span className="mt-1 whitespace-nowrap font-mono text-[11px] text-white/30">
+          {count > 0 ? count + (count === 1 ? ' trade' : ' trades') : '\u00a0'}
+        </span>
+      </div>
+    </td>
+  );
+}
+
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /**
@@ -36,7 +52,7 @@ export default function YearlyPerformance({ trades }) {
         </div>
 
         <div className="overflow-x-auto px-4 pb-5">
-          <table className="w-full border-collapse table-fixed">
+          <table className="w-full min-w-[980px] table-fixed border-collapse">
             <thead>
               <tr>
                 <th className="px-4 py-3 text-left font-mono text-xs uppercase tracking-wider text-white/30 w-16" />
@@ -67,31 +83,10 @@ export default function YearlyPerformance({ trades }) {
                     <td className="px-4 py-4 font-mono text-sm font-bold text-white/50">
                       {year}
                     </td>
-                    {Array.from({ length: 12 }, (_, m) => {
-                      const cell = row[m];
-                      return (
-                        <td key={m} className="py-4 text-center">
-                          <div className={`flex flex-col items-center rounded-xl px-3 py-2.5 ${cell ? 'border border-white/8 bg-white/[0.03]' : ''}`}>
-                            <span className={`font-mono text-sm font-bold ${cell ? pnlResult(cell.pnl).text : 'text-white/15'}`}>
-                              {cell ? fmtCalendarPnl(cell.pnl) : '-'}
-                            </span>
-                            <span className="font-mono text-[11px] text-white/30 mt-1">
-                              {cell ? `${cell.count} trade${cell.count !== 1 ? 's' : ''}` : ' '}
-                            </span>
-                          </div>
-                        </td>
-                      );
-                    })}
-                    <td className="px-4 py-4 text-center">
-                      <div className="inline-flex flex-col items-center rounded-xl border border-cyan-400/15 bg-cyan-400/[0.05] px-4 py-2.5 min-w-[84px]">
-                        <span className={`font-mono text-sm font-bold ${pnlResult(ytdPnl).text}`}>
-                          {fmtCalendarPnl(ytdPnl)}
-                        </span>
-                        <span className="font-mono text-[11px] text-white/30 mt-1">
-                          {ytdCount} trade{ytdCount !== 1 ? 's' : ''}
-                        </span>
-                      </div>
-                    </td>
+                    {MONTHS.map((month, index) => (
+                      <PerformanceCell key={month} pnl={row[index]?.pnl} count={row[index]?.count} />
+                    ))}
+                    <PerformanceCell pnl={ytdPnl} count={ytdCount} total />
                   </tr>
                 );
               })}

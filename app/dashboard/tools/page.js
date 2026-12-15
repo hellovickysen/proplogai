@@ -7,16 +7,15 @@ const TOOLS = [
   {
     title: 'Prop Test Pass Probability',
     subtitle:
-      'Find out your realistic probability of passing a prop firm challenge based on your real trading data',
+      'Estimate challenge pass odds from your trades.',
     icon: '🎯',
     href: '/dashboard/tools/probability-analyzer',
     color: 'linear-gradient(120deg, #a78bfa, #22d3ee)',
-    tag: 'Free',
   },
   {
     title: 'Consistency Calculator',
     subtitle:
-      'Check if your largest winning trade satisfies the consistency rule before requesting a payout',
+      'Check if your best trade meets the payout rule.',
     icon: '📐',
     href: '/dashboard/tools/consistency-calculator',
     color: 'linear-gradient(120deg, #a78bfa, #22d3ee)',
@@ -37,9 +36,9 @@ export default function ToolsPage() {
           </p>
         </header>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid max-w-[664px] grid-cols-2 gap-3 sm:gap-4">
           {TOOLS.map((tool) => (
-            <ToolCard key={tool.href} {...tool} />
+            <ToolCard key={tool.href} {...tool} square />
           ))}
         </div>
       </div>

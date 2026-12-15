@@ -228,10 +228,10 @@ export default async function DashboardShell({ children }) {
             <AccountSwitcher accounts={accounts} activeAccountId={activeAccountId} todayStats={todayAccountStats} planAccess={planAccess} />
           </div>
           <LazySearchBar planAccess={planAccess} />
-          <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
-            <LiveClock />
+          <div className="ws-header-tools flex shrink-0 items-center gap-2 sm:gap-3">
+            <LiveClock className="ws-header-clock flex" />
             {!demo && <NotificationBell initialCount={notifCount} excludeTypes={ADMIN_NOTIF_TYPES} />}
-            <div className="flex sm:hidden items-center gap-1 rounded-lg border border-white/10 bg-white/[0.03] px-2 py-1 min-h-[36px]">
+            <div className="col-start-2 flex min-h-9 items-center justify-self-end gap-1 rounded-lg border border-white/10 bg-white/[0.03] px-2 py-1 sm:hidden">
               <span className={'font-mono text-xs font-semibold ' + tone}>{fmtMoney(todayPnl)}</span>
             </div>
             <div className="hidden sm:block">
