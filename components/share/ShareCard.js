@@ -76,13 +76,6 @@ const ShareCard = forwardRef(function ShareCard({ type, data, quote, design }, r
 
       {cleanQuote && <p className={styles.quote}>“{cleanQuote}”</p>}
 
-      {(data.entry_price != null || data.exit_price != null) && (
-        <dl className={styles.prices}>
-          {data.entry_price != null && <div><dt>Entry</dt><dd>{String(data.entry_price)}</dd></div>}
-          {data.exit_price != null && <div><dt>Exit</dt><dd>{String(data.exit_price)}</dd></div>}
-        </dl>
-      )}
-
       <footer className={styles.footer}>proplogai.com</footer>
     </div>
   );
