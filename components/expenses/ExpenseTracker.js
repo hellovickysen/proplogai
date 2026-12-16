@@ -2,7 +2,7 @@
 
 import { fmtMoney, pnlResult } from '@/lib/stats';
 import { PURCHASE_LABELS, recentPropActivity } from '@/lib/prop-expense-activity.mjs';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { createExpense, updateExpense, deleteExpense, createPayout, updatePayout, deletePayout, renameFirm } from '@/app/dashboard/prop-expenses/actions';
 import { createTrophy } from '@/app/dashboard/trophies/actions';
@@ -137,17 +137,32 @@ function FirmNameInput({ value, onChange, existingFirms, placeholder, disabled }
 /* ─── Modal Overlay ──────────────────────────────────────────── */
 
 function Modal({ open, onClose, title, children }) {
+  const dialogRef = useRef(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.open) dialog.showModal();
+  }, [open]);
+
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
-      <div className="mx-4 w-full max-w-lg rounded-2xl border border-white/10 bg-[#0e0e18] p-4 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-        <div className="mb-5 flex items-center justify-between">
-          <h2 className="font-display text-lg font-bold">{title}</h2>
-          <button onClick={onClose} className="grid h-10 w-10 place-items-center rounded-lg border border-white/10 bg-white/5 text-white/60 hover:text-white">&#10005;</button>
+    <dialog
+      ref={dialogRef}
+      data-prop-expense-dialog
+      aria-label={title}
+      className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none bg-transparent p-0 text-inherit backdrop:bg-transparent"
+      onCancel={(event) => { event.preventDefault(); onClose(); }}
+    >
+      <div className="absolute inset-0 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
+        <div className="mx-4 w-full max-w-lg rounded-2xl border border-white/10 bg-[#0e0e18] p-4 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+          <div className="mb-5 flex items-center justify-between">
+            <h2 className="font-display text-lg font-bold">{title}</h2>
+            <button type="button" aria-label="Close dialog" onClick={onClose} className="grid h-10 w-10 place-items-center rounded-lg border border-white/10 bg-white/5 text-white/60 hover:text-white">&#10005;</button>
+          </div>
+          {children}
         </div>
-        {children}
       </div>
-    </div>
+    </dialog>
   );
 }
 
