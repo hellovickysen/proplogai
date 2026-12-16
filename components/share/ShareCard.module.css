@@ -4,7 +4,6 @@
   --accent-glow: #b9c8e332;
   --result-top: 114px;
   --quote-top: 354px;
-  --price-top: 393px;
   position: relative;
   width: 480px;
   height: 480px;
@@ -27,7 +26,6 @@
 .card[data-layout='top'] {
   --result-top: 198px;
   --quote-top: 324px;
-  --price-top: 370px;
 }
 
 .card[data-layout='bottom'] {
@@ -158,40 +156,6 @@
   letter-spacing: .07em;
   line-height: 1.4;
   text-shadow: 0 1px 6px #031121;
-}
-
-.prices {
-  position: absolute;
-  top: var(--price-top);
-  right: 26px;
-  left: 26px;
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin: 0;
-}
-
-.prices div {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  padding: 3px 8px;
-  border: 1px solid #b5c9df38;
-  border-radius: 5px;
-  background: #031121dd;
-}
-
-.prices dt {
-  color: #bacbdf;
-  font-size: 8px;
-  letter-spacing: .07em;
-  text-transform: uppercase;
-}
-
-.prices dd {
-  margin: 0;
-  color: #edf3ff;
-  font: 600 10px/1.4 var(--font-jetbrains-mono), monospace;
 }
 
 .footer {
