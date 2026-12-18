@@ -6,6 +6,7 @@
 # production
 /build
 # misc
+/.redwick-local/
 .DS_Store
 *.pem
 # debug
