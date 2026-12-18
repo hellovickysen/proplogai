@@ -30,4 +30,8 @@ Run node --test tests/redwick-email.test.mjs tests/redwick-postgres.test.mjs. In
 
 ## Evidence
 
-The cumulative series in app/redwick/history.json uses 450 paired trades from the Hybrid V1.7 export (1.csv), 3 December 2025 through 3 December 2026. Signed exit minus entry prices multiplied by ten give pips. The totals match Hybrid-V1.7-full-review.html. Replays combine fills from selected winning trades 1 and 118 with separate one-minute FTMO candles for 3 December 2025 and 16 March 2026, offset by 3 hours 30 minutes and 2 hours 30 minutes respectively to IST. They are reconstructions, not TradingView screenshots. Check redistribution rights for the candle data and recheck the delivered script against the export before publishing.
+The GoldPulse V1 preview uses the supplied V4.3.29 New York report and its OANDA TradingView workbook (1.xlsx). Filter on the originating session date, inclusive from 1 January 2025 through 17 December 2026. For the cumulative curve, start at zero and sum the 194 paired trades in order. Use 2026 alone for monthly results and all risk metrics, with a fresh high-water mark at the start of the year.
+
+The history.json trades contain [session date, signed hundredths of a pip, adverse excursion in hundredths of a pip, is buy]. Each $0.10 price move is one pip. Use signed entry/exit price differences instead of rounded cash P&L. For adverse excursion use the larger of the reported adverse move converted to pips and the realized loss. The intraday estimate compares equity including that excursion to the highest prior session close. February has no trades. December is partial.
+
+The two selected winning replays use OANDA fills on 24 March and 8 May 2026 over one-minute FTMO reference candles (server time plus 150 minutes to IST). Verify data redistribution rights and recheck the final TradingView script against the export before publishing.

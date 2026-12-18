@@ -30,8 +30,10 @@ test('welcome hides pricing, launch includes the unique code, opt-out and valida
       assert.match(body,/Past results do not guarantee future results\./);
       assert.match(body,/Varun/);
       assert.match(body,/XAUUSD/);
-      assert.match(body,/450 trades · 191 wins · 259 losses/);
-      assert.doesNotMatch(body,/bundle|payout|course|saas|elite|vicky|community|mentoring|trial|Hybrid|19,999/i);
+      assert.match(body,/138 trades · 72 wins · 66 losses/);
+      assert.match(body,/6,610\.64/);
+      assert.match(body,/New York/i);
+      assert.doesNotMatch(body,/Asian|11,814|bundle|payout|course|saas|elite|vicky|community|mentoring|trial|Hybrid|19,999/i);
     }
   }
   assert.match(welcome.html,/redwick#replays/);

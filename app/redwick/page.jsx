@@ -1,5 +1,8 @@
 import { paymentPage } from '@/lib/redwick/automation.mjs';
 import { name, disclaimer, backtest } from '@/lib/redwick/product.mjs';
+import { performance } from '@/lib/redwick/performance.mjs';
+import EquityCurve from './EquityCurve';
+import perf from './performance.module.css';
 import MonthlyResults from './MonthlyResults';
 import Image from 'next/image';
 import Countdown from './Countdown';
@@ -9,7 +12,7 @@ import historyData from './history.json';
 import s from './redwick.module.css';
 
 const title = name + ' | XAUUSD Indicator for TradingView';
-const description = 'RedWick GoldPulse V1 helps prop firm traders compare XAUUSD setups with their risk limits. Replay Asian and New York sessions and review 450 simulated trades.';
+const description = 'RedWick GoldPulse V1 helps prop firm traders compare XAUUSD setups with their risk limits. Review the 2026 New York backtest and the equity curve since January 2025.';
 export const metadata = {
   title, description, alternates: { canonical: '/redwick' },
   openGraph: { title, description, url: '/redwick', type: 'website' },
@@ -17,9 +20,9 @@ export const metadata = {
 };
 
 const questions = [
-  ['Where can I use GoldPulse V1?', 'GoldPulse is a TradingView indicator for XAUUSD (gold against the US dollar). It focuses on the Asian and New York sessions. Replay times on this page are in Indian Standard Time.'],
+  ['Where can I use GoldPulse V1?', 'GoldPulse is a TradingView indicator for XAUUSD (gold against the US dollar). It focuses on the New York session. Replay times on this page are in Indian Standard Time.'],
   ['Does it place trades or track my prop firm limits?', 'No. GoldPulse marks setups on your chart. You choose whether to enter, set your position size and place your orders. Check your firm’s rules and remaining loss allowance separately.'],
-  ['How should I read the backtest?', 'The chart adds up pips from closed trades. Maximum closed drawdown is the largest drop from a previous peak in that total. It excludes open losses, which your firm may count toward its limits.'],
+  ['How should I read the backtest?', 'The monthly and risk figures cover 2026 through 17 December. The equity curve starts in January 2025. End-of-day (EOD) drawdown compares session closes. The intraday estimate also includes open losses, so the two figures can differ.'],
   ['What happens when I join the waitlist?', 'You’ll receive a welcome email from Varun and a personal discount link when GoldPulse launches. Joining is free. You can unsubscribe at any time.', 'waitlist'],
 ];
 
@@ -41,7 +44,7 @@ function TraderGuide() {
     <h2>Does this trade fit <em>your risk limit?</em></h2>
     <p>Whether you’re in an evaluation or trading a funded account, GoldPulse shows the price levels. You decide whether the trade fits your firm’s rules.</p>
     <ol>
-      <li><h3>Choose your session</h3><p>Focus on the Asian or New York session. Wait for a marked setup during the hours you planned to trade.</p></li>
+      <li><h3>Plan your session</h3><p>Follow XAUUSD during the New York session. Wait for a marked setup during the hours you planned to trade.</p></li>
       <li><h3>Measure the risk</h3><p>Use the distance from entry to stop to estimate the loss at your position size. Allow for spread, fees and slippage.</p></li>
       <li><h3>Check your remaining limit</h3><p>If you have $80 left before your daily limit and the trade risks $100, the setup exceeds your limit. Check open losses and overall drawdown too.</p></li>
     </ol>
@@ -49,27 +52,33 @@ function TraderGuide() {
 }
 
 function Performance() {
-  const { curve } = historyData;
-  const min = Math.min(...curve), max = Math.max(...curve);
-  const path = curve.map((value,i)=> (i?'L':'M')+(i*2)+' '+(220-200*(value-min)/(max-min)).toFixed(1)).join('');
+  const r=performance(historyData.trades);
+  const pips=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const risks=[
+    ['Max EOD drawdown',r.eod,'Largest decline from a previous peak, measured at New York session closes.'],
+    ['Est. intraday drawdown',r.intraday,'Includes floating losses measured from the highest prior session close.'],
+    ['Max floating loss',r.floating,'Largest adverse move on a single trade, including its final loss.'],
+    ['Max daily loss',r.worstDay,'Largest net loss across all trades in one New York session.']
+  ];
   return <section className={s.section} id="performance">
-    <div className={s.label}>GoldPulse V1 · 12-month backtest · {backtest.trades} trades</div>
-    <h2><em>11 profitable months</em> in a row</h2>
-    <p>Asian and New York sessions combined · {backtest.period}</p>
-    <MonthlyResults months={historyData.months}/>
-    <small className={s.context}>Every full month from January to November 2026 finished positive. Both partial Decembers (*) finished negative.</small>
+    <div className={s.label}>New York session · Simulated backtest</div>
+    <h2><em>{backtest.net} net pips</em> in 2026</h2>
+    <p>XAUUSD · {backtest.period}</p>
     <div className={s.report}>
-      <div className={s.stats}>{[[backtest.net,'Net pips'],[backtest.profitFactor,'Profit factor'],[backtest.winRate,'Win rate'],[backtest.drawdown,'Max closed drawdown (pips)']].map(([v,k])=><div key={k}><small>{k}</small><strong>{v}</strong></div>)}</div>
-      <svg viewBox="0 0 900 240" role="img" aria-label="Cumulative backtest pips by closed trade, from zero to 11,814.63">
-        <defs><linearGradient id="area" x2="0" y2="1"><stop stopColor="#f1bc61" stopOpacity=".27"/><stop offset="1" stopColor="#f1bc61" stopOpacity="0"/></linearGradient></defs>
-        {[20,70,120,170,220].map(y=><path key={y} d={`M0 ${y}H900`} stroke="#ffffff17"/>)}
-        <path d={path+'V240H0Z'} fill="url(#area)"/><path d={path} fill="none" stroke="#f7c677" strokeWidth="2.2"/>
-      </svg>
-      <div className={s.axis}><span>Trade 1</span><span>Cumulative pips by trade</span><span>Trade 450</span></div>
-      <div className={s.sides}><span>Buy trades <b>+4,250.39 pips</b></span><span>Sell trades <b>+7,564.24 pips</b></span></div>
-      <p>{backtest.wins} wins and {backtest.losses} losses. The longest losing streak was 7 trades. The strategy was selected using this backtest. The simulation assumes zero commission and counts a $0.10 move in gold as one pip. Live prices, costs and fills can differ.</p>
+      <div className={s.stats}>{[[backtest.winRate,'Win rate'],[backtest.profitFactor,'Profit factor'],[backtest.trades,'Trades'],[backtest.wins+' / '+backtest.losses,'Wins / losses']].map(([v,k])=>
+        <div key={k}><small>{k}</small><strong>{v}</strong></div>)}</div>
+      <MonthlyResults months={r.months}/>
+      <div className={s.sides}><span>58 buys <b>+{pips(r.buy)} pips</b></span><span>80 sells <b>+{pips(r.sell)} pips</b></span></div>
+      <h3 className={perf.riskTitle}>Drawdown and streaks <span>2026 only</span></h3>
+      <dl className={perf.risks}>{risks.map(([label,value,detail])=>
+        <div key={label}><dt>{label}</dt><dd>{pips(value)} <span>pips</span></dd><dd>{detail}</dd></div>)}</dl>
+      <div className={perf.streaks}><span>Longest winning streak <b>{r.winStreak} trades</b></span>
+        <span>Longest losing streak <b>{r.lossStreak} trades</b></span></div>
+      <p>Drawdown starts from zero on 1 January 2026. The intraday estimate uses each trade’s reported adverse excursion. Actual floating losses can differ.</p>
       <strong className={s.warning}>{disclaimer}</strong>
     </div>
+    <EquityCurve points={r.curve}/>
+    <p className={perf.source}>Source · V4.3.29 New York backtest on OANDA XAUUSD. One pip represents a $0.10 move in gold. The simulation assumes zero commission and slippage. Live prices and execution can differ.</p>
   </section>;
 }
 
@@ -100,17 +109,17 @@ export default function Redwick() {
         </div>
         <div className={s.label}>TradingView indicator &nbsp; / &nbsp; XAUUSD only</div>
         <h1>RedWick <em>GoldPulse V1</em></h1>
-        <p><strong>Built for prop firm traders.</strong> See the entry, stop-loss and target for Asian and New York gold setups. Check the risk against your daily loss limit before you trade.</p>
+        <p><strong>Built for prop firm traders.</strong> See the entry, stop-loss and target for New York gold setups. Check the risk against your daily loss limit before you trade.</p>
         <a className={s.guideLink} href="#traders">How to assess a setup <span aria-hidden="true">↓</span></a>
-        <a className={s.highlight} href="#performance"><b>{backtest.net} net pips</b><span>{backtest.trades} trades · Simulated backtest ↓</span></a>
-        <small className={s.caution}>{disclaimer}</small>
+        <a className={s.highlight} href="#performance"><b>{backtest.net} net pips</b><span>2026* · {backtest.trades} New York trades ↓</span></a>
+        <small className={s.caution}>*Simulated through 17 Dec 2026. {disclaimer}</small>
         {live ? <Access live={live} url={url}/> : <Waitlist/>}
       </section>
       <div className={s.showcase} id="replays">
         <div>
-          <Chart/>
+          <Chart examples={historyData.examples}/>
           <div className={s.caption}>
-            <div><b>Two selected winning trades</b><p>Replay an Asian buy and a New York sell. The full backtest includes all 259 losses.</p></div>
+            <div><b>Two selected winning trades</b><p>Replay a New York buy and sell. The 2026 backtest includes all 66 losses.</p></div>
             <a href="#performance">View backtest ↓</a>
           </div>
         </div>

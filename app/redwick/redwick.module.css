@@ -16,8 +16,8 @@
 }
 .wrap {width:min(1180px,91%);margin:auto}
 .page header {background:#08090be8;border-bottom:1px solid var(--line)}
-.page header .wrap,.identity,.brand,.page nav,.bar,.bar strong,.controls,.caption,.axis,.final,.final>div,.page footer,.page footer div,.page summary {display:flex;align-items:center}
-.page header .wrap,.bar,.controls,.caption,.axis,.final,.page footer {justify-content:space-between}
+.page header .wrap,.identity,.brand,.page nav,.bar,.bar strong,.controls,.caption,.final,.final>div,.page footer,.page footer div,.page summary {display:flex;align-items:center}
+.page header .wrap,.bar,.controls,.caption,.final,.page footer {justify-content:space-between}
 .page header .wrap {height:74px}
 .brand {font-weight:700;font-size:23px;letter-spacing:-1px;gap:6px}
 .brand img {border-radius:50%}
@@ -72,8 +72,7 @@
 .stats {display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .stats strong {display:block;font-size:30px;letter-spacing:-.04em}
 .stats div:first-child strong {color:#45e1b0}
-.report svg {width:100%;display:block;margin-top:20px}
-.axis,.report p {font-size:12px;color:var(--sub)}
+.report p {font-size:12px;color:var(--sub)}
 .report p {margin-top:24px;border-top:1px solid var(--line);padding-top:20px;line-height:1.8}
 .split {display:grid;grid-template-columns:4fr 5fr;gap:9%}
 .split p {font-size:15px;line-height:1.85}
@@ -131,7 +130,7 @@
   .section>p,.split p,.page summary {font-size:14px}
   .report {padding:16px}
   .stats strong {font-size:22px}
-  .stats small,.axis {font-size:10px}
+  .stats small {font-size:10px}
   .page footer div {gap:10px;font-size:12px}
 }
 @media(max-width:375px) {
@@ -185,12 +184,10 @@
 .highlight:hover {border-color:var(--accent)}
 .guide h2 em,.section h2 em {font-style:normal;color:var(--accent)}
 
-.section .context {display:block;font-size:13px}
 .sides {display:flex;gap:14px 40px;flex-wrap:wrap;margin-top:24px;font-size:14px;color:var(--sub)}
 .sides b {display:inline-block;margin-left:6px;font-weight:600;color:#45e1b0}
 @media(max-width:560px) {
 
-.section .context {font-size:12px}
   .sides {font-size:12px;gap:8px}
   .stats>div {display:flex;flex-direction:column;justify-content:space-between}
 }
@@ -198,32 +195,17 @@
 .comparison {display:flex;background:#0d0f14;padding:10px 18px 0;gap:18px}
 .comparison button {color:var(--sub);font-size:12px;padding:4px 0 7px;border-bottom:2px solid transparent}
 .comparison button[aria-pressed=true] {border-color:var(--accent);color:var(--accent)}
-.monthly {max-width:780px;margin:32px auto 12px}
-.readout {display:flex;justify-content:space-between;align-items:center;font-size:14px}
-.readout b {font-variant-numeric:tabular-nums;color:#45e1b0;margin-left:8px}
-.columns {display:flex;margin-top:12px}
-.columns button {flex:1;min-width:0;font-size:12px;padding:5px 0;color:var(--sub);border-radius:5px}
-.columns button[aria-pressed=true] {color:var(--accent);background:#f6c57413}
-.columns span {display:block;position:relative;height:125px;margin-bottom:7px;background:linear-gradient(transparent 93%,#ffffff36 93%,#ffffff36 94%,transparent 94%)}
-.columns i {position:absolute;left:20%;width:60%;bottom:7%;background:linear-gradient(#51ddb9,#20876e);border-radius:3px 3px 0 0}
-.columns i[data-loss=true] {top:93%;bottom:auto;background:#ff7277}
-.readout b[data-loss=true] {color:#ff7277}
 @media(max-width:930px) {
   .page header {position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
   .page section,.page details p {scroll-margin-top:82px}
 }
 @media(max-width:560px) {
-  .columns button {font-size:clamp(8px,2.35vw,11px)}
-  .columns span {height:96px}
-  .readout {font-size:12px}
   .comparison {padding:8px 12px 0}
   .comparison button {font-size:11px}
 }
 @media(prefers-reduced-motion:no-preference) {
   .tabs button,.comparison button {transition:background-color .2s,color .2s,border-color .2s}
-  .columns i {animation:rwBars .6s ease-out;transform-origin:bottom}
   .plot {animation:rwReveal .45s ease-out}
-  @keyframes rwBars {from {transform:scaleY(.2)}}
   @keyframes rwReveal {from {opacity:.4}}
 }
 .caution {display:block;margin:8px auto 18px;font-size:13px}
@@ -257,3 +239,4 @@
 .hero .caution {color:#dcd7cb}
 .creator {font-size:13px;color:var(--sub)}
 .page footer>div {flex-wrap:wrap}
+@media(max-width:380px){.bar strong small {font-size:10px}.tabs button {padding-inline:6px}.bar {padding-inline:9px}}

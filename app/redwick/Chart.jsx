@@ -1,14 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import historyData from './history.json';
 import s from './redwick.module.css';
 
 const entryIndex = 33;
-const { examples } = historyData;
 const x = i => 10 + i * 10;
 
-export default function Chart() {
+export default function Chart({examples}) {
   const [session, setSession] = useState(0);
   const [frame, setFrame] = useState(60);
   const [playing, setPlaying] = useState(false);
@@ -36,10 +34,10 @@ export default function Chart() {
 
   return <figure className={s.chart}>
     <div className={s.bar}>
-      <strong><i>Au</i> XAUUSD <small>1m</small></strong>
-      <div className={s.tabs} role="group" aria-label="Trading session">
-        {examples.map((example,i)=><button key={example.session} aria-pressed={session===i}
-          onClick={()=>{setSession(i);setPlaying(false);setFrame(60)}}>{example.session}</button>)}
+      <strong><i>Au</i> XAUUSD <small>New York</small></strong>
+      <div className={s.tabs} role="group" aria-label="New York trade example">
+        {examples.map((example,i)=><button key={example.date} aria-pressed={session===i}
+          onClick={()=>{setSession(i);setPlaying(false);setFrame(60)}}>{example.side}</button>)}
       </div>
     </div>
     <div className={s.comparison} role="group" aria-label="Compare chart views">
@@ -83,6 +81,6 @@ export default function Chart() {
       <span>{entered?side+' '+entryTime+(closed?' → '+exitTime:'')+' IST':trade.session+' session'}</span>
       <b style={{color:closed?result:undefined}}>{closed?(pips>0?'+':'')+pips.toFixed(2)+' pips':time(frame-1)}</b>
     </div>
-    <figcaption>{trade.date} · Reconstructed backtest with FTMO candles. RedWick markers show recorded fills, which may differ from chart prices.</figcaption>
+    <figcaption>{trade.date} · New York replay · OANDA backtest fills over FTMO candles. Prices may differ between feeds.</figcaption>
   </figure>;
 }
