@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { campaign, checkout, message } from '../lib/redwick/automation.mjs';
-import { deliver, send } from '../lib/redwick/worker.mjs';
+import { deliver, send, welcomeProbe } from '../lib/redwick/worker.mjs';
 import { csv } from '../lib/redwick/csv.mjs';
 
 const env = {VERCEL_ENV:'production',REDWICK_EMAIL_ENABLED:'true',RESEND_API_KEY:'stub',RESEND_FROM:'demo@example.invalid',
@@ -64,4 +64,16 @@ test('CSV omits tokens and codes and escapes spreadsheet formulas',()=>{
   const data=csv([{...row,email:'+demo@example.invalid'}]);
   assert.match(data,/"'\+demo/);
   assert.doesNotMatch(data,/RW-TEST|unsubscribe|checkout/);
+});
+
+test('test status cannot initiate mail or expose the inbox',async()=>{
+  const stub=data=>({from(){return this},select(){return this},eq(){return this},maybeSingle:async()=>({data})});
+  const testEnv={...env,EMAIL_LEDGER_ENABLED:'true',EMAIL_TEST_RECIPIENT:'test@example.invalid'};
+  const fail=async()=>assert.fail();
+  assert.deepEqual(await welcomeProbe(stub(null),'test-status',testEnv,fail),{test:'no_test'});
+  assert.deepEqual(await welcomeProbe(stub(null),'test',{...testEnv,VERCEL_ENV:'preview'},fail),{test:'unconfigured'});
+  assert.deepEqual(await welcomeProbe(stub({provider_id:'abc'}),'test',testEnv,async(url,options)=>{
+    assert.equal(options.method,undefined);
+    return Response.json({last_event:'delivered',to:['test@example.invalid']});
+  }),{test:'accepted',event:'delivered'});
 });
