@@ -37,6 +37,12 @@ test('welcome hides pricing, launch includes the unique code, opt-out and valida
     }
   }
   assert.match(welcome.html,/redwick#replays/);
+  assert.match(welcome.html,/align="center" class="email" width="640"/);
+  assert.match(welcome.html,/gold-candles-email\.png/);
+  assert.match(welcome.html,/table-layout:fixed/);
+  assert.match(welcome.html,/2\.16/);
+  assert.match(welcome.text,/2\.16 profit factor/);
+  assert.doesNotMatch(welcome.html,/background-image:url/);
   assert.doesNotMatch(welcome.html,/₹|RW-TEST|rzp.io/);
   assert.match(launch.html,/₹17,999/);
   assert.match(launch.text,/RW-TEST/);
