@@ -284,6 +284,10 @@
 .plan span {font-size:13px;color:var(--sub)}
 .plan p {font-size:14px;line-height:1.7;flex:1}
 .plan .saving {position:absolute;right:20px;top:20px;padding:5px 10px;border-radius:6px;background:#f6c57426;color:var(--accent);font-size:12px;font-weight:700}
+.lockedPrice {display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;min-height:64px}
+.lockedPrice strong {filter:blur(7px);opacity:.68;user-select:none;pointer-events:none;line-height:1.25}
+.lockedPrice span {display:flex;align-items:center;gap:6px;color:var(--accent);font-size:12px;font-weight:600}
+.lockedPrice svg {width:16px;height:16px;flex-shrink:0}
 .plan .access {margin-top:7px}
 .planNote {font-size:13px}
 .policyInline {display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:9px;font-size:13px}

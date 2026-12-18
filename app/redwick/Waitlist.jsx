@@ -37,7 +37,7 @@ export default function Waitlist() {
     <small id="waitlist-status" role="status" data-state={status}>
       {status==='saved' ? 'You’re on the waitlist. We’ll email your personal discount at launch.' :
         status==='error' ? 'We couldn’t save your email. Check the address and try again.' :
-        'Join for your GoldPulse launch discount.'}
+        'Join the waitlist for your exclusive early launch discount.'}
     </small>
     <small id="waitlist-privacy">By joining, you request GoldPulse launch emails and discount details. Unsubscribe anytime. <a href="/redwick/privacy">Privacy notice</a>.</small>
   </form>;

@@ -12,7 +12,7 @@ export const policies = {
       ]],
       ['What your access includes', [
         'GoldPulse V1 is an educational charting tool designed for XAUUSD during the New York session. It marks trade setups and price levels on TradingView. You make your own trading, order placement, position-sizing and risk-management decisions.',
-        'Monthly access costs ₹4,999 for one month. Annual access costs ₹24,999 for one year. The annual plan saves ₹34,989 compared with twelve monthly purchases at the stated price (approximately 58%). The final amount, including applicable taxes and any waitlist discount, will be shown before payment.',
+        'Monthly and annual access plans will be available, with pricing revealed at launch. The planned annual price represents an approximately 58% saving against twelve monthly purchases. The final amount, including applicable taxes and any waitlist discount, will be shown before payment.',
         'Access is for the purchased term from activation. The proposed arrangement is manual renewal, and access expires at the end of the paid term unless renewed. Any future renewal or billing arrangement will require your agreement before purchase.'
       ]],
       ['Payment and activation', [

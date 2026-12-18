@@ -28,7 +28,7 @@ const questions = [
   ['Does GoldPulse execute orders?', 'No. GoldPulse marks setups on your chart. You decide whether to enter, set position size and place your own orders.'],
   ['How can I use GoldPulse with end-of-day drawdown rules?', 'Compare the historical EOD and estimated intraday drawdown figures with your own firm’s rules. Before entering, calculate the potential stop loss at your position size and check your remaining daily and overall limits. GoldPulse cannot see your actual account equity or firm limits.'],
   ['How should I read the backtest?', 'The monthly and risk figures cover 2026 through 17 December. The equity curve starts in January 2025. The report is simulated and assumes zero commission and slippage. Actual results can differ because of costs, price feeds and execution. Past results do not guarantee future results.'],
-  ['How much does GoldPulse cost?', 'Planned pricing is ₹4,999 for one month or ₹24,999 for one year. Annual access saves ₹34,989 (approximately 58%) compared with twelve monthly purchases. Final taxes and applicable launch discounts will be shown before payment.'],
+  ['How much does GoldPulse cost?', 'Monthly and annual pricing will be revealed at launch. The annual plan saves approximately 58% compared with twelve monthly purchases. Join the waitlist to receive an early launch discount. The final price and any applicable taxes will be shown before payment.'],
   ['How will I receive access after payment?', 'After checkout, provide your correct TradingView username and payment reference through the stated support channel. We aim to activate your invite-only access within 48 hours on business days once both have been verified.'],
   ['How long will my access last?', 'Monthly access lasts for one month and annual access lasts for one year from activation. The proposed arrangement is manual renewal. Final billing and renewal arrangements will be stated before purchase.'],
   ['Can I request a refund?', <>Yes. Request a refund within seven calendar days after activation. Refunded access is revoked. Other applicable consumer remedies remain available. Read the <a href="/redwick/refund-policy">GoldPulse refund policy</a> for details.</>],
@@ -139,27 +139,34 @@ function Performance() {
   </section>;
 }
 
+function LockedPrice() {
+  return <div className={s.lockedPrice}>
+    <strong aria-hidden="true">₹•••••</strong>
+    <span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>Price revealed at launch</span>
+  </div>;
+}
+
 function AccessPlans() {
   return <section className={s.section} id="pricing">
     <div className={s.label}>GoldPulse V1 · Planned pricing</div>
     <h2>Choose your <em>access plan.</em></h2>
-    <p>Join the waitlist for a launch discount.</p>
+    <p>Join the waitlist to unlock your exclusive early launch discount.</p>
     <div className={s.planGrid}>
       <article className={s.plan}>
         <h3>Monthly access</h3>
-        <div><strong>₹4,999</strong><span> / month</span></div>
+        <LockedPrice/>
         <p>One month of GoldPulse V1 access.</p>
         <Access live={false}/>
       </article>
       <article className={s.plan} data-featured="true">
         <span className={s.saving}>Save 58%</span>
         <h3>Annual access</h3>
-        <div><strong>₹24,999</strong><span> / year</span></div>
-        <p>Save ₹34,989 compared with 12 monthly purchases.</p>
+        <LockedPrice/>
+        <p>One year of GoldPulse V1 access.</p>
         <Access live={false}/>
       </article>
     </div>
-    <p className={s.planNote}>Seven-day refund window after activation · Final prices and applicable taxes confirmed before checkout.</p>
+    <p className={s.planNote}>Early launch discount for waitlist members · Seven-day refund window after activation.</p>
     <div className={s.policyInline}><a href="/redwick/terms">Indicator terms</a><a href="/redwick/refund-policy">Refund policy</a></div>
   </section>;
 }
@@ -236,7 +243,7 @@ export default function Redwick() {
         <div>{questions.filter(([, ,scope])=>!live || scope!=='waitlist').map(([question,answer])=>
           <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div>
       </section>
-      <div className={s.final}><h2>{live?'Get RedWick GoldPulse V1.':'Join early for a GoldPulse launch discount.'}</h2>
+      <div className={s.final}><h2>{live?'Get RedWick GoldPulse V1.':'Unlock your early launch discount.'}</h2>
         <Access live={live} url={url}/>
       </div>
       <footer><div><Brand/><span className={s.creator}>by PropLogAI</span></div><div className={s.policyLinks}>{policyLinks.map(({href,label})=><a key={href} href={href}>{label}</a>)}<a href="mailto:support@proplogai.com">Contact</a></div>
