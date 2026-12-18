@@ -250,3 +250,10 @@
   .caution {font-size:12px}
   .final h2 {font-size:28px}
 }
+.hero p strong {color:#f6d59e;font-weight:600}
+.hero .guideLink {display:block;width:fit-content;margin:9px auto 0;color:var(--accent);font-size:13px}
+.guideLink:hover {text-decoration:underline;text-underline-offset:3px}
+.guideLink span {margin-left:3px}
+.hero .caution {color:#dcd7cb}
+.creator {font-size:13px;color:var(--sub)}
+.page footer>div {flex-wrap:wrap}

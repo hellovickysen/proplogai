@@ -9,7 +9,7 @@ import historyData from './history.json';
 import s from './redwick.module.css';
 
 const title = name + ' | XAUUSD Indicator for TradingView';
-const description = 'Plan gold trades in the Asian and New York sessions with RedWick GoldPulse V1. Replay XAUUSD setups and review 450 simulated trades, including losses and drawdown.';
+const description = 'RedWick GoldPulse V1 helps prop firm traders compare XAUUSD setups with their risk limits. Replay Asian and New York sessions and review 450 simulated trades.';
 export const metadata = {
   title, description, alternates: { canonical: '/redwick' },
   openGraph: { title, description, url: '/redwick', type: 'website' },
@@ -20,7 +20,7 @@ const questions = [
   ['Where can I use GoldPulse V1?', 'GoldPulse is a TradingView indicator for XAUUSD (gold against the US dollar). It focuses on the Asian and New York sessions. Replay times on this page are in Indian Standard Time.'],
   ['Does it place trades or track my prop firm limits?', 'No. GoldPulse marks setups on your chart. You choose whether to enter, set your position size and place your orders. Check your firm’s rules and remaining loss allowance separately.'],
   ['How should I read the backtest?', 'The chart adds up pips from closed trades. Maximum closed drawdown is the largest drop from a previous peak in that total. It excludes open losses, which your firm may count toward its limits.'],
-  ['What happens when I join the waitlist?', 'You’ll receive a welcome email from Varun and a personal discount link when GoldPulse launches. Joining is free. You can unsubscribe at any time.'],
+  ['What happens when I join the waitlist?', 'You’ll receive a welcome email from Varun and a personal discount link when GoldPulse launches. Joining is free. You can unsubscribe at any time.', 'waitlist'],
 ];
 
 function Brand() {
@@ -39,11 +39,11 @@ function TraderGuide() {
   return <section id="traders" className={s.guide}>
     <div className={s.label}>For prop firm traders</div>
     <h2>Does this trade fit <em>your risk limit?</em></h2>
-    <p>If you trade XAUUSD in a prop firm evaluation or a funded account, use GoldPulse to check each setup against your rules.</p>
+    <p>Whether you’re in an evaluation or trading a funded account, GoldPulse shows the price levels. You decide whether the trade fits your firm’s rules.</p>
     <ol>
       <li><h3>Choose your session</h3><p>Focus on the Asian or New York session. Wait for a marked setup during the hours you planned to trade.</p></li>
       <li><h3>Measure the risk</h3><p>Use the distance from entry to stop to estimate the loss at your position size. Allow for spread, fees and slippage.</p></li>
-      <li><h3>Check your remaining limit</h3><p>Compare that estimate with your firm’s daily and overall loss limits, including open positions. Skip a setup if the risk won’t fit.</p></li>
+      <li><h3>Check your remaining limit</h3><p>If you have $80 left before your daily limit and the trade risks $100, the setup exceeds your limit. Check open losses and overall drawdown too.</p></li>
     </ol>
   </section>;
 }
@@ -67,7 +67,7 @@ function Performance() {
       </svg>
       <div className={s.axis}><span>Trade 1</span><span>Cumulative pips by trade</span><span>Trade 450</span></div>
       <div className={s.sides}><span>Buy trades <b>+4,250.39 pips</b></span><span>Sell trades <b>+7,564.24 pips</b></span></div>
-      <p>{backtest.wins} wins and {backtest.losses} losses. The longest losing streak was 7 trades. These simulated results come from the Hybrid V1.7 strategy export used to select the trading rules. The test assumes zero commission and counts a $0.10 move in gold as one pip. Live prices, costs and fills can differ.</p>
+      <p>{backtest.wins} wins and {backtest.losses} losses. The longest losing streak was 7 trades. The strategy was selected using this backtest. The simulation assumes zero commission and counts a $0.10 move in gold as one pip. Live prices, costs and fills can differ.</p>
       <strong className={s.warning}>{disclaimer}</strong>
     </div>
   </section>;
@@ -100,7 +100,8 @@ export default function Redwick() {
         </div>
         <div className={s.label}>TradingView indicator &nbsp; / &nbsp; XAUUSD only</div>
         <h1>RedWick <em>GoldPulse V1</em></h1>
-        <p>Trade gold in the Asian and New York sessions with entry, stop-loss and target levels marked on your TradingView chart.</p>
+        <p><strong>Built for prop firm traders.</strong> See the entry, stop-loss and target for Asian and New York gold setups. Check the risk against your daily loss limit before you trade.</p>
+        <a className={s.guideLink} href="#traders">How to assess a setup <span aria-hidden="true">↓</span></a>
         <a className={s.highlight} href="#performance"><b>{backtest.net} net pips</b><span>{backtest.trades} trades · Simulated backtest ↓</span></a>
         <small className={s.caution}>{disclaimer}</small>
         {live ? <Access live={live} url={url}/> : <Waitlist/>}
@@ -118,13 +119,13 @@ export default function Redwick() {
       <Performance/>
       <section className={s.split} id="faq">
         <div><div className={s.label}>Before you join</div><h2>Frequently asked questions</h2><a href="mailto:support@proplogai.com">support@proplogai.com ↗</a></div>
-        <div>{questions.filter((_,i)=>!live || i<3).map(([question,answer])=>
+        <div>{questions.filter(([, ,scope])=>!live || scope!=='waitlist').map(([question,answer])=>
           <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div>
       </section>
       <div className={s.final}><h2>{live?'Get RedWick GoldPulse V1.':'Join early for a GoldPulse launch discount.'}</h2>
         <Access live={live} url={url}/>
       </div>
-      <footer><Brand/><div><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a></div>
+      <footer><div><Brand/><span className={s.creator}>Created by Varun</span></div><div><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a></div>
         <small>RedWick GoldPulse V1 is an educational charting tool. Trading involves risk of loss. {disclaimer}</small>
       </footer>
     </div>
