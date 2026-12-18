@@ -61,12 +61,13 @@ export async function marketingAdmin(action='load',input={}) {
       return {ok:true};
     }
     if (action==='load') {
-      const [rows,jobs,quota,metrics,health,refunds] = await Promise.all([audience(db),
+      const [rows,jobs,quota,metrics,health,refunds,redwick] = await Promise.all([audience(db),
         campaigns().select('id,subject,body,topic,segment,target,selection,state,due_at,created_at,submitted_at,error_code,broadcast_id,synced')
           .order('created_at',{ascending:false}).limit(100),
         db.from('marketing_quota').select('month',{count:'exact',head:true}).eq('month',new Date().toISOString().slice(0,7)+'-01'),
         db.from('marketing_metrics').select('*'),db.from('email_health').select('*').maybeSingle(),
-        db.from('refund_notice_status').select('*').order('notice_state',{nullsFirst:true}).order('recorded_at',{ascending:false}).limit(100)]);
+        db.from('refund_notice_status').select('*').order('notice_state',{nullsFirst:true}).order('recorded_at',{ascending:false}).limit(100),
+        db.from('redwick_waitlist').select('email',{count:'exact',head:true}).is('unsubscribed_at',null)]);
       if (jobs.error || quota.error || metrics.error) throw new Error();
       const history=await readerHistory(db).catch(()=>null);
       if(history)for(const c of rows){
@@ -74,7 +75,7 @@ export async function marketingAdmin(action='load',input={}) {
         const h=history.get(c.id);
         c.newsletter={...progress(c,h),reports:h?.reports||[]};
       }
-      return {kit:kitAvailable(),refunds:refunds.data,health:health.data,pilot:pilotAddress(),rows,jobs:jobs.data.map(j=>({...j,metrics:metrics.data.find(m=>m.broadcast_id===j.broadcast_id)})),used:quota.count,enabled,signup:process.env.MARKETING_SIGNUP_ENABLED==='true'};
+      return {redwickCount:redwick.error ? null : redwick.count,kit:kitAvailable(),refunds:refunds.data,health:health.data,pilot:pilotAddress(),rows,jobs:jobs.data.map(j=>({...j,metrics:metrics.data.find(m=>m.broadcast_id===j.broadcast_id)})),used:quota.count,enabled,signup:process.env.MARKETING_SIGNUP_ENABLED==='true'};
     }
     if (action==='draft') {
       const {subject,body,topic,segment,target}=input;

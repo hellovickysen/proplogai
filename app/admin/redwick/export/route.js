@@ -7,7 +7,7 @@ export async function GET() {
   if (!db) return new Response('Forbidden',{status:403});
   const rows = [];
   for (;;) {
-    let query = db.from('redwick_waitlist').select('email,created_at,welcome_at,launch_at')
+    let query = db.from('redwick_waitlist').select('email,created_at,welcome_at,launch_at,campaign_source,campaign_medium,campaign_name')
       .is('unsubscribed_at',null).order('email').limit(500);
     if (rows.length) query = query.gt('email',rows.at(-1).email);
     const {data,error} = await query;
