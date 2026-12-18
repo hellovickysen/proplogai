@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import { campaign, checkout, message } from '../lib/redwick/automation.mjs';
 import { deliver, send, welcomeProbe } from '../lib/redwick/worker.mjs';
 import { csv } from '../lib/redwick/csv.mjs';
@@ -53,6 +54,17 @@ test('provider retry uses identical key and payload, distinct campaigns use sepa
   const calls=[];
   const mock=async(url,init)=>{calls.push(init);return Response.json({id:'sent'})};
   for(const kind of ['welcome','welcome','launch'])assert.equal(await send(row,kind,env,mock),'sent');
+  const payload=JSON.parse(calls[0].body);
+  const approved=message(row,'welcome','cid:goldpulse-hero');
+  assert.equal(payload.html,approved.html);
+  assert.equal(payload.text,approved.text);
+  assert.equal(payload.subject,approved.subject);
+  assert.deepEqual(payload.headers,approved.headers);
+  assert.match(payload.html,/src="cid:goldpulse-hero"/);
+  assert.deepEqual(payload.to,[row.email]);
+  assert.deepEqual(payload.attachments,[{filename:'gold-candles-email.png',
+    content_type:'image/png',content_id:'goldpulse-hero',
+    content:(await readFile(new URL('../public/redwick/gold-candles-email.png',import.meta.url))).toString('base64')}]);
   assert.equal(calls[0].body,calls[1].body);
   assert.equal(calls[0].headers['Idempotency-Key'],calls[1].headers['Idempotency-Key']);
   assert.notEqual(calls[1].headers['Idempotency-Key'],calls[2].headers['Idempotency-Key']);
