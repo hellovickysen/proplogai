@@ -283,3 +283,22 @@
   .showcase>.guide ul {flex:1;display:grid;grid-template-rows:repeat(3,1fr)}
   .showcase>.guide .access {align-self:flex-start;margin-top:16px}
 }
+.tvBadge {color:var(--sub);font-size:12px;white-space:nowrap}
+.tvImage {display:block;position:relative;background:#08090b;border-block:1px solid var(--line)}
+.tvImage img {display:block;width:100%;height:auto}
+.tvImage span {position:absolute;right:10px;bottom:8px;padding:5px 9px;border:1px solid #ffffff38;border-radius:6px;background:#0b0b0de8;color:#f5eedf;font-size:11px;font-weight:600}
+.tvImage:hover span,.tvImage:focus-visible span {color:var(--accent);border-color:var(--accent)}
+.tvMetrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:15px 16px;gap:10px;border-bottom:1px solid var(--line)}
+.tvMetrics>div+div {border-left:1px solid var(--line);padding-left:10px}
+.tvMetrics small {display:block;font-size:11px}
+.tvMetrics strong {display:block;font-size:clamp(13px,2vw,17px);font-weight:650;white-space:nowrap}
+.tvMetrics .tvPips {color:#45e1b0}
+.extraReplays {border:1px solid var(--line);border-radius:10px;background:#111318;margin-top:12px;overflow:hidden}
+.page .extraReplays summary {padding:12px 15px;color:var(--accent);font-size:13px;font-weight:600}
+.extraReplays .chart {border-radius:0;border:0;border-top:1px solid var(--line)}
+@media(max-width:480px) {
+  .tvBadge {font-size:10px}
+  .tvMetrics {padding:11px 10px;gap:6px}
+  .tvMetrics>div+div {padding-left:6px}
+  .tvImage span {font-size:10px;bottom:4px;right:4px;padding:3px 5px}
+}

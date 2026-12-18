@@ -160,11 +160,32 @@ export default function Redwick() {
       </section>
       <div className={s.showcase} id="replays">
         <div>
-          <Chart examples={historyData.examples}/>
+          <figure className={s.chart}>
+            <div className={s.bar}>
+              <strong><i>Au</i> XAUUSD <small>New York</small></strong>
+              <span className={s.tvBadge}>TradingView Bar Replay</span>
+            </div>
+            <a className={s.tvImage} href="/redwick/tradingview-replay.png" target="_blank" rel="noopener noreferrer"
+              aria-label="Open full-size TradingView replay screenshot">
+              <Image src="/redwick/tradingview-replay.png" width={2416} height={1142} alt="TradingView Bar Replay showing a New York XAUUSD buy at 3686.07 and target reached at 3706.07, with 200 pips gained."
+                sizes="(max-width:1050px) 91vw, 740px"/>
+              <span aria-hidden="true">View full chart ↗</span>
+            </a>
+            <div className={s.tvMetrics}>
+              <div><small>Entry</small><strong>3,686.07</strong></div>
+              <div><small>Target reached</small><strong>3,706.07</strong></div>
+              <div><small>Replay result</small><strong className={s.tvPips}>+200 pips</strong></div>
+            </div>
+            <figcaption>Selected historical replay using TradingView · screenshot captured 18 Dec 2026 (IST).</figcaption>
+          </figure>
           <div className={s.caption}>
-            <div><b>Two selected winning trades</b><p>Replay a New York buy and sell. The 2026 backtest includes all 66 losses.</p></div>
+            <div><b>See GoldPulse on a real TradingView chart</b><p>Follow the marked entry and target. The 2026 backtest includes all 66 losses.</p></div>
             <a href="#performance">View backtest ↓</a>
           </div>
+          <details className={s.extraReplays}>
+            <summary>Explore two interactive trade replays</summary>
+            <Chart examples={historyData.examples}/>
+          </details>
           <CertificateGallery/>
         </div>
         <TraderPitch live={live} url={url}/>
