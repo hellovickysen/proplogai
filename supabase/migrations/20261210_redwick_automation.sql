@@ -29,7 +29,7 @@ language sql security invoker set search_path = '' as $$
     where unsubscribed_at is null and launch_id is null
       and ((kind = 'welcome' and welcome_id is null and job is distinct from 'launch')
         or (kind = 'launch' and cutoff <= now() and created_at < cutoff))
-      and (next_attempt <= now() or (job is distinct from kind and lease_id is null))
+      and (next_attempt <= now() or (kind = 'launch' and job = 'welcome' and lease_id is null))
       and (job is distinct from kind or (attempts < 6 and first_attempt > now() - interval '23 hours'))
     order by next_attempt, created_at, email
     limit 1 for update skip locked

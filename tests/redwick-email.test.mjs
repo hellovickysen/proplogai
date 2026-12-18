@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { campaign, checkout, message, send } from '../lib/redwick/automation.mjs';
-import { deliver } from '../lib/redwick/worker.mjs';
+import { campaign, checkout, message } from '../lib/redwick/automation.mjs';
+import { deliver, send } from '../lib/redwick/worker.mjs';
 import { csv } from '../lib/redwick/csv.mjs';
 
 const env = {VERCEL_ENV:'production',REDWICK_EMAIL_ENABLED:'true',RESEND_API_KEY:'stub',RESEND_FROM:'demo@example.invalid',
@@ -55,7 +55,7 @@ test('delivery checks suppression before sending and backs off on provider error
   const stub=active=>({rpc:async()=>({data:[row]}),from(){return this},update(v){writes.push(v);return this},eq(){return this},is(){return this},select(){return this},maybeSingle:async()=>({data:active?row:null})});
   assert.equal(await deliver(stub(false),{kind:'welcome'},env,async()=>assert.fail()),'skipped');
   assert.equal(await deliver(stub(true),{kind:'welcome'},env,async()=>new Response('',{status:429})),'failed');
-  assert.equal(writes.at(-1).last_error,'mail_429');
+  assert.equal(writes.at(-1).last_error,'mail_provider_429');
   assert.ok(Date.parse(writes.at(-1).next_attempt)>Date.now());
   assert.equal(await deliver(stub(true),{kind:'launch'},env,async()=>Response.json({id:'ok'})),'accepted');
   assert.equal(writes.at(-1).launch_id,'ok');

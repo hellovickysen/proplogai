@@ -25,6 +25,7 @@ async function save(email,request) {
 }
 
 export async function POST(request) {
+  if (process.env.VERCEL_ENV==='preview') return NextResponse.json({saved:false},{status:403});
   if (process.env.REDWICK_SALES_OPEN === 'true') return NextResponse.json({saved:false},{status:410});
   const invalid = () => NextResponse.json({saved:false}, {status:400});
   if (request.headers.get('content-type')?.split(';')[0] !== 'application/json' ||
