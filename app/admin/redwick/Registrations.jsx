@@ -63,10 +63,10 @@ export default function Registrations({initial,totals}) {
         </div>}
       </div>
       <div className="overflow-x-auto"><table className="w-full whitespace-nowrap text-left text-sm">
-        <thead><tr>{['Email','Joined (IST)','Welcome','Launch','Last error'].map(k=><th className="p-3" key={k}>{k}</th>)}</tr></thead>
+        <thead><tr>{['Email','Joined (IST)','Source / campaign','Welcome','Launch','Last error'].map(k=><th className="p-3" key={k}>{k}</th>)}</tr></thead>
         <tbody>{rows.map(row=><tr className="border-t border-white/10" key={row.email}>
           <td className="p-3">{row.email}</td><td className="p-3">{date.format(new Date(row.joined))}</td>
-          <Status value={row.welcome}/><Status value={row.launch}/><td className="p-3">{row.issue || '—'}</td>
+          <td className="p-3"><div>{row.source}</div><div className="text-xs text-white/60">{[row.medium,row.campaign].filter(Boolean).join(" · ") || "—"}</div></td><Status value={row.welcome}/><Status value={row.launch}/><td className="p-3">{row.issue || '—'}</td>
         </tr>)}</tbody>
       </table></div>
       {!rows.length && <p className="py-5 text-center text-sm text-white/65">{search?'No matching email in this segment.':'No registrations in this segment yet.'}</p>}

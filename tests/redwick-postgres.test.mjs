@@ -9,7 +9,7 @@ test('private signup, deduplication, leases, retries, suppression and launch cut
   const db=new PGlite();
   try {
     await db.exec('create role anon; create role authenticated; create role service_role bypassrls;');
-    for(const file of ['20261209_redwick_waitlist','20261210_redwick_automation']){
+    for(const file of ['20261209_redwick_waitlist','20261210_redwick_automation','20261223_redwick_attribution']){
       await db.exec(await readFile('supabase/migrations/'+file+'.sql','utf8'));
     }
     const query=async sql=>(await db.query(sql)).rows;
@@ -21,6 +21,13 @@ test('private signup, deduplication, leases, retries, suppression and launch cut
       const [result]=await query("select public.join_redwick_waitlist(' A@example.invalid ','source') ok");
       assert.equal(result.ok,i<15);
     }
+    const [tracked]=await query("select public.join_redwick_waitlist_with_campaign('c@example.invalid','new-source','youtube','social','goldpulse') ok");
+    assert.equal(tracked.ok,true);
+    const [duplicate]=await query("select public.join_redwick_waitlist_with_campaign('c@example.invalid','new-source','instagram','social','different') ok");
+    assert.equal(duplicate.ok,true);
+    assert.deepEqual(await query("select campaign_source,campaign_medium,campaign_name from public.redwick_waitlist where email='c@example.invalid'"),[{campaign_source:'youtube',campaign_medium:'social',campaign_name:'goldpulse'}]);
+    assert.equal((await query("select signups::int from public.redwick_campaign_totals() where source='youtube'"))[0].signups,1);
+    await db.exec("update public.redwick_waitlist set unsubscribed_at=now() where email='c@example.invalid'");
     const claim=()=>query("select * from public.claim_redwick_mail('welcome',null)");
     const [first]=await claim();
     assert.equal(first.email,'a@example.invalid');

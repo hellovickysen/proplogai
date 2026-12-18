@@ -15,7 +15,8 @@
   background-size:58px 58px;mask-image:linear-gradient(black,transparent);
 }
 .wrap {width:min(1180px,91%);margin:auto}
-.page header {background:#08090be8;border-bottom:1px solid var(--line)}
+.page header {background:#08090be8;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.page section {scroll-margin-top:88px}
 .page header .wrap,.identity,.brand,.page nav,.bar,.bar strong,.controls,.caption,.final,.final>div,.page footer,.page footer div,.page summary {display:flex;align-items:center}
 .page header .wrap,.bar,.controls,.caption,.final,.page footer {justify-content:space-between}
 .page header .wrap {height:74px}
@@ -237,8 +238,13 @@
 }
 .caution {display:block;margin:8px auto 18px;font-size:13px}
 .warning {display:block;margin-top:10px;color:var(--accent);font-size:14px;font-weight:600}
-.showcase {scroll-margin-top:86px;gap:clamp(22px,3.4vw,52px);grid-template-columns:minmax(0,1.75fr) minmax(320px,1fr)}
+.showcase {scroll-margin-top:86px;gap:clamp(22px,3.4vw,52px);grid-template-columns:minmax(0,1.75fr) minmax(320px,1fr);grid-template-areas:"chart pitch" "certificates certificates"}
+.chartColumn {grid-area:chart;min-width:0}
+.certificateColumn {grid-area:certificates;min-width:0}
 .guide {padding:10px 0 0}
+.showcase .guide {grid-area:pitch}
+.section h2 .positivePips {color:#45e1b0}
+.faqAction {margin-top:20px}
 .guide h2 {font-size:clamp(32px,2.8vw,40px);margin:10px 0 14px}
 .guide p {font-size:14px;line-height:1.7}
 .guide ul {margin-top:20px;list-style:none}
@@ -250,7 +256,7 @@
 .guide h3 {font-weight:600;margin-bottom:3px}
 .guide li p {font-size:13px}
 @media(max-width:1050px) {
-  .showcase {grid-template-columns:minmax(0,1fr)}
+  .showcase {grid-template-columns:minmax(0,1fr);grid-template-areas:"chart" "pitch" "certificates"}
   .showcase>div {width:100%;max-width:820px;margin:auto}
   .guide ul {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
   .guide li {padding:48px 0 0}
@@ -306,9 +312,8 @@
 .eodHighlight b {display:block;margin:3px 0 8px;font-size:15px}
 .eodHighlight>span:last-child {border-top:1px solid #f6c57430;margin-top:11px;padding-top:9px;color:#f3d49d}
 @media(min-width:1051px) {
-  .showcase>.guide {align-self:stretch;display:flex;flex-direction:column}
-  .showcase>.guide ul {flex:1;display:grid;grid-template-rows:repeat(3,1fr)}
-  .showcase>.guide .access {align-self:flex-start;margin-top:16px}
+  .showcase>.guide .access {margin-top:16px}
+  .faqIntro {position:sticky;top:100px;align-self:start}
 }
 .tvBadge {color:var(--sub);font-size:12px;white-space:nowrap}
 .tvImage {display:block;position:relative;background:#08090b;border-block:1px solid var(--line)}

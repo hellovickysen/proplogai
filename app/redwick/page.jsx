@@ -11,20 +11,22 @@ import CertificateGallery from './CertificateGallery';
 import Waitlist from './Waitlist';
 import historyData from './history.json';
 import { policyLinks } from './legal-content.mjs';
+import WaitlistTracking from './WaitlistTracking';
 import s from './redwick.module.css';
 
 const title = name + ' | XAUUSD Indicator for TradingView';
 const description = 'RedWick GoldPulse V1 helps prop firm traders compare XAUUSD setups with their risk limits. Review the 2026 New York backtest and the equity curve since January 2025.';
 export const metadata = {
   title, description, alternates: { canonical: '/redwick' },
-  openGraph: { title, description, url: '/redwick', type: 'website' },
-  twitter: { card: 'summary', title, description },
+  openGraph: { title, description, url: '/redwick', type: 'website', siteName: 'RedWick by PropLogAI',
+    images: [{url:'/redwick/social-preview.png',width:1200,height:630,alt:'RedWick GoldPulse V1 — XAUUSD indicator for the New York session. Join the waitlist.'}] },
+  twitter: { card: 'summary_large_image', title, description, images:['/redwick/social-preview.png'] },
 };
 
 const questions = [
   ['Where can I use GoldPulse V1?', 'GoldPulse is a TradingView indicator designed for XAUUSD (gold against the US dollar) during the New York session. Replay times on this page are in Indian Standard Time.'],
   ['Who is GoldPulse designed for?', 'Gold traders working through prop firm evaluations, trading funded accounts or practising on demo can use its marked price levels to assess setups against their individual risk limits.'],
-  ['Do I need a TradingView account?', 'Yes. You will need your own TradingView account and compatible chart access. Supported plans and any alert requirements will be confirmed before paid access opens.'],
+  ['Do I need a paid TradingView subscription?', 'GoldPulse supports both free and paid TradingView plans, including Premium. You need your own TradingView account. Chart and alert limits depend on your TradingView plan.'],
   ['Does GoldPulse execute orders?', 'No. GoldPulse marks setups on your chart. You decide whether to enter, set position size and place your own orders.'],
   ['How can I use GoldPulse with end-of-day drawdown rules?', 'Compare the historical EOD and estimated intraday drawdown figures with your own firm’s rules. Before entering, calculate the potential stop loss at your position size and check your remaining daily and overall limits. GoldPulse cannot see your actual account equity or firm limits.'],
   ['How should I read the backtest?', 'The monthly and risk figures cover 2026 through 17 December. The equity curve starts in January 2025. The report is simulated and assumes zero commission and slippage. Actual results can differ because of costs, price feeds and execution. Past results do not guarantee future results.'],
@@ -43,9 +45,9 @@ function Brand() {
   </span>;
 }
 
-function Access({live, url}) {
+function Access({live, url, location}) {
   if (live && !url) return <span className={s.label}>Checkout unavailable</span>;
-  return <a className={s.access} href={live ? url : '#waitlist'}>{live ? 'Get GoldPulse V1' : 'Join the waitlist'}</a>;
+  return <a className={s.access} href={live ? url : '#waitlist'} data-waitlist-cta={live ? undefined : location}>{live ? 'Get GoldPulse V1' : 'Join the waitlist'}</a>;
 }
 
 function TraderPitch({live, url}) {
@@ -83,7 +85,7 @@ function TraderPitch({live, url}) {
         <h3>{title}</h3><p>{copy}</p>
       </li>)}
     </ul>
-    <Access live={live} url={url}/>
+    <Access live={live} url={url} location="prop_firm"/>
   </section>;
 }
 
@@ -114,7 +116,7 @@ function Performance() {
   ];
   return <section className={s.section} id="performance">
     <div className={s.label}>New York session · Simulated backtest</div>
-    <h2><em>{backtest.net} net pips</em> in 2026</h2>
+    <h2><em className={s.positivePips}>{backtest.net} net pips</em> in 2026</h2>
     <p>XAUUSD · {backtest.period}</p>
     <div className={s.report}>
       <div className={s.stats}>{[[backtest.winRate,'Win rate'],[backtest.profitFactor,'Profit factor'],[backtest.trades,'Trades'],[backtest.wins+' / '+backtest.losses,'Wins / losses']].map(([v,k])=>
@@ -150,20 +152,20 @@ function AccessPlans() {
   return <section className={s.section} id="pricing">
     <div className={s.label}>GoldPulse V1 · Planned pricing</div>
     <h2>Choose your <em>access plan.</em></h2>
-    <p>Join the waitlist to unlock your exclusive early launch discount.</p>
+    <p>Join the waitlist to unlock your exclusive early launch discount. Works with TradingView Free and Premium.</p>
     <div className={s.planGrid}>
       <article className={s.plan}>
         <h3>Monthly access</h3>
         <LockedPrice/>
         <p>One month of GoldPulse V1 access.</p>
-        <Access live={false}/>
+        <Access live={false} location="monthly_plan"/>
       </article>
       <article className={s.plan} data-featured="true">
         <span className={s.saving}>Save 58%</span>
         <h3>Annual access</h3>
         <LockedPrice/>
         <p>One year of GoldPulse V1 access.</p>
-        <Access live={false}/>
+        <Access live={false} location="annual_plan"/>
       </article>
     </div>
     <p className={s.planNote}>Early launch discount for waitlist members · Seven-day refund window after activation.</p>
@@ -175,10 +177,11 @@ export default function Redwick() {
   const live = process.env.REDWICK_SALES_OPEN === 'true';
   const url = live && process.env.REDWICK_INDICATOR_READY === 'true' && paymentPage(process.env.REDWICK_INDICATOR_URL);
   return <main className={s.page}>
+    {!live && <WaitlistTracking/>}
     <header><div className={s.wrap}>
       <div className={s.identity}><Brand/><span>by PropLogAI</span></div>
       <nav><a href="#indicator">Indicator</a><a href="#performance">Backtest</a><a href="#traders">Who it’s for</a><a href="#faq">FAQ</a></nav>
-      <Access live={live} url={url}/>
+      <Access live={live} url={url} location="header"/>
     </div></header>
     {!live && <Countdown/>}
     <div className={s.wrap}>
@@ -205,7 +208,7 @@ export default function Redwick() {
         {live ? <Access live={live} url={url}/> : <Waitlist/>}
       </section>
       <div className={s.showcase} id="replays">
-        <div>
+        <div className={s.chartColumn}>
           <figure className={s.chart}>
             <div className={s.bar}>
               <strong><i>Au</i> XAUUSD <small>New York</small></strong>
@@ -232,19 +235,19 @@ export default function Redwick() {
             <summary>Explore two interactive trade replays</summary>
             <Chart examples={historyData.examples}/>
           </details>
-          <CertificateGallery/>
         </div>
         <TraderPitch live={live} url={url}/>
+        <div className={s.certificateColumn}><CertificateGallery/></div>
       </div>
       <Performance/>
       {!live && <AccessPlans/>}
       <section className={s.split} id="faq">
-        <div><div className={s.label}>Before you join</div><h2>Frequently asked questions</h2><a href="mailto:support@proplogai.com">support@proplogai.com ↗</a></div>
+        <div className={s.faqIntro}><div className={s.label}>Before you join</div><h2>Frequently asked questions</h2><a href="mailto:support@proplogai.com">support@proplogai.com ↗</a><div className={s.faqAction}><Access live={live} url={url} location="faq"/></div></div>
         <div>{questions.filter(([, ,scope])=>!live || scope!=='waitlist').map(([question,answer])=>
           <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div>
       </section>
       <div className={s.final}><h2>{live?'Get RedWick GoldPulse V1.':'Unlock your early launch discount.'}</h2>
-        <Access live={live} url={url}/>
+        <Access live={live} url={url} location="footer"/>
       </div>
       <footer><div><Brand/><span className={s.creator}>by PropLogAI</span></div><div className={s.policyLinks}>{policyLinks.map(({href,label})=><a key={href} href={href}>{label}</a>)}<a href="mailto:support@proplogai.com">Contact</a></div>
         <small>RedWick GoldPulse V1 is an educational charting tool. Trading involves risk of loss. {disclaimer}</small>

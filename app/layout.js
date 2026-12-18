@@ -20,7 +20,7 @@ const jetbrainsMono = JetBrains_Mono({
   variable: '--font-jetbrains-mono',
 });
 
-const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID;
+const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID?.trim() || null;
 const journalDescription = 'Review the patterns behind your trades with your AI coach, track prop firm fees and payouts, and keep your funding milestones in one journal. Start free.';
 
 export const metadata = {

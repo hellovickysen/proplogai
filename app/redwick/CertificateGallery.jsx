@@ -19,7 +19,7 @@ function Certificate({certificate}) {
   const src='/redwick/certificates/'+image+'.webp';
   return <a className={styles.card} href={src} target="_blank" rel="noopener noreferrer" aria-label={'Open '+firm+' '+title+' certificate in a new tab'}>
     <div className={styles.art}>
-      <Image src={src} width={width} height={height} sizes="(max-width:480px) 45vw, (max-width:759px) 45vw, 280px" alt={firm+' certificate of '+title}/>
+      <Image src={src} width={width} height={height} sizes="(max-width:759px) 45vw, (max-width:1050px) 30vw, 390px" alt={firm+' certificate of '+title}/>
       <span className={styles.expand} aria-hidden="true">↗</span>
     </div>
     <div className={styles.info}>

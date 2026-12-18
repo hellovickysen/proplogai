@@ -18,7 +18,7 @@ export const policies = {
       ['Payment and activation', [
         'Paid access is planned through Razorpay. Use your purchase email and provide the correct TradingView username and payment reference through the stated support channel. Never share your TradingView password or payment card details.',
         'Once your successful payment and TradingView username are verified, we aim to activate your invite-only indicator access within 48 hours on business days. If access is delayed or cannot be provided, contact support for assistance or a refund under the refund policy.',
-        'A compatible TradingView account and internet connection are required. TradingView account features, chart data and alerts may vary by plan or market data feed. Any required subscription to TradingView is separate.'
+        'GoldPulse supports free and paid TradingView plans, including Premium. Your own TradingView account and an internet connection are required. TradingView account features, chart data and alert limits may vary by plan or market data feed.'
       ]],
       ['Personal licence and acceptable use', [
         'Your paid access permits personal use on the TradingView account specified at activation. The licence is limited, non-exclusive and non-transferable. Do not sell, share, redistribute, copy or attempt to extract protected scripts, bypass access controls or misrepresent the indicator as your own.',
@@ -40,12 +40,12 @@ export const policies = {
     intro: 'How information is handled when you visit RedWick, join the waitlist or request paid indicator access.',
     sections: [
       ['Information we collect', [
-        'The waitlist collects your email address, signup time, unsubscribe token and preference status. It records email delivery information and, where applicable, a personal discount code and checkout-link details. An IP-derived hash is used to limit abusive signup requests.',
+        'The waitlist collects your email address, signup time, unsubscribe token and preference status. It records email delivery information and, where applicable, a personal discount code and checkout-link details. We also record campaign source, medium and campaign name where available to understand how visitors find GoldPulse. An IP-derived hash is used to limit abusive signup requests.',
         'If you purchase access, we may receive your purchase email, payment reference, payment status and TradingView username to verify and activate the service. Razorpay handles payment details through its hosted checkout. Do not send card information or TradingView passwords to support.',
         'Website and service providers may also record technical information such as network requests, browser information and errors for security and operation.'
       ]],
       ['Why we use information', [
-        'We use waitlist information to confirm registration, deliver GoldPulse launch and discount emails, administer preferences, prevent abuse and respond to requests. Participation is voluntary and you can unsubscribe using the link in each marketing email.',
+        'We use waitlist information to confirm registration, deliver GoldPulse launch and discount emails, administer preferences, prevent abuse and respond to requests. Campaign information helps us measure interest and successful registrations. Email addresses are excluded from analytics events. Participation is voluntary and you can unsubscribe using the link in each marketing email.',
         'Purchase information is used for payment verification, indicator delivery, support, refunds, recordkeeping and applicable legal obligations.'
       ]],
       ['Services that help us operate', [
