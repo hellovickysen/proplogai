@@ -38,16 +38,35 @@ function Access({live, url}) {
   return <a className={s.access} href={live ? url : '#waitlist'}>{live ? 'Get GoldPulse V1' : 'Join the waitlist'}</a>;
 }
 
-function TraderGuide() {
+function TraderPitch({live, url}) {
+  const audiences = [
+    {
+      title:'Taking a prop firm challenge?',
+      copy:'See how far the stop is from entry. You can size the trade against your daily loss limit before placing an order.',
+      icon:<><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></>,
+    },
+    {
+      title:'Trading a funded account?',
+      copy:'Missed the entry? Compare the current price with the marked stop and target to see how much risk you’d take for the move that’s left.',
+      icon:<path d="M12 3 4 6v5c0 5 4 8 8 10 4-2 8-5 8-10V6z M8.5 12l2.5 2.5 4.5-5"/>,
+    },
+    {
+      title:'Practising on a demo account?',
+      copy:'Try the New York replays with the markers hidden. Pick your entry, then turn GoldPulse back on to compare it with the recorded trade.',
+      icon:<><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/><path d="M11 9v6l5-3z"/></>,
+    },
+  ];
   return <section id="traders" className={s.guide}>
-    <div className={s.label}>For prop firm traders</div>
-    <h2>Does this trade fit <em>your risk limit?</em></h2>
-    <p>Whether you’re in an evaluation or trading a funded account, GoldPulse shows the price levels. You decide whether the trade fits your firm’s rules.</p>
-    <ol>
-      <li><h3>Plan your session</h3><p>Follow XAUUSD during the New York session. Wait for a marked setup during the hours you planned to trade.</p></li>
-      <li><h3>Measure the risk</h3><p>Use the distance from entry to stop to estimate the loss at your position size. Allow for spread, fees and slippage.</p></li>
-      <li><h3>Check your remaining limit</h3><p>If you have $80 left before your daily limit and the trade risks $100, the setup exceeds your limit. Check open losses and overall drawdown too.</p></li>
-    </ol>
+    <div className={s.label}>XAUUSD · New York session</div>
+    <h2>Who is <em>GoldPulse</em> for?</h2>
+    <p>When gold moves fast, it’s easy to chase a candle. GoldPulse marks the entry, stop and target on TradingView so you can decide whether the setup is still worth taking.</p>
+    <ul>
+      {audiences.map(({title,copy,icon})=><li key={title}>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round">{icon}</svg>
+        <h3>{title}</h3><p>{copy}</p>
+      </li>)}
+    </ul>
+    <Access live={live} url={url}/>
   </section>;
 }
 
@@ -104,7 +123,7 @@ export default function Redwick() {
   return <main className={s.page}>
     <header><div className={s.wrap}>
       <div className={s.identity}><Brand/><span>by PropLogAI</span></div>
-      <nav><a href="#indicator">Indicator</a><a href="#performance">Backtest</a><a href="#traders">Prop firm traders</a><a href="#faq">FAQ</a></nav>
+      <nav><a href="#indicator">Indicator</a><a href="#performance">Backtest</a><a href="#traders">Who it’s for</a><a href="#faq">FAQ</a></nav>
       <Access live={live} url={url}/>
     </div></header>
     {!live && <Countdown/>}
@@ -126,7 +145,7 @@ export default function Redwick() {
         <div className={s.label}>TradingView indicator &nbsp; / &nbsp; XAUUSD only</div>
         <h1>RedWick <em>GoldPulse V1</em></h1>
         <p><strong>Built for prop firm traders.</strong> See the entry, stop-loss and target for New York gold setups. Check the risk against your daily loss limit before you trade.</p>
-        <a className={s.guideLink} href="#traders">How to assess a setup <span aria-hidden="true">↓</span></a>
+        <a className={s.guideLink} href="#traders">Who is GoldPulse for? <span aria-hidden="true">↓</span></a>
         <BacktestHighlight/>
         <small className={s.caution}>{disclaimer}</small>
         {live ? <Access live={live} url={url}/> : <Waitlist/>}
@@ -139,7 +158,7 @@ export default function Redwick() {
             <a href="#performance">View backtest ↓</a>
           </div>
         </div>
-        <TraderGuide/>
+        <TraderPitch live={live} url={url}/>
       </div>
       <Performance/>
       <section className={s.split} id="faq">
@@ -150,7 +169,7 @@ export default function Redwick() {
       <div className={s.final}><h2>{live?'Get RedWick GoldPulse V1.':'Join early for a GoldPulse launch discount.'}</h2>
         <Access live={live} url={url}/>
       </div>
-      <footer><div><Brand/><span className={s.creator}>Created by Varun</span></div><div><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a></div>
+      <footer><div><Brand/><span className={s.creator}>by PropLogAI</span></div><div><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a></div>
         <small>RedWick GoldPulse V1 is an educational charting tool. Trading involves risk of loss. {disclaimer}</small>
       </footer>
     </div>
