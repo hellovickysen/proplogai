@@ -178,10 +178,37 @@
   .page header .access {padding:0 8px;font-size:11px}
 }
 
-.highlight {display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 14px;margin-top:18px;padding:8px 16px;border-radius:10px;border:1px solid #f6c5744d;background:linear-gradient(105deg,#f6c57415,#f6c57404);font-size:13px}
-.highlight b {font-weight:600;color:#45e1b0}
-.highlight span {color:#e2ded6;font-size:12px}
+.highlight {
+  display:block;width:min(100%,540px);margin:18px auto 0;padding:15px 24px 13px;
+  border-radius:15px;border:1px solid #95713e;
+  background:radial-gradient(ellipse at top,#69440e52,transparent 72%),linear-gradient(115deg,#1b1711,#11100f 60%,#19150f);
+  box-shadow:inset 0 1px #ffe6a62b,0 8px 36px #0003;
+}
 .highlight:hover {border-color:var(--accent)}
+.period {display:block;font-size:11px;letter-spacing:.12em;color:#f0ce93;text-transform:uppercase;font-weight:600}
+.highlight strong {display:block;font-size:clamp(22px,5.7vw,34px);line-height:1.2;letter-spacing:-.045em;margin:4px 0 13px}
+.highlight em {font-style:normal;color:#ffcf77;text-shadow:0 0 22px #ffb33a38}
+.monthStrip {display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+.monthStrip>span {font-size:11px;color:#d6d4ce;line-height:1.4}
+.monthStrip>span:before {content:'';display:block;height:5px;margin-bottom:5px;border-radius:3px;background:#48d9a9}
+.monthStrip [data-state=idle] {color:#b7b3ac}
+.monthStrip [data-state=idle]:before {background:#575451}
+.monthStrip [data-state=partial]:before {background:repeating-linear-gradient(120deg,#e9bf72 0 3px,#604b2a 3px 6px)}
+.monthStrip [data-state=loss]:before {background:#ff7277}
+.monthNote {display:block;margin:8px 0 10px;color:#dedad2;font-size:13px}
+.monthNote span {display:inline-block;color:#ffda99}
+.summary {display:flex;justify-content:center;align-items:center;gap:6px 16px;flex-wrap:wrap;padding-top:10px;border-top:1px solid #f6c57429;font-size:13px;color:#e2ded6}
+.summary b {font-weight:600;color:#45e1b0;font-size:15px}
+@media(max-width:560px) {
+  .highlight {padding:13px 12px 11px;margin-top:15px}
+  .period {font-size:clamp(9px,2.5vw,11px);letter-spacing:.07em}
+  .monthStrip {gap:3px}
+  .monthStrip>span {font-size:clamp(8px,2.35vw,11px)}
+  .monthNote {font-size:12px;line-height:1.55}
+  .summary {gap:3px 10px;font-size:11px}
+  .summary b {font-size:13px}
+  .hero .signup {margin-top:16px}
+}
 .guide h2 em,.section h2 em {font-style:normal;color:var(--accent)}
 
 .sides {display:flex;gap:14px 40px;flex-wrap:wrap;margin-top:24px;font-size:14px;color:var(--sub)}

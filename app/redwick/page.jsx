@@ -51,8 +51,24 @@ function TraderGuide() {
   </section>;
 }
 
+const report = performance(historyData.trades);
+
+function BacktestHighlight() {
+  const losing = report.months.filter(value => value < 0).length;
+  return <a className={s.highlight} href="#performance">
+    <span className={s.period}>Simulated backtest · {backtest.period}</span>
+    <strong><em>{losing} losing {losing===1?'month':'months'}</em> in 2026</strong>
+    <span className={s.monthStrip} aria-hidden="true">
+      {['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec*'].map((label,i)=>
+        <span key={label} data-state={report.months[i]===null?'idle':report.months[i]<0?'loss':i===11?'partial':'gain'}>{label}</span>)}
+    </span>
+    <span className={s.monthNote}>February had no trades. <span>*December is ongoing.</span></span>
+    <span className={s.summary}><b>{backtest.net} net pips</b><span>{backtest.trades} New York trades ↓</span></span>
+  </a>;
+}
+
 function Performance() {
-  const r=performance(historyData.trades);
+  const r=report;
   const pips=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   const risks=[
     ['Max EOD drawdown',r.eod,'Largest decline from a previous peak, measured at New York session closes.'],
@@ -111,8 +127,8 @@ export default function Redwick() {
         <h1>RedWick <em>GoldPulse V1</em></h1>
         <p><strong>Built for prop firm traders.</strong> See the entry, stop-loss and target for New York gold setups. Check the risk against your daily loss limit before you trade.</p>
         <a className={s.guideLink} href="#traders">How to assess a setup <span aria-hidden="true">↓</span></a>
-        <a className={s.highlight} href="#performance"><b>{backtest.net} net pips</b><span>2026* · {backtest.trades} New York trades ↓</span></a>
-        <small className={s.caution}>*Simulated through 17 Dec 2026. {disclaimer}</small>
+        <BacktestHighlight/>
+        <small className={s.caution}>{disclaimer}</small>
         {live ? <Access live={live} url={url}/> : <Waitlist/>}
       </section>
       <div className={s.showcase} id="replays">
