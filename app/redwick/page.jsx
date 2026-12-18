@@ -7,6 +7,7 @@ import MonthlyResults from './MonthlyResults';
 import Image from 'next/image';
 import Countdown from './Countdown';
 import Chart from './Chart';
+import CertificateGallery from './CertificateGallery';
 import Waitlist from './Waitlist';
 import historyData from './history.json';
 import s from './redwick.module.css';
@@ -164,6 +165,7 @@ export default function Redwick() {
             <div><b>Two selected winning trades</b><p>Replay a New York buy and sell. The 2026 backtest includes all 66 losses.</p></div>
             <a href="#performance">View backtest ↓</a>
           </div>
+          <CertificateGallery/>
         </div>
         <TraderPitch live={live} url={url}/>
       </div>
