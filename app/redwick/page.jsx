@@ -1,5 +1,5 @@
 import { paymentPage } from '@/lib/redwick/automation.mjs';
-import BundlePreview from './BundlePreview';
+import { name, disclaimer, backtest } from '@/lib/redwick/product.mjs';
 import MonthlyResults from './MonthlyResults';
 import Image from 'next/image';
 import Countdown from './Countdown';
@@ -8,30 +8,19 @@ import Waitlist from './Waitlist';
 import historyData from './history.json';
 import s from './redwick.module.css';
 
-const title = 'RedWick Hybrid V1.7 — Gold Trading Indicator | PropLogAI';
-const description = 'Replay XAUUSD setups from the Asian and New York sessions. Compare the 7-day trial and lifetime RedWick indicator bundle.';
+const title = name + ' | XAUUSD Indicator for TradingView';
+const description = 'Plan gold trades in the Asian and New York sessions with RedWick GoldPulse V1. Replay XAUUSD setups and review 450 simulated trades, including losses and drawdown.';
 export const metadata = {
   title, description, alternates: { canonical: '/redwick' },
   openGraph: { title, description, url: '/redwick', type: 'website' },
   twitter: { card: 'summary', title, description },
 };
 
-const lessons = [
-  ['Gold trading fundamentals', 'Read a one-minute gold chart, calculate pip value and practise on a demo account.'],
-  ['Prop firm rules', 'Turn daily loss limits, total drawdown and consistency rules into a checklist for your chosen firm.'],
-  ['Trading with RedWick', 'Set up Hybrid V1.7 on TradingView and walk through entries, stops and targets in both sessions.'],
-  ['Position sizing and risk', 'Estimate risk before entering a trade and decide when to stop for the day.'],
-  ['Your weekly trade review', 'Record trades and screenshots in PropLogAI, then look for recurring mistakes by session.'],
-  ['Preparing for a payout', 'Check your firm’s eligibility criteria, minimum trading days and documentation before requesting a payout.'],
-];
 const questions = [
-  ['Which charts does RedWick support?', 'Hybrid V1.7 is designed for standard one-minute XAUUSD candles on TradingView during the Asian and New York sessions. You will need a TradingView account. Third-party subscriptions and prop firm challenge fees are separate.'],
-  ['What happens after the seven-day trial?', 'Trial access to the indicator and PropLogAI Elite ends seven days after activation. You won’t be charged again. The lifetime bundle is a separate purchase.'],
-  ['What does lifetime access cover?', 'You keep the RedWick indicator, future indicator updates and the course. The included PropLogAI Elite membership expires after 12 months. You can renew it separately if you choose.'],
-  ['How do I receive access?', 'At checkout, provide your PropLogAI email and TradingView username. After payment verification, you’ll receive setup instructions by email. Bundle buyers also receive the private community invitation and booking instructions for three one-on-one sessions of 30 minutes each.'],
-  ['What language is the course taught in?', 'The course is taught in Hinglish, with trading terms explained in Hindi and English.'],
-  ['Can RedWick guarantee a payout?', 'No. You can lose money trading. Passing a challenge or receiving a payout depends on your results and your firm’s rules.'],
-  ['What is the refund policy?', 'Request a full refund before activation. After activation, a change of mind or trading loss does not qualify for a refund. For duplicate payments, incorrect charges or missing access, email support@proplogai.com with your payment ID. If we cannot resolve the issue, we’ll refund the affected purchase. Your statutory rights remain unaffected.'],
+  ['Where can I use GoldPulse V1?', 'GoldPulse is a TradingView indicator for XAUUSD (gold against the US dollar). It focuses on the Asian and New York sessions. Replay times on this page are in Indian Standard Time.'],
+  ['Does it place trades or track my prop firm limits?', 'No. GoldPulse marks setups on your chart. You choose whether to enter, set your position size and place your orders. Check your firm’s rules and remaining loss allowance separately.'],
+  ['How should I read the backtest?', 'The chart adds up pips from closed trades. Maximum closed drawdown is the largest drop from a previous peak in that total. It excludes open losses, which your firm may count toward its limits.'],
+  ['What happens when I join the waitlist?', 'You’ll receive a welcome email from Varun and a personal discount link when GoldPulse launches. Joining is free. You can unsubscribe at any time.'],
 ];
 
 function Brand() {
@@ -41,22 +30,22 @@ function Brand() {
   </span>;
 }
 
-function Offer({trial=false, url, live}) {
-  const price = trial ? '₹99' : '₹19,999';
-  const name = trial ? '7-day trial' : 'Lifetime bundle';
-  return <article className={trial?s.trial:s.bundle} id={trial?'trial':'bundle'}>
-    <div><h3>{name}</h3>{!trial && <small>Early access</small>}</div>
-    {url ? <><strong>{price}</strong><span>one-time</span></> :
-      <div className={s.locked}>
-        <span aria-hidden="true">₹•••••</span>
-        <small><svg width="14" height="16" viewBox="0 0 16 18" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="2" y="8" width="12" height="9" rx="2"/><path d="M4 8V5a4 4 0 0 1 8 0v3M8 11v3"/></svg>Price revealed at launch</small>
-      </div>}
-    {trial ? <p>Try the indicator and PropLogAI Elite for 7 days. No course or coaching.</p> :
-      <ul><li>Lifetime indicator access &amp; updates</li><li>Lifetime prop firm readiness course</li><li>One year of PropLogAI Elite included</li><li>Private community access</li><li>3 personal 1-on-1 sessions, 30 minutes each</li></ul>}
-    {live && !url ? <p>Checkout temporarily unavailable</p> : <a href={url || '#waitlist'}>
-      {url ? 'Pay '+price+' via Razorpay' : 'Join the waitlist'} <span aria-hidden="true">↗</span>
-    </a>}
-  </article>;
+function Access({live, url}) {
+  if (live && !url) return <span className={s.label}>Checkout unavailable</span>;
+  return <a className={s.access} href={live ? url : '#waitlist'}>{live ? 'Get GoldPulse V1' : 'Join the waitlist'}</a>;
+}
+
+function TraderGuide() {
+  return <section id="traders" className={s.guide}>
+    <div className={s.label}>For prop firm traders</div>
+    <h2>Does this trade fit <em>your risk limit?</em></h2>
+    <p>If you trade XAUUSD in a prop firm evaluation or a funded account, use GoldPulse to check each setup against your rules.</p>
+    <ol>
+      <li><h3>Choose your session</h3><p>Focus on the Asian or New York session. Wait for a marked setup during the hours you planned to trade.</p></li>
+      <li><h3>Measure the risk</h3><p>Use the distance from entry to stop to estimate the loss at your position size. Allow for spread, fees and slippage.</p></li>
+      <li><h3>Check your remaining limit</h3><p>Compare that estimate with your firm’s daily and overall loss limits, including open positions. Skip a setup if the risk won’t fit.</p></li>
+    </ol>
+  </section>;
 }
 
 function Performance() {
@@ -64,13 +53,13 @@ function Performance() {
   const min = Math.min(...curve), max = Math.max(...curve);
   const path = curve.map((value,i)=> (i?'L':'M')+(i*2)+' '+(220-200*(value-min)/(max-min)).toFixed(1)).join('');
   return <section className={s.section} id="performance">
-    <div className={s.label}>Hybrid V1.7 · 12-month backtest · 450 trades</div>
+    <div className={s.label}>GoldPulse V1 · 12-month backtest · {backtest.trades} trades</div>
     <h2><em>11 profitable months</em> in a row</h2>
-    <p>Asian and New York sessions combined · 3 Dec 2025 – 3 Dec 2026</p>
+    <p>Asian and New York sessions combined · {backtest.period}</p>
     <MonthlyResults months={historyData.months}/>
     <small className={s.context}>Every full month from January to November 2026 finished positive. Both partial Decembers (*) finished negative.</small>
     <div className={s.report}>
-      <div className={s.stats}>{[['+11,814.63','Net pips'],['1.65','Profit factor'],['42.44%','Win rate'],['696.30','Max closed drawdown (pips)']].map(([v,k])=><div key={k}><small>{k}</small><strong>{v}</strong></div>)}</div>
+      <div className={s.stats}>{[[backtest.net,'Net pips'],[backtest.profitFactor,'Profit factor'],[backtest.winRate,'Win rate'],[backtest.drawdown,'Max closed drawdown (pips)']].map(([v,k])=><div key={k}><small>{k}</small><strong>{v}</strong></div>)}</div>
       <svg viewBox="0 0 900 240" role="img" aria-label="Cumulative backtest pips by closed trade, from zero to 11,814.63">
         <defs><linearGradient id="area" x2="0" y2="1"><stop stopColor="#f1bc61" stopOpacity=".27"/><stop offset="1" stopColor="#f1bc61" stopOpacity="0"/></linearGradient></defs>
         {[20,70,120,170,220].map(y=><path key={y} d={`M0 ${y}H900`} stroke="#ffffff17"/>)}
@@ -78,28 +67,20 @@ function Performance() {
       </svg>
       <div className={s.axis}><span>Trade 1</span><span>Cumulative pips by trade</span><span>Trade 450</span></div>
       <div className={s.sides}><span>Buy trades <b>+4,250.39 pips</b></span><span>Sell trades <b>+7,564.24 pips</b></span></div>
-      <p>191 wins, 259 losses and a longest losing streak of 7 trades. This simulated backtest used zero commission and helped select the strategy. One pip equals a $0.10 move in gold. Live prices, trading costs and fills can change results. Past performance does not guarantee future returns.</p>
+      <p>{backtest.wins} wins and {backtest.losses} losses. The longest losing streak was 7 trades. These simulated results come from the Hybrid V1.7 strategy export used to select the trading rules. The test assumes zero commission and counts a $0.10 move in gold as one pip. Live prices, costs and fills can differ.</p>
+      <strong className={s.warning}>{disclaimer}</strong>
     </div>
   </section>;
 }
 
-function Accordion({items,course=false}) {
-  return <div>{items.map(([name,answer],i)=><details key={name} open={course && i===0}>
-    <summary>{course && <span>0{i+1}</span>}{name}</summary>
-    <p id={!course && i===items.length-1?'refund':undefined}>{answer}</p>
-  </details>)}</div>;
-}
-
 export default function Redwick() {
-  const ready = process.env.REDWICK_COURSE_READY === 'true';
   const live = process.env.REDWICK_SALES_OPEN === 'true';
-  const trial = live && paymentPage(process.env.REDWICK_TRIAL_URL);
-  const bundle = live && ready && paymentPage(process.env.REDWICK_BUNDLE_URL);
+  const url = live && process.env.REDWICK_INDICATOR_READY === 'true' && paymentPage(process.env.REDWICK_INDICATOR_URL);
   return <main className={s.page}>
     <header><div className={s.wrap}>
       <div className={s.identity}><Brand/><span>by PropLogAI</span></div>
-      <nav><a href="#indicator">Indicator</a><a href="#performance">Backtest</a><a href="#included">Bundle</a><a href="#course">Course</a><a href="#faq">FAQ</a></nav>
-      <a className={s.access} href={live?'#plans':'#waitlist'}>{live?'View plans':'Join the waitlist'}</a>
+      <nav><a href="#indicator">Indicator</a><a href="#performance">Backtest</a><a href="#traders">Prop firm traders</a><a href="#faq">FAQ</a></nav>
+      <Access live={live} url={url}/>
     </div></header>
     {!live && <Countdown/>}
     <div className={s.wrap}>
@@ -118,42 +99,33 @@ export default function Redwick() {
           </svg>)}
         </div>
         <div className={s.label}>TradingView indicator &nbsp; / &nbsp; XAUUSD only</div>
-        <h1>RedWick <em>Hybrid V1.7</em></h1>
-        <p>Plan your gold trades for the Asian and New York sessions. See entry, stop-loss and target levels directly on your chart.</p>
-        <a className={s.highlight} href="#performance"><b>11 straight profitable months</b><span>Jan–Nov 2026 · Backtest ↓</span></a>
-        {!live && <Waitlist/>}
+        <h1>RedWick <em>GoldPulse V1</em></h1>
+        <p>Trade gold in the Asian and New York sessions with entry, stop-loss and target levels marked on your TradingView chart.</p>
+        <a className={s.highlight} href="#performance"><b>{backtest.net} net pips</b><span>{backtest.trades} trades · Simulated backtest ↓</span></a>
+        <small className={s.caution}>{disclaimer}</small>
+        {live ? <Access live={live} url={url}/> : <Waitlist/>}
       </section>
-      <div className={s.showcase}>
+      <div className={s.showcase} id="replays">
         <div>
           <Chart/>
           <div className={s.caption}>
             <div><b>Two selected winning trades</b><p>Replay an Asian buy and a New York sell. The full backtest includes all 259 losses.</p></div>
-            <a href="#performance">All 450 trades ↓</a>
+            <a href="#performance">View backtest ↓</a>
           </div>
         </div>
-        <div id="plans" className={s.plans}>
-          <Offer live={live} url={bundle}/><Offer live={live} trial url={trial}/>
-          <small>No automatic renewals · <a href="#refund">Refund policy</a></small>
-        </div>
+        <TraderGuide/>
       </div>
-      <BundlePreview trade={historyData.examples[0]} modules={lessons.map(([title])=>title)} ready={ready}/>
       <Performance/>
-      <section className={s.split} id="course">
-        <div><div className={s.label}>{ready ? 'Course curriculum' : 'Planned course curriculum'} · 6 modules</div><h2>From your first chart to a payout request.</h2>
-          <p>Learn the prop firm rules in Hinglish, practise with RedWick and review your journal with a mentor in three 30-minute one-to-one sessions.</p>
-          {!ready && <small>Course in production · Available with the bundle at launch</small>}
-        </div>
-        <Accordion items={lessons} course/>
-      </section>
       <section className={s.split} id="faq">
         <div><div className={s.label}>Before you join</div><h2>Frequently asked questions</h2><a href="mailto:support@proplogai.com">support@proplogai.com ↗</a></div>
-        <Accordion items={questions}/>
+        <div>{questions.filter((_,i)=>!live || i<3).map(([question,answer])=>
+          <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div>
       </section>
-      <div className={s.final}><h2>{live?'Choose your RedWick plan.':'Join early for a launch discount.'}</h2>
-        <a className={s.access} href={live?'#plans':'#waitlist'}>{live?'View plans':'Join the waitlist'}</a>
+      <div className={s.final}><h2>{live?'Get RedWick GoldPulse V1.':'Join early for a GoldPulse launch discount.'}</h2>
+        <Access live={live} url={url}/>
       </div>
       <footer><Brand/><div><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a></div>
-        <small>RedWick provides educational tools. Trading involves risk of loss. We do not provide investment advice, brokerage services, funded accounts or guaranteed payouts.</small>
+        <small>RedWick GoldPulse V1 is an educational charting tool. Trading involves risk of loss. {disclaimer}</small>
       </footer>
     </div>
   </main>;

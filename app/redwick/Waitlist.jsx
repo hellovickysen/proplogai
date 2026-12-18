@@ -37,7 +37,7 @@ export default function Waitlist() {
     <small id="waitlist-status" role="status" data-state={status}>
       {status==='saved' ? 'You’re on the waitlist. We’ll email your personal discount at launch.' :
         status==='error' ? 'We couldn’t save your email. Check the address and try again.' :
-        'Get a welcome email and your launch discount by email. Unsubscribe anytime.'}
+        'Join for your GoldPulse launch discount. Unsubscribe anytime.'}
     </small>
   </form>;
 }
