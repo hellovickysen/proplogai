@@ -10,6 +10,7 @@ import Chart from './Chart';
 import CertificateGallery from './CertificateGallery';
 import Waitlist from './Waitlist';
 import historyData from './history.json';
+import { policyLinks } from './legal-content.mjs';
 import s from './redwick.module.css';
 
 const title = name + ' | XAUUSD Indicator for TradingView';
@@ -21,9 +22,17 @@ export const metadata = {
 };
 
 const questions = [
-  ['Where can I use GoldPulse V1?', 'GoldPulse is a TradingView indicator for XAUUSD (gold against the US dollar). It focuses on the New York session. Replay times on this page are in Indian Standard Time.'],
-  ['Does it place trades or track my prop firm limits?', 'No. GoldPulse marks setups on your chart. You choose whether to enter, set your position size and place your orders. Check your firm’s rules and remaining loss allowance separately.'],
-  ['How should I read the backtest?', 'The monthly and risk figures cover 2026 through 17 December. The equity curve starts in January 2025. End-of-day (EOD) drawdown compares session closes. The intraday estimate also includes open losses, so the two figures can differ.'],
+  ['Where can I use GoldPulse V1?', 'GoldPulse is a TradingView indicator designed for XAUUSD (gold against the US dollar) during the New York session. Replay times on this page are in Indian Standard Time.'],
+  ['Who is GoldPulse designed for?', 'Gold traders working through prop firm evaluations, trading funded accounts or practising on demo can use its marked price levels to assess setups against their individual risk limits.'],
+  ['Do I need a TradingView account?', 'Yes. You will need your own TradingView account and compatible chart access. Supported plans and any alert requirements will be confirmed before paid access opens.'],
+  ['Does GoldPulse execute orders?', 'No. GoldPulse marks setups on your chart. You decide whether to enter, set position size and place your own orders.'],
+  ['How can I use GoldPulse with end-of-day drawdown rules?', 'Compare the historical EOD and estimated intraday drawdown figures with your own firm’s rules. Before entering, calculate the potential stop loss at your position size and check your remaining daily and overall limits. GoldPulse cannot see your actual account equity or firm limits.'],
+  ['How should I read the backtest?', 'The monthly and risk figures cover 2026 through 17 December. The equity curve starts in January 2025. The report is simulated and assumes zero commission and slippage. Actual results can differ because of costs, price feeds and execution. Past results do not guarantee future results.'],
+  ['How much does GoldPulse cost?', 'Planned pricing is ₹4,999 for one month or ₹24,999 for one year. Annual access saves ₹34,989 (approximately 58%) compared with twelve monthly purchases. Final taxes and applicable launch discounts will be shown before payment.'],
+  ['How will I receive access after payment?', 'After checkout, provide your correct TradingView username and payment reference through the stated support channel. We aim to activate your invite-only access within 48 hours on business days once both have been verified.'],
+  ['How long will my access last?', 'Monthly access lasts for one month and annual access lasts for one year from activation. The proposed arrangement is manual renewal. Final billing and renewal arrangements will be stated before purchase.'],
+  ['Can I request a refund?', <>Yes. Request a refund within seven calendar days after activation. Refunded access is revoked. Other applicable consumer remedies remain available. Read the <a href="/redwick/refund-policy">GoldPulse refund policy</a> for details.</>],
+  ['Where can I get support?', <>Email <a href="mailto:support@proplogai.com">support@proplogai.com</a> for access, payment or account questions. Never share your TradingView password or card details.</>],
   ['What happens when I join the waitlist?', 'You’ll receive a welcome email from Varun and a personal discount link when GoldPulse launches. Joining is free. You can unsubscribe at any time.', 'waitlist'],
 ];
 
@@ -122,6 +131,36 @@ function Performance() {
     </div>
     <EquityCurve points={r.curve}/>
     <p className={perf.source}>Source · V4.3.29 New York backtest on OANDA XAUUSD. One pip represents a $0.10 move in gold. The simulation assumes zero commission and slippage. Live prices and execution can differ.</p>
+    <aside className={s.riskNotice} aria-label="Trading risk disclosure">
+      <strong>Trading risk &amp; historical performance</strong>
+      <p>GoldPulse is an educational charting tool. Gold trading involves the risk of significant losses. Historical backtests and Bar Replay are simulated. Individual trading outcomes and actual drawdowns can differ. {disclaimer} Always assess your own risk and prop firm rules.</p>
+      <a href="/redwick/risk-disclaimer">Read the full risk disclosure ↗</a>
+    </aside>
+  </section>;
+}
+
+function AccessPlans() {
+  return <section className={s.section} id="pricing">
+    <div className={s.label}>GoldPulse V1 · Planned pricing</div>
+    <h2>Choose your <em>access plan.</em></h2>
+    <p>Join the waitlist for a launch discount.</p>
+    <div className={s.planGrid}>
+      <article className={s.plan}>
+        <h3>Monthly access</h3>
+        <div><strong>₹4,999</strong><span> / month</span></div>
+        <p>One month of GoldPulse V1 access.</p>
+        <Access live={false}/>
+      </article>
+      <article className={s.plan} data-featured="true">
+        <span className={s.saving}>Save 58%</span>
+        <h3>Annual access</h3>
+        <div><strong>₹24,999</strong><span> / year</span></div>
+        <p>Save ₹34,989 compared with 12 monthly purchases.</p>
+        <Access live={false}/>
+      </article>
+    </div>
+    <p className={s.planNote}>Seven-day refund window after activation · Final prices and applicable taxes confirmed before checkout.</p>
+    <div className={s.policyInline}><a href="/redwick/terms">Indicator terms</a><a href="/redwick/refund-policy">Refund policy</a></div>
   </section>;
 }
 
@@ -191,6 +230,7 @@ export default function Redwick() {
         <TraderPitch live={live} url={url}/>
       </div>
       <Performance/>
+      {!live && <AccessPlans/>}
       <section className={s.split} id="faq">
         <div><div className={s.label}>Before you join</div><h2>Frequently asked questions</h2><a href="mailto:support@proplogai.com">support@proplogai.com ↗</a></div>
         <div>{questions.filter(([, ,scope])=>!live || scope!=='waitlist').map(([question,answer])=>
@@ -199,7 +239,7 @@ export default function Redwick() {
       <div className={s.final}><h2>{live?'Get RedWick GoldPulse V1.':'Join early for a GoldPulse launch discount.'}</h2>
         <Access live={live} url={url}/>
       </div>
-      <footer><div><Brand/><span className={s.creator}>by PropLogAI</span></div><div><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a></div>
+      <footer><div><Brand/><span className={s.creator}>by PropLogAI</span></div><div className={s.policyLinks}>{policyLinks.map(({href,label})=><a key={href} href={href}>{label}</a>)}<a href="mailto:support@proplogai.com">Contact</a></div>
         <small>RedWick GoldPulse V1 is an educational charting tool. Trading involves risk of loss. {disclaimer}</small>
       </footer>
     </div>

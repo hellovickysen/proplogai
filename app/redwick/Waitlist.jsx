@@ -28,7 +28,7 @@ export default function Waitlist() {
   return <form className={s.signup} onSubmit={join}>
     <div>
       <input id="waitlist" aria-label="Email address" name="email" type="email" autoComplete="email"
-        required maxLength={254} placeholder="Enter your email address" aria-describedby="waitlist-status"
+        required maxLength={254} placeholder="Enter your email address" aria-describedby="waitlist-status waitlist-privacy"
         readOnly={status==='saving'} onChange={()=>setStatus('idle')}/>
       <button className={s.access} type="submit" disabled={status==='saving'}>
         {status==='saving'?'Joining…':'Join the waitlist'}
@@ -37,7 +37,8 @@ export default function Waitlist() {
     <small id="waitlist-status" role="status" data-state={status}>
       {status==='saved' ? 'You’re on the waitlist. We’ll email your personal discount at launch.' :
         status==='error' ? 'We couldn’t save your email. Check the address and try again.' :
-        'Join for your GoldPulse launch discount. Unsubscribe anytime.'}
+        'Join for your GoldPulse launch discount.'}
     </small>
+    <small id="waitlist-privacy">By joining, you request GoldPulse launch emails and discount details. Unsubscribe anytime. <a href="/redwick/privacy">Privacy notice</a>.</small>
   </form>;
 }
