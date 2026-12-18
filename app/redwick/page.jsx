@@ -41,25 +41,25 @@ function Access({live, url}) {
 function TraderPitch({live, url}) {
   const audiences = [
     {
-      title:'Taking a prop firm challenge?',
-      copy:'See how far the stop is from entry. You can size the trade against your daily loss limit before placing an order.',
+      title:'Your challenge deserves a plan',
+      copy:'Stop second-guessing where your risk begins. See the distance to your stop and choose a position size that fits your daily loss limit.',
       icon:<><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></>,
     },
     {
-      title:'Trading a funded account?',
-      copy:'Missed the entry? Compare the current price with the marked stop and target to see how much risk you’d take for the move that’s left.',
+      title:'Trade your funded account with purpose',
+      copy:'When a setup appears, see the levels together and decide whether the potential move is worth the risk. You stay in control of every trade.',
       icon:<path d="M12 3 4 6v5c0 5 4 8 8 10 4-2 8-5 8-10V6z M8.5 12l2.5 2.5 4.5-5"/>,
     },
     {
-      title:'Practising on a demo account?',
-      copy:'Try the New York replays with the markers hidden. Pick your entry, then turn GoldPulse back on to compare it with the recorded trade.',
+      title:'Build confidence before going live',
+      copy:'Practise on demo and explore the New York replays. Compare your decisions with recorded trades and develop a routine you can follow.',
       icon:<><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/><path d="M11 9v6l5-3z"/></>,
     },
   ];
   return <section id="traders" className={s.guide}>
     <div className={s.label}>XAUUSD · New York session</div>
-    <h2>Who is <em>GoldPulse</em> for?</h2>
-    <p>When gold moves fast, it’s easy to chase a candle. GoldPulse marks the entry, stop and target on TradingView so you can decide whether the setup is still worth taking.</p>
+    <h2>Trade gold with <em>a clearer plan.</em></h2>
+    <p>Gold can move in seconds. When you’re trading with a prop firm’s rules, every entry matters. GoldPulse puts the entry, stop and target on your TradingView chart, giving you a clear setup to assess before you commit.</p>
     <ul>
       {audiences.map(({title,copy,icon})=><li key={title}>
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round">{icon}</svg>
