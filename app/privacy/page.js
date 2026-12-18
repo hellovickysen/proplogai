@@ -161,6 +161,16 @@ export default function PrivacyPage() {
             </p>
           </SubSection>
 
+          <SubSection title="Optional newsletters and marketing">
+            <p>
+              When you subscribe, we record your email address, selected topics, consent source and time.
+              We may use your subscription plan, recent sign-in or journal activity, and partner or tool
+              status to select relevant messages. Resend processes email addresses, delivery events and
+              unsubscribe requests. We do not send journal entries or trading results to Resend for
+              marketing. You can unsubscribe in any campaign or change your topics in Settings.
+            </p>
+          </SubSection>
+
           <SubSection title="Technical and Log Data">
             <p>
               Our hosting infrastructure automatically collects standard server logs including IP

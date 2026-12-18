@@ -20,14 +20,15 @@ export default function TradeTable({ rows, showFilters = false, compact = false,
   }
   return (
     <>
-      {/* Mobile card list — visible only below sm breakpoint */}
-      <div className="space-y-2 sm:hidden">
+      {/* Cards fit tablets where the full table would need horizontal scrolling. */}
+      <div className={compact ? "space-y-2 sm:hidden" : "space-y-2 lg:hidden"}>
         {rows.map((t, idx) => {
           const result = pnlResult(t.pnl);
           const hasNote = t._journal && t._journal.hasNote;
           const hasImages = t._journal && t._journal.hasImages;
           const hasJournal = hasNote || hasImages;
           const leftBorderColor = result.edge;
+          const setup = t.setup?.split(', ')[0];
           const tradeNum = t._tradeNum || (totalCount > 0 ? totalCount - idx : rows.length - idx);
           return (
             <Link
@@ -53,22 +54,27 @@ export default function TradeTable({ rows, showFilters = false, compact = false,
                 </span>
               </div>
               {/* Row 2: Meta info */}
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 font-mono text-[11px] text-white/40">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] text-white/40">
                   {t.is_favorite ? <FavoriteTradeNumber tradeNum={tradeNum} /> : <span className="rounded border border-transparent px-1 py-px text-white/25">#{tradeNum}</span>}
-                  <span>{fmtDate(t.trade_date || t.closed_at || t.created_at)}</span>
-                  {t.session && <><span className="text-white/20">·</span><span>{t.session}</span></>}
-                  {t.setup && <><span className="text-white/20">·</span><span className="truncate max-w-[100px]">{t.setup.split(', ')[0]}</span></>}
+                  <span className="whitespace-nowrap">{fmtDate(t.trade_date || t.closed_at || t.created_at)}</span>
+                  {t.session && <><span className="text-white/20">·</span><span className="whitespace-nowrap">{t.session}</span></>}
+                  {setup && (
+                    <span className={'max-w-full rounded-lg border px-2 py-0.5 font-sans [overflow-wrap:anywhere] ' +
+                      (setup === 'No Setup' ? 'border-red-400/20 bg-red-500/10 text-red-300' : 'border-cyan-400/20 bg-cyan-500/10 text-cyan-300')}>
+                      {setup}
+                    </span>
+                  )}
                 </div>
-                <span className="text-white/25 text-xs">›</span>
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-white/40"><path d="m9 18 6-6-6-6" /></svg>
               </div>
             </Link>
           );
         })}
       </div>
 
-      {/* Desktop table — hidden below sm breakpoint */}
-      <div className="hidden sm:block overflow-x-auto">
+      {/* Full table */}
+      <div className={compact ? "hidden overflow-x-auto sm:block" : "hidden overflow-x-auto lg:block"}>
       <table className="ws-trade-table w-full min-w-[900px] border-collapse text-sm">
         <caption className="sr-only">Trade history</caption>
         <thead>
@@ -238,7 +244,14 @@ export default function TradeTable({ rows, showFilters = false, compact = false,
 
                 {/* Details link */}
                 <td className="px-3 py-3.5 text-right">
-                  <Link href={'/dashboard/trades/' + t.id} className="font-mono text-xs text-cyan-400 hover:underline">Details &rarr;</Link>
+                  <Link
+                    href={'/dashboard/trades/' + t.id}
+                    aria-label={'View trade details for ' + t.pair + ', trade ' + tradeNum}
+                    title="View trade details"
+                    className="inline-grid h-9 w-9 place-items-center rounded-lg text-cyan-300 hover:bg-cyan-400/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-400/70"
+                  >
+                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6" /></svg>
+                  </Link>
                 </td>
               </tr>
             );

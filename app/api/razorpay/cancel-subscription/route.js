@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createClient as createAdminClient } from '@supabase/supabase-js';
 import { cancelSubscription } from '@/lib/razorpay';
-import { sendEmail, isEmailConfigured } from '@/lib/email';
+import { billingEmail } from '@/lib/email-jobs.mjs';
 import { buildCancellationEmail } from '@/lib/subscription-emails';
 
 /**
@@ -73,14 +73,12 @@ export async function POST() {
       .eq('user_id', user.id);
 
     // Send cancellation email
-    if (isEmailConfigured()) {
-      try {
-        const cancelEmail = buildCancellationEmail({
-          accessUntil: isTrialing ? null : (sub.renews_at || null),
-        });
-        await sendEmail({ to: user.email, subject: cancelEmail.subject, html: cancelEmail.html });
-      } catch (e) { console.error('Cancellation email error:', e); }
-    }
+    try {
+      const cancelEmail = buildCancellationEmail({
+        accessUntil: isTrialing ? null : (sub.renews_at || null),
+      });
+      await billingEmail(admin, user, 'cancel', sub.razorpay_subscription_id, cancelEmail);
+    } catch (e) { console.error('Cancellation email error:', e); }
 
     return NextResponse.json({ ok: true });
   } catch (err) {

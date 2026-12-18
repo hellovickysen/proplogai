@@ -1,8 +1,9 @@
 "use client";
 
 import { fmtMoney, pnlResult } from '@/lib/stats';
+import { PURCHASE_LABELS, recentPropActivity } from '@/lib/prop-expense-activity.mjs';
 import { useState, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { createExpense, updateExpense, deleteExpense, createPayout, updatePayout, deletePayout, renameFirm } from '@/app/dashboard/prop-expenses/actions';
 import { createTrophy } from '@/app/dashboard/trophies/actions';
 import UploadTrophyForm from '@/components/trophies/UploadTrophyForm';
@@ -25,8 +26,13 @@ function Spinner() {
 
 const gradientText = { background: 'linear-gradient(120deg,#a78bfa,#22d3ee)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' };
 const TABS = ['Dashboard', 'Accounts', 'Payouts'];
+const DASHBOARD_PERIODS = [
+  { key: 'all', label: 'All' },
+  { key: 'month', label: 'This Month' },
+  { key: 'this-year', label: 'This Year' },
+  { key: 'last-year', label: 'Last Year' },
+];
 const ACCOUNT_SIZES = ['$5K', '$10K', '$25K', '$50K', '$100K', '$150K', '$200K', '$250K', '$300K', '$400K', '$500K'];
-const PURCHASE_LABELS = { new: 'New Purchase', renewal: 'Renewal', activation: 'Activation' };
 const PURCHASE_COLORS = { new: 'bg-cyan-500/15 text-cyan-300 border-cyan-400/30', renewal: 'bg-amber-500/15 text-amber-300 border-amber-400/30', activation: 'bg-violet-500/15 text-violet-300 border-violet-400/30' };
 const field = 'w-full rounded-lg border border-white/10 bg-black/30 px-3.5 py-2.5 text-sm outline-none focus:border-cyan-400/60';
 const labelCls = 'mb-1.5 block font-mono text-xs uppercase tracking-wider text-white/55';
@@ -848,13 +854,16 @@ function FirmDashboard({
 
 /* ─── Main Component ─────────────────────────────────────────── */
 
-export default function ExpenseTracker({ expenses: allExpenses, payouts: allPayouts, trophies, initialAction = '', initialTab = '' }) {
+export default function ExpenseTracker({ expenses: allExpenses, payouts: allPayouts, trophies }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const toast = useToast();
-  const opensPayout = initialAction === 'add' && initialTab === 'payouts';
-  const [tab, setTab] = useState(opensPayout ? 'Payouts' : 'Dashboard');
-  const [showExpenseForm, setShowExpenseForm] = useState(initialAction === 'add' && !opensPayout);
-  const [showPayoutForm, setShowPayoutForm] = useState(opensPayout);
+  const payoutTab = searchParams.get('tab') === 'payouts';
+  const requestedForm = searchParams.get('action') === 'add' ? (payoutTab ? 'payout' : 'expense') : null;
+  const [selectedTab, setTab] = useState(payoutTab ? 'Payouts' : 'Dashboard');
+  const [addForm, setAddForm] = useState(null);
+  const tab = requestedForm === 'payout' ? 'Payouts' : selectedTab;
+  const openForm = requestedForm ?? addForm;
   const [showTrophyForm, setShowTrophyForm] = useState(false);
   const [expandedFirm, setExpandedFirm] = useState(null);
   const [selectedFirm, setSelectedFirm] = useState(null);
@@ -874,35 +883,25 @@ export default function ExpenseTracker({ expenses: allExpenses, payouts: allPayo
   const payouts = useMemo(() => firm ? allPayouts.filter(p => p.firm_name === firm) : allPayouts, [allPayouts, firm]);
   const allTrophies = useMemo(() => (trophies || []).filter(t => !firm || t.firm_name === firm), [trophies, firm]);
 
-  // Dashboard scope filter: All, current month, or the preceding Apr–Mar financial year.
   const now = new Date();
-  const curYear = now.getFullYear();
-  const curMonth = now.getMonth();
-  const fiscalStartYear = curMonth >= 3 ? curYear : curYear - 1;
-  const currentFYStart = new Date(fiscalStartYear, 3, 1);
-  const currentFYEnd = new Date(curYear, curMonth, now.getDate() + 1);
-  const currentFYLabel = `FY ${fiscalStartYear}–${String(fiscalStartYear + 1).slice(-2)}`;
-  const lastFYStart = new Date(fiscalStartYear - 1, 3, 1);
-  const lastFYEnd = currentFYStart;
-  const lastFYLabel = `FY ${fiscalStartYear - 1}–${String(fiscalStartYear).slice(-2)}`;
-  const isInRange = (dateValue, start, end) => {
-    const date = new Date(dateValue + 'T00:00:00');
-    return date >= start && date < end;
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const periods = {
+    month: {
+      label: now.toLocaleString('en-US', { month: 'long' }),
+      start: new Date(year, month, 1),
+      end: new Date(year, month + 1, 1),
+    },
+    'this-year': { label: year, start: new Date(year, 0, 1), end: new Date(year + 1, 0, 1) },
+    'last-year': { label: year - 1, start: new Date(year - 1, 0, 1), end: new Date(year, 0, 1) },
   };
-  const dExpenses = dashboardScope === 'month'
-    ? expenses.filter(e => { const d = new Date(e.expense_date + 'T00:00:00'); return d.getFullYear() === curYear && d.getMonth() === curMonth; })
-    : dashboardScope === 'current-fy'
-      ? expenses.filter(e => isInRange(e.expense_date, currentFYStart, currentFYEnd))
-      : dashboardScope === 'last-fy'
-        ? expenses.filter(e => isInRange(e.expense_date, lastFYStart, lastFYEnd))
-        : expenses;
-  const dPayouts = dashboardScope === 'month'
-    ? payouts.filter(p => { const d = new Date(p.payout_date + 'T00:00:00'); return d.getFullYear() === curYear && d.getMonth() === curMonth; })
-    : dashboardScope === 'current-fy'
-      ? payouts.filter(p => isInRange(p.payout_date, currentFYStart, currentFYEnd))
-      : dashboardScope === 'last-fy'
-        ? payouts.filter(p => isInRange(p.payout_date, lastFYStart, lastFYEnd))
-        : payouts;
+  const period = periods[dashboardScope];
+  const isInPeriod = (dateValue) => {
+    const date = new Date(dateValue + 'T00:00:00');
+    return date >= period.start && date < period.end;
+  };
+  const dExpenses = period ? expenses.filter(e => isInPeriod(e.expense_date)) : expenses;
+  const dPayouts = period ? payouts.filter(p => isInPeriod(p.payout_date)) : payouts;
 
   // The Accounts and Payouts tabs show all dates for the selected firm.
   const totalExpense = expenses.reduce((sum, row) => sum + (Number(row.total_cost) || 0), 0);
@@ -952,10 +951,19 @@ export default function ExpenseTracker({ expenses: allExpenses, payouts: allPayo
   }, [firmMap, accountsSort, accountTypeFilter]);
 
   // Handlers
+  function closeAddForm() {
+    setAddForm(null);
+    if (!requestedForm) return;
+    if (requestedForm === 'payout') setTab('Payouts');
+    const url = new URL(window.location.href);
+    url.searchParams.delete('action');
+    window.history.replaceState(null, '', url);
+  }
+
   async function handleAddExpense(data) {
     const res = await createExpense(data);
     if (res.error) { if (toast) toast.error(res.error); }
-    else { if (toast) toast.success('Prop expense added!'); setShowExpenseForm(false); router.refresh(); }
+    else { if (toast) toast.success('Prop expense added!'); closeAddForm(); router.refresh(); }
   }
 
   async function handleUpdateExpense(id, data) {
@@ -994,7 +1002,7 @@ export default function ExpenseTracker({ expenses: allExpenses, payouts: allPayo
     } else {
       if (toast) toast.success('Payout added!');
     }
-    setShowPayoutForm(false);
+    closeAddForm();
     router.refresh();
   }
 
@@ -1052,8 +1060,8 @@ export default function ExpenseTracker({ expenses: allExpenses, payouts: allPayo
           onDeletePayout={handleDeletePayout}
           onEditExpense={setEditingExpense}
           onEditPayout={setEditingPayout}
-          onAddExpense={() => setShowExpenseForm(true)}
-          onAddPayout={() => setShowPayoutForm(true)}
+          onAddExpense={() => setAddForm('expense')}
+          onAddPayout={() => setAddForm('payout')}
           onAddTrophy={() => setShowTrophyForm(true)}
           onRenameFirm={handleRenameFirm}
         />
@@ -1070,7 +1078,7 @@ export default function ExpenseTracker({ expenses: allExpenses, payouts: allPayo
                 </select>
               </label>
             </div>
-            <button onClick={() => setShowExpenseForm(true)} className="rounded-xl px-4 py-2 text-sm font-semibold text-[#08080f]" style={{ background: 'linear-gradient(120deg,#a78bfa,#22d3ee)' }}>
+            <button onClick={() => setAddForm('expense')} className="rounded-xl px-4 py-2 text-sm font-semibold text-[#08080f]" style={{ background: 'linear-gradient(120deg,#a78bfa,#22d3ee)' }}>
               + Add Expense
             </button>
           </div>
@@ -1088,22 +1096,14 @@ export default function ExpenseTracker({ expenses: allExpenses, payouts: allPayo
           {/* ─── Dashboard Tab ──────────────────────────────── */}
           {tab === 'Dashboard' && (
             <div className="space-y-6">
-              <div className="flex items-center gap-1.5">
-                {[{ key: 'all', label: 'All' }, { key: 'month', label: 'This Month' }, { key: 'current-fy', label: 'Current FY' }, { key: 'last-fy', label: 'Last FY' }].map(s => (
+              <div className="flex flex-wrap items-center gap-1.5">
+                {DASHBOARD_PERIODS.map(s => (
                   <button key={s.key} aria-pressed={dashboardScope === s.key} onClick={() => setDashboardScope(s.key)}
                     className={'rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ' + (dashboardScope === s.key ? 'bg-white/[0.08] text-white' : 'text-white/35 hover:text-white/60')}>
                     {s.label}
                   </button>
                 ))}
-                {dashboardScope === 'month' && (
-                  <span className="ml-1 font-mono text-[11px] text-white/40">{new Date().toLocaleString('en-US', { month: 'long' })}</span>
-                )}
-                {dashboardScope === 'current-fy' && (
-                  <span className="ml-1 font-mono text-[11px] text-white/40">{currentFYLabel}</span>
-                )}
-                {dashboardScope === 'last-fy' && (
-                  <span className="ml-1 font-mono text-[11px] text-white/40">{lastFYLabel}</span>
-                )}
+                {period && <span className="ml-1 font-mono text-[11px] text-white/40">{period.label}</span>}
               </div>
 
               <ExpenseSummary fees={dTotalExpense} payouts={dTotalPayout} />
@@ -1115,16 +1115,12 @@ export default function ExpenseTracker({ expenses: allExpenses, payouts: allPayo
               </div>
 
               <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-                <div className="mb-4 font-display text-base font-semibold">{dashboardScope === 'month' ? new Date().toLocaleString('en-US', { month: 'long' }) + ' activity' : dashboardScope === 'current-fy' ? currentFYLabel + ' activity' : dashboardScope === 'last-fy' ? lastFYLabel + ' activity' : 'Recent activity'}</div>
+                <div className="mb-4 font-display text-base font-semibold">{period ? period.label + ' activity' : 'Recent activity'}</div>
                 {dExpenses.length === 0 && dPayouts.length === 0 ? (
                   <div className="py-4 text-center"><ExpensesEmptyIcon /><p className="mt-4 text-sm text-white/40">No activity yet. Add your first prop expense or payout.</p></div>
                 ) : (
                   <div className="space-y-3">
-                    {[...[...dExpenses].sort((a, b) => new Date(b.expense_date) - new Date(a.expense_date) || new Date(b.created_at) - new Date(a.created_at)).slice(0, 5).map((e) => ({ type: 'expense', ...e, date: e.expense_date, amt: e.total_cost })),
-                      ...[...dPayouts].sort((a, b) => new Date(b.payout_date) - new Date(a.payout_date) || new Date(b.created_at) - new Date(a.created_at)).slice(0, 5).map((p) => ({ type: 'payout', ...p, date: p.payout_date, amt: p.amount }))
-                    ]
-                      .sort((a, b) => new Date(b.date) - new Date(a.date) || new Date(b.created_at) - new Date(a.created_at))
-                      .slice(0, 8)
+                    {recentPropActivity(dExpenses, dPayouts, 8, 5)
                       .map((item) => (
                         <button type="button" key={item.id} onClick={() => openFirmDashboard(item.firm_name)} className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2.5 text-left transition-colors hover:border-cyan-400/30 hover:bg-white/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60 sm:gap-3 sm:px-4 sm:py-3">
                           <div className={'grid h-8 w-8 sm:h-9 sm:w-9 flex-shrink-0 place-items-center rounded-lg font-display text-xs sm:text-sm font-bold ' + (item.type === 'payout' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-white/[0.06] text-white/60')}>
@@ -1239,7 +1235,7 @@ export default function ExpenseTracker({ expenses: allExpenses, payouts: allPayo
                   <div className="font-mono text-xs uppercase tracking-wider text-white/45">Total Payouts</div>
                   <div className={'mt-1 font-display text-3xl font-bold ' + pnlResult(totalPayout).text}>{fmtMoney(totalPayout)}</div>
                 </div>
-                <button onClick={() => setShowPayoutForm(true)} className="w-fit flex-shrink-0 rounded-xl px-4 py-2 text-sm font-semibold text-[#08080f]" style={{ background: 'linear-gradient(120deg,#34d399,#22d3ee)' }}>
+                <button onClick={() => setAddForm('payout')} className="w-fit flex-shrink-0 rounded-xl px-4 py-2 text-sm font-semibold text-[#08080f]" style={{ background: 'linear-gradient(120deg,#34d399,#22d3ee)' }}>
                   + Add Payout
                 </button>
               </div>
@@ -1285,12 +1281,12 @@ export default function ExpenseTracker({ expenses: allExpenses, payouts: allPayo
       )}
 
       {/* ─── Modals (always available) ──────────────────── */}
-      <Modal open={showExpenseForm} onClose={() => setShowExpenseForm(false)} title={selectedFirm ? `Add Expense — ${selectedFirm}` : 'Add Expense'}>
-        <AddExpenseForm onSave={handleAddExpense} onCancel={() => setShowExpenseForm(false)} existingFirms={firmNames} defaultFirmName={selectedFirm || firm} />
+      <Modal open={openForm === 'expense'} onClose={closeAddForm} title={selectedFirm ? `Add Expense — ${selectedFirm}` : 'Add Expense'}>
+        <AddExpenseForm onSave={handleAddExpense} onCancel={closeAddForm} existingFirms={firmNames} defaultFirmName={selectedFirm || firm} />
       </Modal>
 
-      <Modal open={showPayoutForm} onClose={() => setShowPayoutForm(false)} title={selectedFirm ? `Add Payout — ${selectedFirm}` : 'Add Payout'}>
-        <AddPayoutForm onSave={handleAddPayout} onCancel={() => setShowPayoutForm(false)} existingFirms={firmNames} defaultFirmName={selectedFirm || firm} />
+      <Modal open={openForm === 'payout'} onClose={closeAddForm} title={selectedFirm ? `Add Payout — ${selectedFirm}` : 'Add Payout'}>
+        <AddPayoutForm onSave={handleAddPayout} onCancel={closeAddForm} existingFirms={firmNames} defaultFirmName={selectedFirm || firm} />
       </Modal>
 
       <Modal open={showTrophyForm} onClose={() => setShowTrophyForm(false)} title={selectedFirm ? `Add Trophy — ${selectedFirm}` : 'Add Trophy'}>

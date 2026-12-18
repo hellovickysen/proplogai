@@ -148,7 +148,7 @@ export async function replyToTicket(ticketId, message, screenshotUrls = []) {
   return { ok: true };
 }
 
-export async function closeTicket(ticketId, sendTranscript = true) {
+export async function closeTicket(ticketId, sendTranscript = false) {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: 'Not signed in.' };
@@ -162,20 +162,21 @@ export async function closeTicket(ticketId, sendTranscript = true) {
 
   if (!ticket) return { error: 'Ticket not found.' };
 
-  const { data: replies } = await supabase
+  const { data: replies, error: repliesError } = await supabase
     .from('ticket_replies')
     .select('sender_role, message, screenshot_urls, created_at')
     .eq('ticket_id', ticketId)
     .order('created_at', { ascending: true });
 
-  // Send transcript email only if requested
+  if (repliesError) return { error: 'Could not load replies. Ticket remains open.' };
   if (sendTranscript) {
-    try {
-      const { sendTicketTranscript } = await import('@/lib/email');
-      await sendTicketTranscript(ticket.user_email || user.email, ticket, replies || []);
-    } catch (e) {
-      console.error('[closeTicket] Transcript email failed:', e?.message);
+    const { sendTicketTranscript } = await import('@/lib/email');
+    const recipient = user;
+    if (!recipient?.email_confirmed_at || !recipient.email) {
+      return { error: 'No verified address available. Ticket remains open.' };
     }
+    const result = await sendTicketTranscript(recipient.email, ticket, replies || []);
+    if (!result.ok) return { error: 'Transcript submission failed. Ticket remains open. Retry or close without a transcript.' };
   }
 
   // Clean up screenshots

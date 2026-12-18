@@ -1,0 +1,50 @@
+// Standalone verification with a disposable PGlite database. No hosted connections.
+const {PGlite}=require('@electric-sql/pglite');
+const assert=require('node:assert/strict');
+const sql=require('node:fs').readFileSync('supabase/migrations/20261209_marketing.sql','utf8');
+(async()=>{
+ const db=new PGlite();
+ await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;
+ create schema auth;
+ create table auth.users(id uuid primary key default gen_random_uuid(),email text,email_confirmed_at timestamptz,created_at timestamptz default now(),last_sign_in_at timestamptz,deleted_at timestamptz,banned_until timestamptz);
+ create table public.subscriptions(user_id uuid,status text,razorpay_subscription_id text,trial_ends_at timestamptz,created_at timestamptz default now());
+ create table public.trades(user_id uuid,created_at timestamptz);
+ create table public.tool_leads(email text,verified boolean);
+ create table public.affiliates(user_id uuid,status text);
+ insert into auth.users(email,email_confirmed_at) values('one@example.test',now());
+ insert into public.tool_leads values('other@example.test',true);
+ insert into public.subscriptions(user_id,status,trial_ends_at) select id,'active',now()+interval '1 day' from auth.users;`);
+ await db.exec(sql);await db.exec(sql);
+ const query=async sql=>(await db.query(sql)).rows;
+ const scalar=async sql=>Object.values((await query(sql))[0])[0];
+ const owner=await scalar('select id from auth.users');
+ await db.exec('set role service_role');
+ assert.equal(await scalar('select count(*) from marketing_audience()'),0);
+ assert.equal(await scalar("select marketing_request('one@example.test','ip','digest')"),true);
+ assert.equal(await scalar("select marketing_request('one@example.test','ip','other')"),false);
+ assert.equal(await scalar('select count(*) from marketing_audience()'),0);
+ assert.equal(await scalar("select marketing_confirm('digest')"),true);
+ assert.equal(await scalar("select marketing_confirm('digest')"),false);
+ const [row]=await query('select * from marketing_audience()');
+ assert.deepEqual(row.topics,['insights']);assert.equal(row.paid,false);assert.equal(row.registered,true);
+ await db.exec("update marketing_contacts set topics='{}',source='verified-settings'");
+ assert.notEqual(await scalar('select revision from marketing_contacts'),row.revision);
+ assert.equal(await scalar('select count(*) from marketing_consent'),2);
+ await db.exec("update marketing_contacts set suppressed=true");
+ assert.equal(await scalar("select marketing_request('one@example.test','another','new')"),false);
+ await db.exec(`insert into marketing_campaigns(created_by,subject,body,topic,segment,target,state,due_at)
+ values('${owner}','hello','world','insights','all','/dashboard','scheduled',now())`);
+ assert.equal(await scalar('select count(*) from marketing_claim()'),1);
+ assert.equal(await scalar('select count(*) from marketing_claim()'),0);
+ await db.exec("update marketing_campaigns set lease_until=now()-interval '1 minute'");
+ assert.equal(await scalar('select count(*) from marketing_claim()'),0);
+ assert.equal(await scalar('select state from marketing_campaigns'),'review');
+ await db.exec("insert into marketing_events(event_id,broadcast_id,email_id,kind) values ('evt1','b','m','email.delivered'),('evt2','b','m','email.delivered'),('evt3','b','m','email.clicked')");
+ const [metric]=await query('select * from marketing_metrics');
+ assert.equal(Number(metric.delivered),1);assert.equal(Number(metric.clicked),1);
+ await db.exec('reset role; set role authenticated');
+ for(const sql of ['select * from marketing_contacts','select * from marketing_metrics','select * from marketing_audience()','select * from marketing_claim()',"select marketing_confirm('digest')"])
+   await assert.rejects(query(sql),/permission denied/);
+ await db.close();
+ console.log('PASS: migration replay, consent, throttle, segment join, suppression, claim recovery and permissions');
+})().catch(e=>{console.error(e.message,e.position);process.exitCode=1});

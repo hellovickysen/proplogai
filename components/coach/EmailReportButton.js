@@ -15,7 +15,7 @@ export default function EmailReportButton() {
       if (res && res.error) {
         if (toast) toast.error(res.error);
       } else {
-        if (toast) toast.success('Coach report sent to your email!');
+        if (toast) toast.success('Private review link submitted for delivery.');
       }
     } catch (e) {
       if (toast) toast.error('Failed to send email.');
@@ -29,7 +29,7 @@ export default function EmailReportButton() {
       disabled={busy}
       className="rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm font-medium text-white/70 transition-colors hover:text-white disabled:opacity-60"
     >
-      {busy ? 'Sending…' : '✉ Email Report'}
+      {busy ? 'Sending…' : 'Email me a private review link'}
     </button>
   );
 }

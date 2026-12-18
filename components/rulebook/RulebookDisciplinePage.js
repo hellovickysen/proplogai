@@ -297,7 +297,7 @@ export default function RulebookDisciplinePage({ rules, accountId, accountName, 
         <h1>Rulebook</h1>
         <p className="rb-intro">{accountName ? 'Your trading limits and commitments for this account.' : 'Your shared trading limits and commitments.'}</p>
       </div>
-      <time dateTime={today} className="rb-date">{formatTradingDate(today)} <span>· IST</span></time>
+      <time dateTime={today} className="rb-date">{formatTradingDate(today)}</time>
     </header>
 
     <div ref={tabList} className="rb-tabs" role="tablist" aria-label="Rulebook sections">

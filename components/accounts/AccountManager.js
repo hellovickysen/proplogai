@@ -29,9 +29,9 @@ const gradientBtn = { background: 'linear-gradient(120deg, #a78bfa, #22d3ee)' };
 const field = 'w-full rounded-lg border border-white/10 bg-black/30 px-3.5 py-2.5 text-sm outline-none focus:border-cyan-400/60';
 const labelCls = 'mb-1.5 block font-mono text-xs uppercase tracking-wider text-white/55';
 
-export default function AccountManager({ accounts = [], archivedAccounts = [], stats = {}, allAccountsStats = {} }) {
+export default function AccountManager({ initiallyCreating = false, accounts = [], archivedAccounts = [], stats = {}, allAccountsStats = {} }) {
   const [tab, setTab] = useState('active');
-  const [showCreate, setShowCreate] = useState(false);
+  const [showCreate, setShowCreate] = useState(initiallyCreating);
   const [editId, setEditId] = useState(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
@@ -52,6 +52,7 @@ export default function AccountManager({ accounts = [], archivedAccounts = [], s
     const res = await createAccount(form);
     if (res.error) { setError(res.error); setSaving(false); return; }
     resetForm();
+    window.dispatchEvent(new CustomEvent('workspace-task-complete',{detail:'account'}));
     setShowCreate(false);
     setSaving(false);
     router.refresh();
@@ -263,6 +264,7 @@ export default function AccountManager({ accounts = [], archivedAccounts = [], s
           {/* Create new account */}
           {!showCreate ? (
             <button
+              data-walk="add-account"
               onClick={() => { setShowCreate(true); setEditId(null); resetForm(); setError(null); }}
               className="flex items-center gap-2 rounded-xl border border-dashed border-white/15 bg-white/[0.02] px-5 py-4 text-sm text-white/50 hover:text-white/80 hover:border-white/30 transition-colors w-full sm:w-auto"
             >
@@ -272,7 +274,7 @@ export default function AccountManager({ accounts = [], archivedAccounts = [], s
               Add account
             </button>
           ) : (
-            <div className="rounded-2xl border border-violet-400/20 bg-violet-500/[0.03] p-5 max-w-lg space-y-4">
+            <div data-walk="account-form" className="rounded-2xl border border-violet-400/20 bg-violet-500/[0.03] p-5 max-w-lg space-y-4">
               <h3 className="font-display text-base font-semibold">New account</h3>
               <div>
                 <label className={labelCls}>Account name *</label>

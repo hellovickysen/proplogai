@@ -1,3 +1,4 @@
+import Newsletter from './Newsletter';
 import Link from 'next/link';
 
 const gradientText = { background: 'linear-gradient(120deg,#a78bfa,#22d3ee)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' };
@@ -50,9 +51,9 @@ export default function LandingFooter({ showGuides = false }) {
               </p>
               <div className="footer-newsletter-body">
                 <h3 className="footer-newsletter-title mb-1.5 text-[15px] font-semibold leading-snug text-white">
-                  {showGuides ? 'For your next session.' : 'One useful read for the week ahead.'}
+                  {showGuides ? 'For your next session.' : 'A two-minute journal exercise each week.'}
                 </h3>
-                {showGuides ? (
+                {showGuides && (
                   <ul className="footer-guide-links mt-3.5">
                     {journalGuides.map(([title, slug]) => (
                       <li key={slug} className="border-t border-[#334456]">
@@ -62,28 +63,14 @@ export default function LandingFooter({ showGuides = false }) {
                       </li>
                     ))}
                   </ul>
-                ) : (
-                  <>
-                    <p className="footer-newsletter-description mb-5 text-xs text-white/35">
-                      Trading psychology tips, discipline strategies, and platform updates.
-                    </p>
-                    <div className="footer-fields flex flex-col gap-3">
-                      <input
-                        type="email"
-                        aria-label="Email address for weekly trading insights"
-                        autoComplete="email"
-                        placeholder="you@domain.com"
-                        className="min-w-0 rounded-lg border border-white/10 bg-black/40 px-3.5 py-2.5 text-sm text-white outline-none placeholder:text-white/25 focus:border-violet-400/40"
-                      />
-                      <button
-                        className="w-full rounded-lg py-2.5 text-sm font-bold text-[#08080f]"
-                        style={{ background: 'linear-gradient(120deg,#a78bfa,#22d3ee)' }}
-                      >
-                        Subscribe
-                      </button>
-                    </div>
-                  </>
                 )}
+                {process.env.MARKETING_SIGNUP_ENABLED === 'true' ? (
+                  <div className={showGuides ? 'mt-4 border-t border-white/15 pt-5' : ''}>
+                    {showGuides && <h3 className="mb-1 text-base font-semibold text-white">Weekly Trading Insights</h3>}
+                    <Link href="/newsletter#sample" className="text-sm text-cyan-200 underline underline-offset-4">Read a sample before subscribing</Link>
+                    <Newsletter />
+                  </div>
+                ) : !showGuides && <Link href="/blogs/" className="text-sm text-cyan-300">Read the blog</Link>}
               </div>
             </div>
           </div>

@@ -10,7 +10,7 @@ const field = 'w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 te
 const PAGE_SIZE = 20;
 
 /* ─── Custom themed dropdown (single-select) ──────────────── */
-function FilterDropdown({ label, value, onChange, placeholder, options, counts, compact = false }) {
+function FilterDropdown({ label, value, onChange, placeholder, options, counts, compact = false, className = '' }) {
   const [open, setOpen] = useState(false);
   const [openUp, setOpenUp] = useState(false);
   const ref = useRef(null);
@@ -35,15 +35,15 @@ function FilterDropdown({ label, value, onChange, placeholder, options, counts, 
   const displayValue = value || placeholder;
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className={'relative min-w-0 ' + className}>
       <label className="mb-1 block font-mono text-xs uppercase tracking-wider text-white/50">{label}</label>
       <button
         type="button"
         onClick={toggleOpen}
         className={field + ' flex w-full cursor-pointer items-center justify-between gap-2 text-left sm:w-auto sm:min-w-[130px]'}
       >
-        <span className={value ? 'text-white' : 'text-white/50'}>{displayValue}</span>
-        <span className={'text-white/30 text-[10px] transition-transform ' + (open ? 'rotate-180' : '')}>&#9660;</span>
+        <span className={'truncate ' + (value ? 'text-white' : 'text-white/50')}>{displayValue}</span>
+        <span className={'shrink-0 text-white/30 text-[10px] transition-transform ' + (open ? 'rotate-180' : '')}>&#9660;</span>
       </button>
       {open && (
         <div className={'absolute left-0 z-[1000] rounded-xl border border-white/10 bg-[#12121a] py-1 shadow-xl overflow-y-auto styled-scrollbar ' + (compact ? 'w-full min-w-0 max-h-48' : 'min-w-[200px] max-h-[min(16rem,calc(100vh-10rem))]') + ' ' + (openUp ? 'bottom-full mb-1' : 'top-full mt-1')}>
@@ -60,10 +60,11 @@ function FilterDropdown({ label, value, onChange, placeholder, options, counts, 
               key={opt}
               type="button"
               onClick={() => { onChange(opt); setOpen(false); }}
-              className={'flex w-full items-center justify-between whitespace-nowrap px-3.5 py-2 text-sm transition-colors ' +
+              className={'flex w-full items-center justify-between px-3.5 py-2 text-left text-sm transition-colors ' +
+                (compact ? '' : 'whitespace-nowrap ') +
                 (opt === value ? 'bg-cyan-500/15 text-cyan-300 font-semibold' : 'text-white/70 hover:bg-white/[0.06] hover:text-white')}
             >
-              <span>{opt}</span>
+              <span className="min-w-0 break-words">{opt}</span>
               {counts && counts[opt] != null && (
                 <span className="ml-3 font-mono text-[11px] text-white/30">{counts[opt]}</span>
               )}
@@ -293,7 +294,8 @@ export default function TradeFilters({ trades, prefs }) {
   useEffect(() => {
     if (highlightTradeId) {
       setTimeout(() => {
-        const el = document.querySelector(`[data-trade-id="${highlightTradeId}"]`);
+        const matches = document.querySelectorAll('[data-trade-id="' + CSS.escape(highlightTradeId) + '"]');
+        const el = Array.from(matches).find(row => row.getClientRects().length > 0);
         if (el) {
           el.scrollIntoView({ behavior: 'smooth', block: 'center' });
           el.classList.add('ring-2', 'ring-violet-400/50', 'bg-violet-400/[0.06]');
@@ -542,27 +544,23 @@ export default function TradeFilters({ trades, prefs }) {
           </button>
         </div>
         {filtersOpen && (
-          <div className="mb-4 grid grid-cols-2 gap-2">
-            <FilterDropdown label="Setup" value={setupFilter} onChange={setSetupFilter} placeholder="All setups" options={setupOptions} />
-            <FilterDropdown label="Emotion" value={emotionFilter} onChange={setEmotionFilter} placeholder="All emotions" options={emotionOptions} />
-            <FilterDropdown label="Session" value={sessionFilter} onChange={setSessionFilter} placeholder="All sessions" options={sessionOptions} />
+          <div className="mb-4 grid grid-cols-2 items-end gap-2 [&>div>button]:h-11 [&>div>button>span:first-child]:truncate">
+            <FilterDropdown label="Setup" value={setupFilter} onChange={setSetupFilter} placeholder="All setups" options={setupOptions} compact />
+            <FilterDropdown label="Emotion" value={emotionFilter} onChange={setEmotionFilter} placeholder="All emotions" options={emotionOptions} compact />
+            <FilterDropdown label="Session" value={sessionFilter} onChange={setSessionFilter} placeholder="All sessions" options={sessionOptions} compact className={tagOptions.length === 0 ? 'col-span-2' : ''} />
             {tagOptions.length > 0 && <MultiFilterDropdown label="Tags" selected={tagFilter} onChange={setTagFilter} placeholder="All tags" options={tagOptions} counts={tagCounts} compact />}
-            <div className="flex items-end pb-0.5">
-              <button type="button" onClick={() => setFavoritesOnly(v => !v)} className={'flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2.5 transition-all ' + (favoritesOnly ? 'border-amber-400/40 bg-amber-400/[0.08] text-amber-300' : 'border-white/10 bg-black/30 text-white/55 hover:border-white/20')}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill={favoritesOnly ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m12 3 2.75 5.57 6.15.89-4.45 4.33 1.05 6.12L12 17.02l-5.5 2.89 1.05-6.12L3.1 9.46l6.15-.89L12 3Z" /></svg>
-                <span className="text-xs font-semibold">Favorites</span>
-              </button>
-            </div>
-            <div className="flex items-end pb-0.5">
-              <button type="button" onClick={() => setHasLesson(v => !v)} className={'flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2.5 transition-all ' + (hasLesson ? 'border-violet-400/30 bg-violet-400/[0.08]' : 'border-white/10 bg-black/30 hover:border-white/20')}>
-                <span className={'flex h-4 w-4 items-center justify-center rounded border transition-all ' + (hasLesson ? 'border-violet-400 bg-violet-400' : 'border-white/30 bg-transparent')}>
-                  {hasLesson && <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#08080f" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg>}
-                </span>
-                <span className={'text-xs font-semibold ' + (hasLesson ? 'text-violet-300' : 'text-white/55')}>Has lesson</span>
-              </button>
-            </div>
-            <DatePickerDropdown label="From" value={dateFrom} onChange={setDateFrom} className="sm:w-auto sm:min-w-[150px]" />
-            <DatePickerDropdown label="To" value={dateTo} onChange={setDateTo} className="sm:w-auto sm:min-w-[150px]" />
+            <DatePickerDropdown label="From" value={dateFrom} onChange={setDateFrom} className="min-w-0" />
+            <DatePickerDropdown label="To" value={dateTo} onChange={setDateTo} className="min-w-0" />
+            <button type="button" aria-pressed={favoritesOnly} onClick={() => setFavoritesOnly(v => !v)} className={'flex h-11 min-w-0 cursor-pointer items-center gap-2 rounded-lg border px-3 transition-all ' + (favoritesOnly ? 'border-amber-400/40 bg-amber-400/[0.08] text-amber-300' : 'border-white/10 bg-black/30 text-white/55 hover:border-white/20')}>
+              <svg aria-hidden="true" className="shrink-0" width="14" height="14" viewBox="0 0 24 24" fill={favoritesOnly ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m12 3 2.75 5.57 6.15.89-4.45 4.33 1.05 6.12L12 17.02l-5.5 2.89 1.05-6.12L3.1 9.46l6.15-.89L12 3Z" /></svg>
+              <span className="text-xs font-semibold">Favorites</span>
+            </button>
+            <button type="button" aria-pressed={hasLesson} onClick={() => setHasLesson(v => !v)} className={'flex h-11 min-w-0 cursor-pointer items-center gap-2 rounded-lg border px-3 transition-all ' + (hasLesson ? 'border-violet-400/30 bg-violet-400/[0.08]' : 'border-white/10 bg-black/30 hover:border-white/20')}>
+              <span className={'flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-all ' + (hasLesson ? 'border-violet-400 bg-violet-400' : 'border-white/30 bg-transparent')}>
+                {hasLesson && <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#08080f" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg>}
+              </span>
+              <span className={'text-xs font-semibold ' + (hasLesson ? 'text-violet-300' : 'text-white/55')}>Has lesson</span>
+            </button>
             {hasFilters && (
               <button onClick={() => { setResult('all'); setSetupFilter(''); setEmotionFilter(''); setSessionFilter(''); setTagFilter([]); setHasLesson(false); setFavoritesOnly(false); setDateFrom(''); setDateTo(''); setFiltersOpen(false); }} className="col-span-2 rounded-lg border border-cyan-400/40 bg-cyan-500/10 px-3 py-2.5 text-xs font-semibold text-cyan-300 hover:bg-cyan-500/20 transition-colors">Clear filters</button>
             )}

@@ -226,6 +226,7 @@ export default function PlaybookPage({ setups, customSetupLimit = -1, planAccess
     if (res.error) {
       if (toast) toast.error(res.error);
     } else {
+      window.dispatchEvent(new CustomEvent('workspace-task-complete',{detail:'strategy'}));
       if (toast) toast.success('Default setups created!');
     }
     setSeeding(false);
@@ -237,6 +238,7 @@ export default function PlaybookPage({ setups, customSetupLimit = -1, planAccess
     if (res.error) {
       if (toast) toast.error(res.error);
     } else {
+      window.dispatchEvent(new CustomEvent('workspace-task-complete',{detail:'strategy'}));
       if (toast) toast.success('Setup created!');
       setEditing(null);
       router.refresh();
@@ -249,6 +251,7 @@ export default function PlaybookPage({ setups, customSetupLimit = -1, planAccess
     if (res.error) {
       if (toast) toast.error(res.error);
     } else {
+      window.dispatchEvent(new CustomEvent('workspace-task-complete',{detail:'strategy'}));
       if (toast) toast.success('Setup updated!');
       setEditing(null);
       router.refresh();
@@ -275,6 +278,7 @@ export default function PlaybookPage({ setups, customSetupLimit = -1, planAccess
     if (res.error) {
       if (toast) toast.error(res.error);
     } else {
+      window.dispatchEvent(new CustomEvent('workspace-task-complete',{detail:'strategy'}));
       if (toast) toast.success('Default setups restored!');
       router.refresh();
     }
@@ -301,7 +305,7 @@ export default function PlaybookPage({ setups, customSetupLimit = -1, planAccess
         <h1 className="font-display text-2xl font-bold">Playbook</h1>
         <p className="mt-1 text-sm text-white/55">Define your trading setups and execution criteria. Each setup belongs in your playbook.</p>
 
-        <div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.03] p-10 text-center">
+        <div data-walk="playbook" className="mt-8 rounded-2xl border border-white/10 bg-white/[0.03] p-10 text-center">
           <RulebookEmptyIcon />
           <h2 className="font-display text-xl font-bold">Build your playbook</h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-white/55">
@@ -337,7 +341,7 @@ export default function PlaybookPage({ setups, customSetupLimit = -1, planAccess
 
   return (
     <div className="px-4 sm:px-6 py-8">
-      <div className="studio-mast flex flex-wrap items-center justify-between gap-3">
+      <div data-walk="playbook" className="studio-mast flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold">Playbook</h1>
           <p className="mt-1 text-sm text-white/55">

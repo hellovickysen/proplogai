@@ -1,6 +1,5 @@
-'use client';
-
 import StudioSurface from '@/components/layout/StudioSurface';
+import NewsletterPrompt from '@/components/landing/NewsletterPrompt';
 import AnalyzerPage from '@/app/dashboard/tools/probability-analyzer/AnalyzerPage';
 import Link from 'next/link';
 import LandingNav from '@/components/landing/LandingNav';
@@ -22,6 +21,7 @@ export default function PublicProbabilityAnalyzerPage() {
           <div className="mt-4">
             <AnalyzerPage />
           </div>
+          <NewsletterPrompt>Which assumption in your estimate would change if you used only your last 20 trades?</NewsletterPrompt>
         </div>
       </div>
       <LandingFooter />

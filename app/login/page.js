@@ -1,7 +1,10 @@
 "use client";
 
 import StudioSurface from '@/components/layout/StudioSurface';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useContext } from 'react';
+import {InsightsEnabled} from '@/components/landing/RegistrationInsights';
+import {dashboardAfterRegistration} from '@/lib/registration-insights.mjs';
+import {requestInsights,insightsStatus} from '@/public/weekly-insights-v1.mjs';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
@@ -78,12 +81,17 @@ export default function LoginPage() {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [showVerify, setShowVerify] = useState(false);
   const [resending, setResending] = useState(false);
+  const insightsEnabled=useContext(InsightsEnabled);
+  const [optIn,setOptIn]=useState(false);
+  const [insights,setInsights]=useState('');
+  const requested=insightsEnabled && mode==='signup' && optIn;
 
   useEffect(() => {
     try {
       const p = new URLSearchParams(window.location.search);
       if (p.get('signup') === '1' || p.get('mode') === 'signup') setMode('signup');
       if (p.get('verified') === '1') setMsg('Email verified! You can now sign in.');
+      if (p.get('error') === 'recovery_failed') setError('Reset link expired or opened in another browser. Request a new link here.');
       if (p.get('error') === 'verification_failed') setError('Verification link expired or invalid. Please try signing up again.');
       if (p.get('error') === 'oauth_failed') setError('Google sign-in failed. If you signed up with email and password, try signing in with your password instead.');
     } catch (e) {}
@@ -95,6 +103,27 @@ export default function LoginPage() {
     if (msg.includes('Email not confirmed')) return 'Please verify your email before signing in. Check your inbox.';
     if (msg.includes('Invalid login')) return 'Invalid email or password.';
     return msg;
+  }
+
+  async function requestReset() {
+    setError(null);
+    setMsg(null);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError('Enter your email address above to request a reset link.');
+      return;
+    }
+    setLoading(true);
+    try {
+      const { error } = await createClient().auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: window.location.origin + '/auth/callback?next=/dashboard/settings',
+      });
+      if (error) throw error;
+      setMsg('If your account supports password reset, open the email link in this browser. In Settings, choose Change password.');
+    } catch {
+      setError('Could not request a reset link. Please try again later.');
+    } finally {
+      setLoading(false);
+    }
   }
 
   async function handleSubmit(e) {
@@ -130,8 +159,12 @@ export default function LoginPage() {
       } else if (data.user && !data.session) {
         // Email verification required
         setShowVerify(true);
+        if(requested) {
+          setInsights('pending');
+          requestInsights(data.user.email||email).then(setInsights);
+        }
       } else if (data.session) {
-        router.push('/dashboard');
+        router.push(dashboardAfterRegistration(requested,'email'));
         router.refresh();
         return;
       }
@@ -163,11 +196,12 @@ export default function LoginPage() {
   async function handleGoogle() {
     setGoogleLoading(true);
     setError(null);
+    const next=dashboardAfterRegistration(requested,'google');
     const supabase = createClient();
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: window.location.origin + '/auth/callback',
+        redirectTo: window.location.origin + '/auth/callback' + (requested?'?next='+encodeURIComponent(next):''),
       },
     });
     if (error) {
@@ -191,6 +225,10 @@ export default function LoginPage() {
             We sent a verification link to <strong className="text-white/80">{email}</strong>. Click the link to verify your account, then come back and sign in.
           </p>
 
+          {insights && <p role="status" className="mt-4 text-sm text-cyan-200">
+            Weekly Trading Insights · {insights==='pending'?'Requesting your confirmation…':insightsStatus[insights]}
+            {!['requested','pending'].includes(insights) && <a className="ml-1 underline" href="/newsletter">Try separately</a>}
+          </p>}
           {msg && <p className="mt-4 text-sm text-emerald-400">{msg}</p>}
           {error && <p className="mt-4 text-sm text-red-400">{error}</p>}
 
@@ -204,7 +242,7 @@ export default function LoginPage() {
 
           <div className="mt-4">
             <button
-              onClick={() => { setShowVerify(false); setMode('signin'); setError(null); setMsg(null); }}
+              onClick={() => { setShowVerify(false); setOptIn(false); setInsights(''); setMode('signin'); setError(null); setMsg(null); }}
               className="text-sm text-white/50 hover:text-white/70"
             >
               Back to sign in
@@ -232,9 +270,15 @@ export default function LoginPage() {
           {mode === 'signin' ? 'Sign in to your trading journal.' : 'Start journaling smarter today.'}
         </p>
 
+        {mode==='signup' && insightsEnabled && <label className="mb-5 flex cursor-pointer items-start gap-3 text-sm leading-5 text-white/80">
+          <input type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-cyan-300" checked={optIn} disabled={loading||googleLoading} onChange={e=>setOptIn(e.target.checked)}/>
+          <span>Send me the free journal checklist and Weekly Trading Insights.
+            <span className="mt-1 block text-xs text-white/60">Optional for Google or email signup. Confirm separately by email. Unsubscribe anytime.</span>
+          </span>
+        </label>}
         <button
           onClick={handleGoogle}
-          disabled={googleLoading}
+          disabled={googleLoading||loading}
           className="mb-4 flex w-full items-center justify-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm font-medium text-white/80 transition-colors hover:bg-white/[0.08] disabled:opacity-60"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
@@ -254,8 +298,9 @@ export default function LoginPage() {
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div>
-            <label className="mb-1.5 block font-mono text-xs uppercase tracking-wider text-white/55">Email</label>
+            <label htmlFor="email" className="mb-1.5 block font-mono text-xs uppercase tracking-wider text-white/55">Email</label>
             <input
+              id="email"
               type="email"
               required
               autoComplete="email"
@@ -266,9 +311,10 @@ export default function LoginPage() {
             />
           </div>
           <div>
-            <label className="mb-1.5 block font-mono text-xs uppercase tracking-wider text-white/55">Password</label>
+            <label htmlFor="password" className="mb-1.5 block font-mono text-xs uppercase tracking-wider text-white/55">Password</label>
             <div className="relative">
               <input
+                id="password"
                 type={showPassword ? 'text' : 'password'}
                 required
                 minLength={mode === 'signup' ? 8 : undefined}
@@ -281,26 +327,28 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 transition-colors hover:text-white/60"
-                tabIndex={-1}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute inset-y-0 right-0 grid w-10 place-items-center rounded-r-lg text-white/50 transition-colors hover:text-white/80 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan-300"
               >
                 {showPassword ? <EyeOffIcon /> : <EyeIcon />}
               </button>
             </div>
             {mode === 'signup' && <PasswordStrength password={password} />}
+            {mode === 'signin' && <button type="button" disabled={loading} onClick={requestReset}
+              className="mt-2 text-sm text-cyan-400 hover:underline disabled:opacity-60">Forgot password?</button>}
           </div>
 
           {error ? <p className="text-sm text-red-400">{error}</p> : null}
           {msg ? <p className="text-sm text-emerald-400">{msg}</p> : null}
 
-          <button type="submit" disabled={loading} className="mt-1 rounded-xl px-4 py-3 font-semibold text-[#08080f] transition-transform hover:-translate-y-0.5 disabled:opacity-60" style={{ background: 'linear-gradient(120deg,#a78bfa,#22d3ee)' }}>
+          <button type="submit" disabled={loading||googleLoading} className="mt-1 rounded-xl px-4 py-3 font-semibold text-[#08080f] transition-transform hover:-translate-y-0.5 disabled:opacity-60" style={{ background: 'linear-gradient(120deg,#a78bfa,#22d3ee)' }}>
             {loading ? 'Please wait...' : mode === 'signin' ? 'Sign in' : 'Create account'}
           </button>
         </form>
 
         <p className="mt-6 text-center text-sm text-white/55">
           {mode === 'signin' ? "Don't have an account? " : 'Already have an account? '}
-          <button onClick={() => { setMode(mode === 'signin' ? 'signup' : 'signin'); setError(null); setMsg(null); }} className="text-cyan-400 hover:underline">
+          <button disabled={loading||googleLoading} onClick={() => { setOptIn(false);setInsights('');setMode(mode === 'signin' ? 'signup' : 'signin'); setError(null); setMsg(null); }} className="text-cyan-400 hover:underline">
             {mode === 'signin' ? 'Sign up' : 'Sign in'}
           </button>
         </p>

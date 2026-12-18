@@ -162,7 +162,10 @@ export default function EquityChart({ data }) {
     return () => { svg.removeEventListener('mousemove', onM); svg.removeEventListener('touchmove', onT); svg.removeEventListener('mouseleave', off); svg.removeEventListener('touchend', off); if (raf.current) cancelAnimationFrame(raf.current); };
   });
 
-  if (!ok) return <div className="flex h-[200px] items-center justify-center text-sm text-white/55">Log at least two trades to see your equity curve.</div>;
+  if (!ok) return <section aria-label="P&L Performance">
+    <h2 className="font-display text-base font-semibold">P&amp;L Performance</h2>
+    <div className="flex h-[200px] items-center justify-center text-center text-sm text-white/55">Log at least two trades to see your equity curve.</div>
+  </section>;
 
   const labelCount = Math.min(data.length, 7, Math.max(2, Math.floor(CW / 70) + 1));
   const labelIndices = Array.from({ length: labelCount }, (_, i) =>
@@ -185,7 +188,7 @@ export default function EquityChart({ data }) {
         <div className="min-w-0 truncate font-display text-base font-semibold">P&amp;L Performance</div>
         <div className="flex shrink-0 gap-0.5 rounded-lg border border-white/10 bg-black/30 p-0.5">
           {[{k:'cumulative',l:'Cumulative'},{k:'daily',l:'Daily'}].map(m=>(
-            <button key={m.k} onClick={()=>setMode(m.k)}
+            <button key={m.k} type="button" aria-pressed={mode === m.k} onClick={()=>setMode(m.k)}
               className={'rounded-md px-2 py-1 text-[11px] font-semibold transition-all duration-200 sm:px-3 sm:py-1.5 sm:text-xs '+(mode===m.k?'bg-white/[0.1] text-white shadow-sm':'text-white/40 hover:text-white/60')}>
               {m.l}
             </button>
@@ -229,7 +232,7 @@ export default function EquityChart({ data }) {
               return (
                 <g ref={latestDotRef}>
                   {/* Outline keeps the point visible on both fills. */}
-                  <circle cx={lastPt[0]} cy={lastPt[1]} r="7" fill="none" stroke={col} strokeWidth="1" opacity="0.45" />
+                  <circle className="ws-equity-pulse" cx={lastPt[0]} cy={lastPt[1]} r="7" fill="none" stroke={col} strokeWidth="1" opacity="0.45" />
                   {/* Solid dot */}
                   <circle cx={lastPt[0]} cy={lastPt[1]} r="3.5" fill={col} />
                   <circle cx={lastPt[0]} cy={lastPt[1]} r="1.5" fill="#fff" />

@@ -1,10 +1,10 @@
 "use server";
 
+import { journalActivity } from '@/lib/journal-activity';
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
 import { analyzeCoachReport } from '@/lib/ai';
-import { sendEmail, buildCoachReportEmail, isEmailConfigured } from '@/lib/email';
-import { computeStats } from '@/lib/stats';
+import { sendEmail, isEmailConfigured, coachMessage } from '@/lib/email';
 import { notify, TYPES } from '@/lib/notifications';
 import { getUserAccess } from '@/lib/plans';
 import { getUserTradeContext } from '@/lib/tradeContext';
@@ -85,6 +85,8 @@ export async function generateCoachReport() {
   const { error } = await supabase.from('ai_insights').insert(row);
   if (error) return { error: error.message };
 
+  await journalActivity(user.id);
+
   // ── Notification ──
   await notify(supabase, user.id, TYPES.AI_COACH_REPORT, 'Propol Review Ready', report.headline || 'Your AI coaching review is ready', { link: '/dashboard/coach' });
 
@@ -106,6 +108,7 @@ export async function sendCoachReportEmail() {
   if (!user) return { error: 'You must be signed in.' };
 
   // Plan check — email reports are Elite-only
+  if (!user.email_confirmed_at || !user.email) return { error: 'Verify your email before requesting a report.' };
   const access = await getUserAccess(supabase, user);
   if (!access.canUse('email_coach')) return { error: 'Email coach reports require the Elite plan.' };
 
@@ -120,29 +123,13 @@ export async function sendCoachReportEmail() {
     .maybeSingle();
 
   if (!insight || !insight.mistakes) {
-    return { error: 'No Propol review found. Generate one first.' };
+    return { error: 'No PropLogAI review found. Generate one first.' };
   }
-
-  // Fetch trade stats for the email
-  const { data: trades } = await supabase
-    .from('trades')
-    .select('pnl')
-    .eq('user_id', user.id)
-    .limit(50);
-  const list = trades || [];
-  const s = computeStats(list);
-
-  const report = insight.mistakes;
-  const html = buildCoachReportEmail(report, {
-    trades: s.n,
-    winRate: s.winRate.toFixed(0),
-    net: s.net,
-  });
 
   const result = await sendEmail({
     to: user.email,
-    subject: '✦ Your Propol AI Coach Review',
-    html,
+    ...coachMessage(),
+    idempotencyKey: 'coach/' + insight.id + '/' + Math.floor(Date.now()/60000),
   });
 
   if (!result.ok) return { error: result.error };

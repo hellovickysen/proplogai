@@ -1,5 +1,6 @@
 "use server";
 
+import { journalActivity } from '@/lib/journal-activity';
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
 import { analyzeTradeWithAI } from '@/lib/ai';
@@ -164,6 +165,8 @@ export async function createTrade(payload) {
     await supabase.from('journal_entries').insert(entry);
   }
 
+  await journalActivity(user.id,data.id);
+
   // ── Check for referral reward (DB trigger fires on 3rd trade) ──
   try {
     const { data: referral } = await supabase
@@ -216,6 +219,7 @@ export async function updateTrade(id, payload) {
   if (error) return { error: error.message };
   revalidatePath('/dashboard');
   revalidatePath('/dashboard/trades');
+  await journalActivity(user.id);
   revalidatePath('/dashboard/trades/' + id);
   return { ok: true };
 }
@@ -320,6 +324,8 @@ export async function saveJournal(tradeId, payload) {
   }
   if (error) return { error: error.message };
 
+  await journalActivity(user.id);
+  revalidatePath('/dashboard');
   revalidatePath('/dashboard/trades/' + tradeId);
   return { ok: true };
 }

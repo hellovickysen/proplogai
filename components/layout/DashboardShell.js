@@ -1,6 +1,11 @@
+import { demoCookie, validDemo } from '@/lib/onboarding/session.mjs';
+import JournalVisit from '@/components/dashboard/JournalVisit';
+import {readJournalOnboarding} from '@/lib/journal-onboarding';
 import { redirect } from 'next/navigation';
-import { cookies } from 'next/headers';
+import { readGuide } from '@/lib/onboarding/guide.mjs';
+import { cookies, headers } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
+import WorkspaceTour from '@/components/onboarding/WorkspaceTour';
 import Sidebar from '@/components/layout/Sidebar';
 import MobileNav from '@/components/layout/MobileNav';
 import RiskFooter from '@/components/layout/RiskFooter';
@@ -13,7 +18,8 @@ import SubscriptionBanner from '@/components/ui/SubscriptionBanner';
 import { sendEmail, isEmailConfigured } from '@/lib/email';
 import { buildTrialEndingEmail } from '@/lib/subscription-emails';
 import { notify, TYPES } from '@/lib/notifications';
-import { ADMIN_EMAIL } from '@/lib/supabase/admin';
+import { ADMIN_EMAIL, createAdminClient } from '@/lib/supabase/admin';
+import { queueAccountWelcome } from '@/lib/account-welcome.mjs';
 import LazySearchBar from '@/components/layout/LazySearchBar';
 import LiveClock from '@/components/layout/LiveClock';
 import '@/app/dashboard/workspace.css';
@@ -30,6 +36,7 @@ import PwaInstallPrompt from '@/components/pwa/PwaInstallPrompt';
 const ADMIN_NOTIF_TYPES = ['new_support_ticket', 'new_user_signup', 'ticket_user_replied', 'ticket_closed'];
 
 export default async function DashboardShell({ children }) {
+  const demo = headers().get('x-workspace-demo');
   const supabase = createClient();
 
   /* ── Step 1: Auth check (must happen first) ── */
@@ -38,6 +45,7 @@ export default async function DashboardShell({ children }) {
   } = await supabase.auth.getUser();
   if (!user) redirect('/login');
 
+  if (demo && !validDemo(cookies().get(demoCookie)?.value,demo,user.id)) redirect('/dashboard');
   const isAdmin = user.email === ADMIN_EMAIL;
   const today = getTradingDate();
 
@@ -62,6 +70,7 @@ export default async function DashboardShell({ children }) {
     accountsData,
     activeAccountIdData,
     todayAccountStats,
+    onboarding,
   ] = await Promise.all([
     supabase
       .from('user_preferences')
@@ -85,6 +94,8 @@ export default async function DashboardShell({ children }) {
     getAccounts(supabase, user.id),
     getActiveAccountId(supabase, user.id),
     getAccountStats(supabase, user.id, today),
+    demo ? null : readJournalOnboarding(user.id),
+    demo ? null : queueAccountWelcome(user, createAdminClient),
   ]);
 
   const prefs = prefsResult?.data || {};
@@ -129,7 +140,7 @@ export default async function DashboardShell({ children }) {
    * These don't affect the rendered UI so they run in the background
    * without blocking the response. */
   const refCode = cookies().get('ref_code')?.value;
-  Promise.resolve().then(async () => {
+  if (!demo) Promise.resolve().then(async () => {
     if (prefsResult.error) return;
     try {
       const googleName = user.user_metadata?.full_name || user.user_metadata?.name;
@@ -202,7 +213,7 @@ export default async function DashboardShell({ children }) {
 
   return (
     <div className="trader-workspace flex min-h-screen">
-      <Sidebar email={user.email} fullName={prefs?.full_name || ''} avatarUrl={prefs.avatar_url} planAccess={planAccess} credits={prefs.referral_balance} isAdmin={isAdmin} adminNotifCount={adminNotifCount} />
+      <Sidebar startExpanded={process.env.WORKSPACE_TOUR_PREVIEW === '1'} email={user.email} fullName={prefs?.full_name || ''} avatarUrl={prefs.avatar_url} planAccess={planAccess} credits={prefs.referral_balance} isAdmin={isAdmin} adminNotifCount={adminNotifCount} />
       <div className="flex min-w-0 flex-1 flex-col">
         <SmartHeader>
           <div className="flex min-w-0 items-center gap-2 sm:shrink-0 sm:gap-3">
@@ -217,10 +228,10 @@ export default async function DashboardShell({ children }) {
             <AccountSwitcher accounts={accounts} activeAccountId={activeAccountId} todayStats={todayAccountStats} planAccess={planAccess} />
           </div>
           <LazySearchBar planAccess={planAccess} />
-          <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
-            <LiveClock />
-            <NotificationBell initialCount={notifCount} excludeTypes={ADMIN_NOTIF_TYPES} />
-            <div className="flex sm:hidden items-center gap-1 rounded-lg border border-white/10 bg-white/[0.03] px-2 py-1 min-h-[36px]">
+          <div className="ws-header-tools flex shrink-0 items-center gap-2 sm:gap-3">
+            <LiveClock className="ws-header-clock flex" />
+            {!demo && <NotificationBell initialCount={notifCount} excludeTypes={ADMIN_NOTIF_TYPES} />}
+            <div className="col-start-2 flex min-h-9 items-center justify-self-end gap-1 rounded-lg border border-white/10 bg-white/[0.03] px-2 py-1 sm:hidden">
               <span className={'font-mono text-xs font-semibold ' + tone}>{fmtMoney(todayPnl)}</span>
             </div>
             <div className="hidden sm:block">
@@ -228,10 +239,12 @@ export default async function DashboardShell({ children }) {
             </div>
           </div>
         </SmartHeader>
-        <main className="flex-1"><SubscriptionBanner subscription={subscription} planAccess={planAccess} /><AccountScopeGate accounts={accounts} activeAccountId={activeAccountId}>{children}</AccountScopeGate></main>
+        <WorkspaceTour key={user.id} userId={user.id} initial={{...readGuide(user), multiAccount:isElite}}>
+          <main className="flex-1">{!demo && process.env.JOURNAL_TIPS_ENABLED==='true' && <JournalVisit key={user.id} owner={user.id} inApp={!!onboarding?.inApp} newSignup={!!onboarding?.newSignup} />}<SubscriptionBanner subscription={subscription} planAccess={planAccess} /><AccountScopeGate accounts={accounts} activeAccountId={activeAccountId}>{children}</AccountScopeGate></main>
+        </WorkspaceTour>
         <RiskFooter />
       </div>
-      <PwaInstallPrompt userId={user.id} />
+      {!demo && <PwaInstallPrompt userId={user.id} />}
       <QuickActions />
       <MobileBottomNav />
     </div>
