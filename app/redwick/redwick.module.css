@@ -278,3 +278,8 @@
 .eodHighlight strong small {font-size:15px;font-weight:500;color:#f5dfbc}
 .eodHighlight b {display:block;margin:3px 0 8px;font-size:15px}
 .eodHighlight>span:last-child {border-top:1px solid #f6c57430;margin-top:11px;padding-top:9px;color:#f3d49d}
+@media(min-width:1051px) {
+  .showcase>.guide {align-self:stretch;display:flex;flex-direction:column}
+  .showcase>.guide ul {flex:1;display:grid;grid-template-rows:repeat(3,1fr)}
+  .showcase>.guide .access {align-self:flex-start;margin-top:16px}
+}
