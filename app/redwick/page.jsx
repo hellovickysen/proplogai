@@ -58,8 +58,15 @@ function TraderPitch({live, url}) {
   ];
   return <section id="traders" className={s.guide}>
     <div className={s.label}>XAUUSD · New York session</div>
-    <h2>Trade gold with <em>a clearer plan.</em></h2>
-    <p>Gold can move in seconds. When you’re trading with a prop firm’s rules, every entry matters. GoldPulse puts the entry, stop and target on your TradingView chart, giving you a clear setup to assess before you commit.</p>
+    <h2>Your prop firm rules deserve <em>a clearer plan.</em></h2>
+    <p>When your prop firm measures drawdown at the end of the day, every decision affects your remaining buffer. GoldPulse marks the entry, stop and target so you can assess each New York gold setup against your own risk limits.</p>
+    <a href="#performance" className={s.eodHighlight}>
+      <span>2026 New York · simulated backtest</span>
+      <strong>{report.eod.toFixed(2)} <small>pips</small></strong>
+      <b>Maximum end-of-day drawdown</b>
+      <span>Largest decline between session closes, measured from a previous peak. 1 Jan – 17 Dec 2026.</span>
+      <span>Estimated intraday drawdown {report.intraday.toFixed(2)} pips · View full results ↓</span>
+    </a>
     <ul>
       {audiences.map(({title,copy,icon})=><li key={title}>
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round">{icon}</svg>

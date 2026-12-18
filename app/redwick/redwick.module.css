@@ -270,3 +270,11 @@
 .creator {font-size:13px;color:var(--sub)}
 .page footer>div {flex-wrap:wrap}
 @media(max-width:380px){.bar strong small {font-size:10px}.tabs button {padding-inline:6px}.bar {padding-inline:9px}}
+.eodHighlight {display:block;margin-top:20px;padding:17px 19px;border:1px solid #9b7744;border-radius:12px;background:linear-gradient(120deg,#2c2317,#14130f);box-shadow:inset 0 1px #ffe3a029}
+.eodHighlight:hover {border-color:var(--accent)}
+.eodHighlight>span {display:block;color:#d2c7b4;font-size:12px;line-height:1.5}
+.eodHighlight>span:first-child {color:var(--accent);text-transform:uppercase;letter-spacing:.11em;font-size:10px;font-weight:600}
+.eodHighlight strong {display:block;color:#ffcf77;font-size:35px;line-height:1.15;margin-top:8px}
+.eodHighlight strong small {font-size:15px;font-weight:500;color:#f5dfbc}
+.eodHighlight b {display:block;margin:3px 0 8px;font-size:15px}
+.eodHighlight>span:last-child {border-top:1px solid #f6c57430;margin-top:11px;padding-top:9px;color:#f3d49d}
