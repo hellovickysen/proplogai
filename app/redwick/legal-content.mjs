@@ -95,8 +95,8 @@ export const policies = {
         'You are responsible for evaluating the information, deciding whether to trade, determining position size and complying with market, jurisdiction and prop firm requirements. Seek independent professional advice where appropriate.'
       ]],
       ['Historical and simulated performance', [
-        'The performance page presents simulated New York backtest results on OANDA XAUUSD. The historical curve begins in January 2025 and the 2026 report runs through 17 December. February 2026 had no trades and December was incomplete at the reporting cutoff.',
-        'The simulation assumes zero commission and slippage. Candlestick feed differences, spreads, costs, liquidity, volatility and order execution can change actual outcomes. TradingView Bar Replay illustrates selected historical setups. Past results do not guarantee future results.',
+        'The performance page presents the supplied simulated New York XAUUSD backtest from 18 December 2025 through 17 December 2026, with a separate six-month comparison. The cumulative curve uses monthly reporting points. February 2026 had no trades and both December reporting periods are partial.',
+        'Candlestick feed differences, spreads, commissions, slippage, liquidity, volatility and order execution can change actual outcomes. TradingView Bar Replay illustrates selected historical setups. Past results do not guarantee future results.',
         'Certificates shown on the website are examples of personal trading achievements. Each individual experience and trading outcome can vary.'
       ]],
       ['Drawdown and prop firm limits', [

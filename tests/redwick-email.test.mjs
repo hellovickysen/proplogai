@@ -31,8 +31,8 @@ test('welcome hides pricing, launch includes the unique code, opt-out and valida
       assert.match(body,/Past results do not guarantee future results\./);
       assert.match(body,/Varun/);
       assert.match(body,/XAUUSD/);
-      assert.match(body,/138 trades · 72 wins · 66 losses/);
-      assert.match(body,/6,610\.64/);
+      assert.match(body,/141 trades · 69 wins · 72 losses/);
+      assert.match(body,/6,576\.97/);
       assert.match(body,/New York/i);
       assert.doesNotMatch(body,/Asian|11,814|bundle|payout|course|saas|elite|vicky|community|mentoring|trial|Hybrid|19,999/i);
     }
@@ -41,8 +41,12 @@ test('welcome hides pricing, launch includes the unique code, opt-out and valida
   assert.match(welcome.html,/align="center" class="email" width="640"/);
   assert.match(welcome.html,/gold-candles-email\.png/);
   assert.match(welcome.html,/table-layout:fixed/);
-  assert.match(welcome.html,/2\.16/);
-  assert.match(welcome.text,/2\.16 profit factor/);
+  assert.match(welcome.html,/2\.03/);
+  assert.match(welcome.text,/2\.03 profit factor/);
+  assert.match(welcome.html,/65\.05%/);
+  assert.match(welcome.html,/Max EOD drawdown: 325\.45 pips/);
+  assert.match(welcome.text,/18 Dec 2025 – 17 Dec 2026/);
+  assert.doesNotMatch(welcome.html,/6,610\.64|52\.17%|2\.16/);
   assert.doesNotMatch(welcome.html,/background-image:url/);
   assert.doesNotMatch(welcome.html,/₹|RW-TEST|rzp.io/);
   assert.match(launch.html,/₹17,999/);

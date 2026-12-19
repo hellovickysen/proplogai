@@ -2,12 +2,16 @@
 .monthly {border-block:1px solid var(--line);margin-top:26px;padding:24px 0}
 .monthly figcaption,.riskTitle,.equity h3 {font-size:20px;font-weight:600;letter-spacing:-.025em}
 .monthly figcaption span,.riskTitle span {color:var(--accent);font-size:13px;letter-spacing:0;margin-left:8px;white-space:nowrap}
-.monthly ol {display:grid;grid-template-columns:repeat(12,minmax(0,1fr));margin:24px 0 14px;gap:4px;list-style:none}
+.monthly ol {display:grid;grid-template-columns:repeat(13,minmax(0,1fr));margin:24px 0 14px;gap:4px;list-style:none}
 .monthly li {display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:#d5d6dd}
-.monthly li>div {height:166px;width:100%;display:flex;align-items:flex-end;background:repeating-linear-gradient(to top,#ffffff0f 0 1px,transparent 1px 25%)}
-.monthly li i {display:block;width:56%;margin:auto auto 0;height:var(--size);background:linear-gradient(#51ddb9,#20876e);border-radius:4px 4px 0 0}
-.monthly li span {order:2}
-.monthly b {color:#53e2b5;font-size:12px;font-weight:600}
+.monthly li>div {height:166px;width:100%;position:relative;background:repeating-linear-gradient(to top,#ffffff0f 0 1px,transparent 1px 25%)}
+.monthly li>div:after {content:"";position:absolute;top:var(--zero-line);left:0;right:0;border-top:1px solid #ffffff35}
+.monthly li i {position:absolute;left:22%;width:56%;top:var(--top);height:var(--size);background:linear-gradient(#51ddb9,#20876e);border-radius:4px 4px 0 0}
+.monthly li[data-negative=true] i {background:linear-gradient(#be4753,#ff7277);border-radius:0 0 4px 4px}
+.monthly li[data-negative=true] b {color:#ff858b}
+.monthly li>small {font-size:11px;order:3;white-space:nowrap}
+.monthly li span {order:1;text-align:center;white-space:nowrap}
+.monthly b {order:2;color:#53e2b5;font-size:12px;font-weight:600;white-space:nowrap}
 .monthly li[data-empty=true] b {color:var(--sub);font-weight:400}
 .monthly small,.equity small {color:var(--sub);display:block;font-size:13px}
 .riskTitle {margin:25px 0 18px;border-top:1px solid var(--line);padding-top:24px}
@@ -21,7 +25,7 @@
 .equity figcaption {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:20px}
 .equity figcaption div+div {text-align:right}
 .equity figcaption span,.axis,.plot span {color:var(--sub);font-size:13px}
-.equity strong {display:block;font-size:23px;font-weight:600;color:#45e1b0}
+.equity strong {display:block;font-size:23px;font-weight:600;color:#45e1b0}.equity strong[data-negative=true] {color:#ff858b}
 .plot {cursor:crosshair;position:relative;margin-left:50px;touch-action:pan-y}
 .plot svg {display:block;width:100%;height:clamp(190px,24vw,310px);overflow:visible}
 .plot span {position:absolute;right:calc(100% + 10px);transform:translateY(-50%)}
@@ -30,15 +34,18 @@
 .source {text-align:left;line-height:1.7;font-size:13px;margin:17px 2px 0}
 @media(max-width:1040px){
   .risks {grid-template-columns:1fr 1fr}
-  .monthly ol {grid-template-columns:repeat(6,minmax(0,1fr));row-gap:16px}
+  .monthly ol {grid-template-columns:repeat(7,minmax(0,1fr));row-gap:16px}
   .monthly li>div {height:108px}
 }
 @media(max-width:680px){
   .monthly ol {display:flex;flex-direction:column;gap:12px}
-  .monthly li {display:grid;grid-template-columns:40px 1fr 79px;gap:5px}
-  .monthly li span {order:0}
-  .monthly li>div {height:10px;background:#ffffff0b;border-radius:3px}
-  .monthly li i {height:100%;width:var(--size);margin:0;border-radius:3px;background:linear-gradient(90deg,#20876e,#51ddb9)}
+  .monthly li {display:grid;grid-template-columns:58px minmax(0,1fr) 76px 49px;gap:5px;text-align:left}
+  .monthly li span {order:0;text-align:left}
+  .monthly li>div {height:10px;background:#ffffff0b;border-radius:3px;overflow:hidden}
+    .monthly li>div:after {top:0;bottom:0;left:var(--zero-x);right:auto;border-top:0;border-left:1px solid #ffffff42}
+  .monthly li i {top:0;left:var(--left);height:100%;width:var(--size);margin:0;border-radius:3px;background:linear-gradient(90deg,#20876e,#51ddb9)}
+  .monthly li[data-negative=true] i {border-radius:3px}
+  .monthly li>small {text-align:right;font-size:10px}
   .monthly li b {text-align:right}
   .monthly figcaption,.riskTitle,.equity h3 {font-size:17px}
   .monthly small,.equity small,.risks dd:last-child,.risks dt,.source,.streaks,.equity figcaption span {font-size:12px}
@@ -52,4 +59,24 @@
 @media(max-width:375px){
   .risks {grid-template-columns:1fr}
   .axis span:nth-child(even){display:none}
+}
+
+.comparison {width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;color:#d5d6dd;font-variant-numeric:tabular-nums}
+.comparison th,.comparison td {padding:11px 7px;border-bottom:1px solid var(--line);font-weight:400;vertical-align:middle}
+.comparison th:first-child {width:46%;text-align:left}
+.comparison td,.comparison thead th:not(:first-child) {text-align:right}
+.comparison thead th {font-size:12px;color:var(--sub);font-weight:600}
+.comparison tbody tr[data-highlight=true] {background:#e5b9620b}
+.comparison tbody tr[data-highlight=true] th,.comparison tbody tr[data-highlight=true] td {font-weight:600;color:#f9d18a}
+.comparison td[data-positive=true] {color:#53e2b5!important}
+.comparison td[data-negative=true] {color:#ff858b!important}
+@media(max-width:680px){
+  .comparison {font-size:12px}
+  .comparison th,.comparison td {padding:9px 4px;overflow-wrap:normal}
+  .comparison th:first-child {width:42%}
+  .comparison thead th {font-size:11px}
+}
+@media(max-width:360px){
+  .monthly li {grid-template-columns:50px minmax(0,1fr) 69px 43px}
+  .monthly li span,.monthly li b {font-size:11px}
 }

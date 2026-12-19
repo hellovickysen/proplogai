@@ -30,9 +30,9 @@ Run node --test tests/redwick-email.test.mjs tests/redwick-postgres.test.mjs. In
 
 ## Evidence
 
-The GoldPulse V1 preview uses the supplied V4.3.29 New York report and its OANDA TradingView workbook (1.xlsx). Filter on the originating session date, inclusive from 1 January 2025 through 17 December 2026. For the cumulative curve, start at zero and sum the 194 paired trades in order. Use 2026 alone for monthly results and all risk metrics, with a fresh high-water mark at the start of the year.
+The current GoldPulse V1 page uses the supplied rolling report from 18 December 2025 through 17 December 2026. The owner confirmed that one dollar of reported P&L corresponds to one pip. The monthly totals reconcile to 141 trades and 6,576.97 net pips; calendar 2026 contains 138 trades and 6,869.32 net pips, with no losing months, no trades in February and a partial December. The six-month figures are supplied independently.
 
-The history.json trades contain [session date, signed hundredths of a pip, adverse excursion in hundredths of a pip, is buy]. Each $0.10 price move is one pip. Use signed entry/exit price differences instead of rounded cash P&L. For adverse excursion use the larger of the reported adverse move converted to pips and the realized loss. The intraday estimate compares equity including that excursion to the highest prior session close. February has no trades. December is partial.
+The cumulative chart starts at zero on 18 December 2025 and connects monthly totals through 17 December 2026, including the negative December 2025 result. It does not represent individual trades or intraday equity. Drawdowns, streaks and day counts come from the supplied six- and twelve-month summary, rather than calculations from month-end totals. The older history.json data remains the source for the selected replays.
 
 The two selected winning replays use OANDA fills on 24 March and 8 May 2026 over one-minute FTMO reference candles (server time plus 150 minutes to IST). Verify data redistribution rights and recheck the final TradingView script against the export before publishing.
 
