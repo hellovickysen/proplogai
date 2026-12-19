@@ -6,8 +6,8 @@ export default function MonthlyResults({months}) {
   const min=Math.min(0,...months.map(month=>month.net));
   const range=max-min || 1;
   return <figure className={styles.monthly}>
-    <figcaption>Monthly net pips <span>Last 12 months</span></figcaption>
-    <ol aria-label="Monthly net pips and trade counts from December 2025 through December 2026"
+    <figcaption>Monthly net pips <span>2026</span></figcaption>
+    <ol aria-label="Monthly net pips and trade counts from January through December 2026"
       style={{'--zero-line':max/range*100+'%','--zero-x':-min/range*100+'%'}}>
       {months.map(({date,label,net,trades})=><li key={date} data-empty={trades===0} data-negative={net<0}>
         <span>{label}</span>
@@ -20,6 +20,6 @@ export default function MonthlyResults({months}) {
         <small>{trades} {trades===1?'trade':'trades'}</small>
       </li>)}
     </ol>
-    <small>*December 2025 starts on the 18th. December 2026 includes data through the 17th. February 2026 had no trades.</small>
+    <small>*December includes data through the 17th. February had no trades.</small>
   </figure>;
 }

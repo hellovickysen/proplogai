@@ -2,7 +2,7 @@
 .monthly {border-block:1px solid var(--line);margin-top:26px;padding:24px 0}
 .monthly figcaption,.riskTitle,.equity h3 {font-size:20px;font-weight:600;letter-spacing:-.025em}
 .monthly figcaption span,.riskTitle span {color:var(--accent);font-size:13px;letter-spacing:0;margin-left:8px;white-space:nowrap}
-.monthly ol {display:grid;grid-template-columns:repeat(13,minmax(0,1fr));margin:24px 0 14px;gap:4px;list-style:none}
+.monthly ol {display:grid;grid-template-columns:repeat(12,minmax(0,1fr));margin:24px 0 14px;gap:4px;list-style:none}
 .monthly li {display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:#d5d6dd}
 .monthly li>div {height:166px;width:100%;position:relative;background:repeating-linear-gradient(to top,#ffffff0f 0 1px,transparent 1px 25%)}
 .monthly li>div:after {content:"";position:absolute;top:var(--zero-line);left:0;right:0;border-top:1px solid #ffffff35}
@@ -34,7 +34,7 @@
 .source {text-align:left;line-height:1.7;font-size:13px;margin:17px 2px 0}
 @media(max-width:1040px){
   .risks {grid-template-columns:1fr 1fr}
-  .monthly ol {grid-template-columns:repeat(7,minmax(0,1fr));row-gap:16px}
+  .monthly ol {grid-template-columns:repeat(6,minmax(0,1fr));row-gap:16px}
   .monthly li>div {height:108px}
 }
 @media(max-width:680px){
@@ -63,7 +63,7 @@
 
 .comparison {width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;color:#d5d6dd;font-variant-numeric:tabular-nums}
 .comparison th,.comparison td {padding:11px 7px;border-bottom:1px solid var(--line);font-weight:400;vertical-align:middle}
-.comparison th:first-child {width:46%;text-align:left}
+.comparison th:first-child {width:62%;text-align:left}
 .comparison td,.comparison thead th:not(:first-child) {text-align:right}
 .comparison thead th {font-size:12px;color:var(--sub);font-weight:600}
 .comparison tbody tr[data-highlight=true] {background:#e5b9620b}
@@ -73,10 +73,18 @@
 @media(max-width:680px){
   .comparison {font-size:12px}
   .comparison th,.comparison td {padding:9px 4px;overflow-wrap:normal}
-  .comparison th:first-child {width:42%}
+  .comparison th:first-child {width:59%}
   .comparison thead th {font-size:11px}
 }
 @media(max-width:360px){
   .monthly li {grid-template-columns:50px minmax(0,1fr) 69px 43px}
   .monthly li span,.monthly li b {font-size:11px}
+}
+.summaryTitle {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin:0 0 21px;font-size:18px;font-weight:600}
+.summaryTitle span,.streaks b.profitableStreak {color:#53e2b5}
+.streaks {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px}
+@media(max-width:680px){
+  .summaryTitle {font-size:15px}
+  .streaks {gap:10px 8px}
+  .streaks b {display:block;margin-left:0;margin-top:3px}
 }

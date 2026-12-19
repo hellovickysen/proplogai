@@ -30,9 +30,9 @@ Run node --test tests/redwick-email.test.mjs tests/redwick-postgres.test.mjs. In
 
 ## Evidence
 
-The current GoldPulse V1 page uses the supplied rolling report from 18 December 2025 through 17 December 2026. The owner confirmed that one dollar of reported P&L corresponds to one pip. The monthly totals reconcile to 141 trades and 6,576.97 net pips; calendar 2026 contains 138 trades and 6,869.32 net pips, with no losing months, no trades in February and a partial December. The six-month figures are supplied independently.
+The current local GoldPulse V1 preview uses the supplied 2026 monthly results and separate six-month summary. The owner confirmed that one dollar of reported P&L corresponds to one pip. Calendar 2026 contains 138 trades and 6,869.32 net pips, with no losing months, no trades in February and a partial December. Detailed accuracy, drawdown and streak statistics use the last six months through 17 December 2026.
 
-The cumulative chart starts at zero on 18 December 2025 and connects monthly totals through 17 December 2026, including the negative December 2025 result. It does not represent individual trades or intraday equity. Drawdowns, streaks and day counts come from the supplied six- and twelve-month summary, rather than calculations from month-end totals. The older history.json data remains the source for the selected replays.
+The cumulative chart starts at zero on 1 January 2026 and connects monthly totals through 17 December 2026. It displays monthly reporting points. Drawdowns, streaks and day counts come from the supplied six-month summary. The older history.json data remains the source for the selected replays.
 
 The two selected winning replays use OANDA fills on 24 March and 8 May 2026 over one-minute FTMO reference candles (server time plus 150 minutes to IST). Verify data redistribution rights and recheck the final TradingView script against the export before publishing.
 

@@ -95,7 +95,7 @@ export const policies = {
         'You are responsible for evaluating the information, deciding whether to trade, determining position size and complying with market, jurisdiction and prop firm requirements. Seek independent professional advice where appropriate.'
       ]],
       ['Historical and simulated performance', [
-        'The performance page presents the supplied simulated New York XAUUSD backtest from 18 December 2025 through 17 December 2026, with a separate six-month comparison. The cumulative curve uses monthly reporting points. February 2026 had no trades and both December reporting periods are partial.',
+        'The performance page presents the 2026 simulated New York XAUUSD monthly results from 1 January through 17 December. Detailed accuracy, risk and streak statistics cover the last six months through 17 December. The cumulative curve uses monthly reporting points. February had no trades and December was ongoing at the reporting cutoff.',
         'Candlestick feed differences, spreads, commissions, slippage, liquidity, volatility and order execution can change actual outcomes. TradingView Bar Replay illustrates selected historical setups. Past results do not guarantee future results.',
         'Certificates shown on the website are examples of personal trading achievements. Each individual experience and trading outcome can vary.'
       ]],
