@@ -1,5 +1,5 @@
 import { paymentPage } from '@/lib/redwick/automation.mjs';
-import { name, disclaimer, lastSixMonths, calendar2026, monthlyResults, monthlyEquity, formatPips } from '@/lib/redwick/product.mjs';
+import { name, disclaimer, lastSixMonths, lastTwelveMonths, calendar2026, monthlyResults, monthlyEquity, formatPips } from '@/lib/redwick/product.mjs';
 
 import EquityCurve from './EquityCurve';
 import perf from './performance.module.css';
@@ -29,7 +29,7 @@ const questions = [
   ['Do I need a paid TradingView subscription?', 'GoldPulse supports both free and paid TradingView plans, including Premium. You need your own TradingView account. Chart and alert limits depend on your TradingView plan.'],
   ['Does GoldPulse execute orders?', 'No. GoldPulse marks setups on your chart. You decide whether to enter, set position size and place your own orders.'],
   ['How can I use GoldPulse with end-of-day drawdown rules?', 'Compare the historical EOD and estimated intraday drawdown figures with your own firm’s rules. Before entering, calculate the potential stop loss at your position size and check your remaining daily and overall limits. GoldPulse cannot see your actual account equity or firm limits.'],
-  ['How should I read the backtest?', 'The calendar-year results cover 1 January through 17 December 2026. Detailed accuracy, drawdown and streak statistics cover the last six months through 17 December. The cumulative curve uses monthly reporting points. Actual results can differ because of costs, price feeds and execution. Past results do not guarantee future results.'],
+  ['How should I read the backtest?', 'The calendar-year results cover 1 January through 17 December 2026. The six-month highlights and rolling 12-month detailed table both end on 17 December 2026. The cumulative curve uses monthly reporting points. Actual results can differ because of costs, price feeds and execution. Past results do not guarantee future results.'],
   ['How much does GoldPulse cost?', 'Monthly and annual pricing will be revealed at launch. The annual plan saves approximately 58% compared with twelve monthly purchases. Join the waitlist to receive an early launch discount. The final price and any applicable taxes will be shown before payment.'],
   ['How will I receive access after payment?', 'After checkout, provide your correct TradingView username and payment reference through the stated support channel. We aim to activate your invite-only access within 48 hours on business days once both have been verified.'],
   ['How long will my access last?', 'Monthly access lasts for one month and annual access lasts for one year from activation. The proposed arrangement is manual renewal. Final billing and renewal arrangements will be stated before purchase.'],
@@ -153,19 +153,19 @@ function Performance() {
         <span>Consecutive losing trades <b>{r.lossStreak}</b></span>
         <span>Consecutive profitable days <b className={perf.profitableStreak}>{r.winningDayStreak}</b></span>
         <span>Consecutive profitable trades <b className={perf.profitableStreak}>{r.winStreak}</b></span></div>
-      <h3 className={perf.riskTitle}>Detailed performance <span>Last 6 months</span></h3>
+      <h3 className={perf.riskTitle}>Detailed performance <span>Last 12 months</span></h3>
       <table className={perf.comparison}>
-        <thead><tr><th scope="col">Metric</th><th scope="col">Last 6 months</th></tr></thead>
+        <thead><tr><th scope="col">Metric</th><th scope="col">Last 12 months</th></tr></thead>
         <tbody>{metrics.map(([label,key,format,highlight])=><tr key={key} data-highlight={Boolean(highlight)}>
           <th scope="row">{label}</th>
-          <td data-positive={['netPips','grossProfit'].includes(key)} data-negative={['grossLoss','worstDay'].includes(key)}>{format?format(r[key]):r[key]}</td>
+          <td data-positive={['netPips','grossProfit'].includes(key)} data-negative={['grossLoss','worstDay'].includes(key)}>{format?format(lastTwelveMonths[key]):lastTwelveMonths[key]}</td>
         </tr>)}</tbody>
       </table>
-      <p>The detailed statistics cover the last six months through 17 December 2026. These reported drawdowns are historical estimates. Actual floating losses can differ.</p>
+      <p>The rolling 12-month detailed table ends on 17 December 2026. The calendar-year monthly results and equity curve start on 1 January 2026. These reported drawdowns are historical estimates. Actual floating losses can differ.</p>
       <strong className={s.warning}>{disclaimer}</strong>
     </div>
     <EquityCurve points={monthlyEquity}/>
-    <p className={perf.source}>Source · Supplied 2026 monthly results and last-six-month New York XAUUSD simulated backtest. One pip represents a $0.10 move in the gold price. The report values are expressed in pips using the supplied one-dollar-per-pip basis. Trading costs and actual fills can change live outcomes.</p>
+    <p className={perf.source}>Source · Supplied 2026 monthly results and six- and twelve-month New York XAUUSD simulated backtests. One pip represents a $0.10 move in the gold price. The report values are expressed in pips using the supplied one-dollar-per-pip basis. Trading costs and actual fills can change live outcomes.</p>
     <aside className={s.riskNotice} aria-label="Trading risk disclosure">
       <strong>Trading risk &amp; historical performance</strong>
       <p>GoldPulse is an educational charting tool. Gold trading involves the risk of significant losses. Historical backtests and Bar Replay are simulated. Individual trading outcomes and actual drawdowns can differ. {disclaimer} Always assess your own risk and prop firm rules.</p>

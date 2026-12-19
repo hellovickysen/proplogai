@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { lastSixMonths, calendar2026, monthlyResults, monthlyEquity } from '../lib/redwick/product.mjs';
+import { lastSixMonths, lastTwelveMonths, calendar2026, monthlyResults, monthlyEquity } from '../lib/redwick/product.mjs';
 import { performance } from '../lib/redwick/performance.mjs';
 
 const {trades,examples}=JSON.parse(await readFile('app/redwick/history.json','utf8'));
@@ -45,6 +45,16 @@ test('last-six-month detailed metrics stay scoped to the supplied report',()=>{
   assert.equal(r.winStreak,6);
   assert.deepEqual([r.trades,r.tradingDays,r.netPips,r.winRate,r.dayAccuracy,r.profitFactor,r.intraday,r.winningDayStreak],
     [99,72,4618.79,'48.48%','63.89%','2.08',438.96,5]);
+});
+
+test('rolling twelve-month detail preserves the supplied report, independently of the calendar year',()=>{
+  const r=lastTwelveMonths;
+  assert.equal(r.wins+r.losses,r.trades);
+  assert.equal(r.profitableDays+r.losingDays,r.tradingDays);
+  assert.deepEqual([r.trades,r.tradingDays,r.wins,r.losses,r.profitableDays,r.losingDays,r.netPips,r.winRate,r.dayAccuracy,r.profitFactor],
+    [141,103,69,72,67,36,6576.97,'48.94%','65.05%','2.03']);
+  assert.deepEqual([r.grossProfit,r.grossLoss,r.averageProfit,r.eod,r.intraday,r.floating,r.worstDay,r.lossStreak,r.losingDayStreak,r.winStreak,r.winningDayStreak],
+    [12941.66,-6364.69,46.65,325.45,453.30,159.25,-233.95,4,2,6,6]);
 });
 
 test('historical replay-source risk calculation resets at the year boundary',()=>{
