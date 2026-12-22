@@ -122,6 +122,7 @@ const metrics = [
   ['Net profit','netPips',signedPips,true],
   ['Profit factor','profitFactor',null,true],
   ['Average profit per trade','averageProfit',pips],
+  ['Average holding time (2026)','averageHoldingTime',null,false,calendar2026],
   ['Average monthly profit','averageMonthly',pips],
   ['Average profit per trading day','averageTradingDay',pips],
   ['Max EOD drawdown','eod',pips,true],
@@ -178,13 +179,13 @@ function Performance() {
       </section>
       <h3 className={perf.riskTitle}>Detailed performance <span>Last 12 months</span></h3>
       <table className={perf.comparison}>
-        <thead><tr><th scope="col">Metric</th><th scope="col">Last 12 months</th></tr></thead>
-        <tbody>{metrics.map(([label,key,format,highlight])=><tr key={key} data-highlight={Boolean(highlight)}>
+        <thead><tr><th scope="col">Metric</th><th scope="col">Result</th></tr></thead>
+        <tbody>{metrics.map(([label,key,format,highlight,source=lastTwelveMonths])=><tr key={key} data-highlight={Boolean(highlight)}>
           <th scope="row">{label}</th>
-          <td data-positive={['netPips','grossProfit'].includes(key)} data-negative={['grossLoss','worstDay'].includes(key)}>{format?format(lastTwelveMonths[key]):lastTwelveMonths[key]}</td>
+          <td data-positive={['netPips','grossProfit'].includes(key)} data-negative={['grossLoss','worstDay'].includes(key)}>{format?format(source[key]):source[key]}</td>
         </tr>)}</tbody>
       </table>
-      <p>The rolling 12-month detailed table ends on 18 December 2026. The monthly breakdown starts on 1 January 2026, and the cumulative equity curve starts on 1 January 2025. These reported drawdowns are historical estimates. Actual floating losses can differ.</p>
+      <p>The rolling 12-month detailed table ends on 18 December 2026. Average holding time covers calendar 2026. The monthly breakdown starts on 1 January 2026, and the cumulative equity curve starts on 1 January 2025. These reported drawdowns are historical estimates. Actual floating losses can differ.</p>
       <strong className={s.warning}>{disclaimer}</strong>
     </div>
     <EquityCurve points={monthlyEquity} tradeCount={equityTradeCount}/>
