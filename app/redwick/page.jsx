@@ -150,6 +150,10 @@ function Performance() {
     <div className={s.label}>XAUUSD · Simulated backtest</div>
     <h2><em className={s.positivePips}>{calendar2026.net} net pips</em> in 2026</h2>
     <p>XAUUSD · {calendar2026.period} · {calendar2026.trades} trades</p>
+    <a className={perf.reportDownload} href="/redwick/RedWick-Gold-Pulse-v1-2026-Performance.pdf" download="RedWick-Gold-Pulse-v1-2026-Performance.pdf">
+      <span><strong>2026 performance report</strong><small>PDF · 3 MB</small></span>
+      <b>Download PDF ↓</b>
+    </a>
     <div className={s.report}>
       <h3 className={perf.summaryTitle}>2026 performance <span>{r.net} net pips</span></h3>
       <div className={s.stats}>{[[r.dayAccuracy,'Day accuracy'],[r.profitFactor,'Profit factor'],[r.trades,'Trades'],[r.winRate,'Trade accuracy']].map(([v,k])=>

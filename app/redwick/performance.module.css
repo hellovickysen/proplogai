@@ -107,3 +107,11 @@
 @media(max-width:680px){
   .summaryTitle {font-size:15px}
 }
+.reportDownload {display:flex;align-items:center;justify-content:space-between;gap:13px;max-width:540px;margin:20px auto 0;padding:15px 18px;border:1px solid #987746;border-radius:12px;background:linear-gradient(125deg,#282117,#141518);text-align:left}
+.reportDownload strong {display:block;color:#f8ead3;font-size:15px;font-weight:600}
+.reportDownload small {display:block;margin-top:3px;font-size:12px;color:var(--sub)}
+.reportDownload b {display:inline-flex;align-items:center;justify-content:center;min-height:42px;white-space:nowrap;border-radius:7px;padding:0 13px;background:linear-gradient(105deg,#ffe0a2,#edb45e);font-size:13px;font-weight:600;color:#24180a}
+.reportDownload:hover {border-color:var(--accent)}
+.reportDownload:hover b {filter:brightness(1.08)}
+.reportDownload:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:400px){.reportDownload{padding:12px;gap:8px}.reportDownload strong{font-size:13px}.reportDownload b{font-size:12px;padding:0 10px}}
