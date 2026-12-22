@@ -22,48 +22,42 @@ test('launch requires production, sender, gates, price and explicit time',()=>{
   }
   assert.equal(campaign(env,now).kind,'launch');
 });
-test('welcome hides pricing, launch includes the unique code, opt-out and validated payment link',()=>{
+test('welcome confirms the signup; launch keeps the performance report and validated payment link',()=>{
   const welcome=message(row,'welcome'), launch=message(row,'launch');
   for(const email of [welcome,launch]){
     assert.match(email.subject,/RedWick GoldPulse V1/);
-    assert.match(email.html,/redwick\/logo\.png/);
     for (const body of [email.html,email.text]) {
       assert.match(body,/Past results do not guarantee future results\./);
       assert.match(body,/Varun/);
       assert.match(body,/XAUUSD/);
-      assert.match(body,/403 trades in 2026 · 178 wins · 209 losses · 16 breakeven/);
-      assert.match(body,/13,942\.08/);
-      assert.match(body,/0 losing months in 2026/);
-      assert.match(body,/11 of 11 completed months profitable\. December is ongoing\./);
-      assert.match(body,/Average holding time: 56 min 13 sec/);
-      assert.match(body,/Max estimated floating drawdown: 395\.82 pips/);
       assert.match(body,/https:\/\/proplogai\.com\/redwick\/RedWick-Gold-Pulse-v1-2026-Performance\.pdf/);
       assert.doesNotMatch(body,/\b(?:New York|Asian|NY)\b/i);
       assert.doesNotMatch(body,/Asian|11,814|bundle|payout|course|saas|elite|vicky|mentoring|trial|Hybrid|19,999/i);
     }
+    assert.match(email.headers['List-Unsubscribe'],/token=demo/);
   }
-  assert.match(welcome.html,/redwick#community/);
-  assert.match(welcome.text,/follow RedWick across social media and join our Telegram and Discord communities/);
-  assert.doesNotMatch(welcome.html,/Use the distance to the stop|including Premium|Candles only/);
+  assert.match(welcome.subject,/waitlist confirmation$/);
+  assert.match(welcome.html,/Your registration is confirmed\./);
+  assert.match(welcome.text,/RedWick community updates: https:\/\/proplogai\.com\/redwick#community/);
+  assert.match(welcome.html,/2026 performance report \(PDF\)/);
+  assert.doesNotMatch(welcome.html,/<img|cid:|13,942\.08|profit factor|0 losing months|discount|₹|RW-TEST|rzp.io/i);
   assert.doesNotMatch(welcome.html,/href="https?:\/\/(?:www\.)?(?:youtube\.com|instagram\.com|t\.me|discord\.gg|discord\.com)\//i);
-  assert.match(welcome.html,/Download 2026 performance report \(PDF\)/);
-  assert.match(welcome.html,/align="center" class="email" width="640"/);
-  assert.match(welcome.html,/gold-candles-email\.png/);
-  assert.match(welcome.html,/table-layout:fixed/);
-  assert.match(welcome.html,/2\.13/);
-  assert.match(welcome.text,/2\.13 profit factor/);
-  assert.match(welcome.html,/53\.85%/);
-  assert.match(welcome.html,/44\.17%/);
-  assert.match(welcome.html,/Max EOD drawdown: 345\.92 pips/);
-  assert.match(welcome.text,/1 Jan – 18 Dec 2026/);
-  assert.match(welcome.html,/403 trades in 2026/);
-  assert.match(welcome.html,/Profit factor · 2026/);
-  assert.doesNotMatch(welcome.html,/6,610\.64|6,576\.97|52\.17%|2\.16|Dec 2025/);
-  assert.doesNotMatch(welcome.html,/background-image:url/);
-  assert.doesNotMatch(welcome.html,/₹|RW-TEST|rzp.io/);
+  assert.match(welcome.html,/Unsubscribe/);
+  assert.match(launch.html,/redwick\/logo\.png/);
+  for(const body of [launch.html,launch.text]) {
+    assert.match(body,/403 trades in 2026 · 178 wins · 209 losses · 16 breakeven/);
+    assert.match(body,/13,942\.08/);
+    assert.match(body,/0 losing months in 2026/);
+    assert.match(body,/11 of 11 completed months profitable\. December is ongoing\./);
+    assert.match(body,/Average holding time: 56 min 13 sec/);
+    assert.match(body,/Max estimated floating drawdown: 395\.82 pips/);
+  }
+  assert.match(launch.html,/2\.13/);
+  assert.match(launch.html,/53\.85%/);
+  assert.match(launch.html,/44\.17%/);
+  assert.match(launch.html,/Max EOD drawdown: 345\.92 pips/);
   assert.match(launch.html,/₹17,999/);
   assert.match(launch.text,/RW-TEST/);
-  assert.match(launch.headers['List-Unsubscribe'],/token=demo/);
   assert.throws(()=>message({...row,checkout_url:'https://rzp.io.evil.example/link'},'launch'));
 });
 test('provider retry uses identical key and payload, distinct campaigns use separate keys',async()=>{
@@ -76,9 +70,11 @@ test('provider retry uses identical key and payload, distinct campaigns use sepa
   assert.equal(payload.text,approved.text);
   assert.equal(payload.subject,approved.subject);
   assert.deepEqual(payload.headers,approved.headers);
-  assert.match(payload.html,/src="cid:goldpulse-hero"/);
+  assert.equal(payload.attachments,undefined);
+  const launchPayload=JSON.parse(calls[2].body);
+  assert.match(launchPayload.html,/src="cid:goldpulse-hero"/);
   assert.deepEqual(payload.to,[row.email]);
-  assert.deepEqual(payload.attachments,[{filename:'gold-candles-email.png',
+  assert.deepEqual(launchPayload.attachments,[{filename:'gold-candles-email.png',
     content_type:'image/png',content_id:'goldpulse-hero',
     content:(await readFile(new URL('../public/redwick/gold-candles-email.png',import.meta.url))).toString('base64')}]);
   assert.equal(calls[0].body,calls[1].body);
