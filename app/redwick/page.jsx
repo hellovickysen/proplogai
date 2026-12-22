@@ -15,12 +15,13 @@ import WaitlistTracking from './WaitlistTracking';
 import s from './redwick.module.css';
 
 const title = name + ' | XAUUSD Indicator for TradingView';
-const description = 'RedWick GoldPulse V1 helps prop firm traders compare XAUUSD setups with their risk limits. Review the 2026 XAUUSD backtest, including monthly pips and recent prop firm drawdown metrics.';
+const description = `${name} is built for XAUUSD prop firm traders. Explore the 2026 simulated backtest with ${calendar2026.net} net pips, monthly results and drawdown metrics.`;
+const socialImage = '/redwick/social-preview.png?v=2026-performance';
 export const metadata = {
   title, description, alternates: { canonical: '/redwick' },
   openGraph: { title, description, url: '/redwick', type: 'website', siteName: 'RedWick by PropLogAI',
-    images: [{url:'/redwick/social-preview.png',width:1200,height:630,alt:'RedWick GoldPulse V1 — XAUUSD TradingView indicator. Join the waitlist.'}] },
-  twitter: { card: 'summary_large_image', title, description, images:['/redwick/social-preview.png'] },
+    images: [{url:socialImage,width:1200,height:630,alt:'RedWick GoldPulse V1 · 2026 XAUUSD simulated performance. Join the waitlist.'}] },
+  twitter: { card: 'summary_large_image', title, description, images:[socialImage] },
 };
 
 const questions = [
