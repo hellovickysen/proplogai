@@ -29,7 +29,6 @@ test('welcome confirms the signup; launch keeps the performance report and valid
     for (const body of [email.html,email.text]) {
       assert.match(body,/Past results do not guarantee future results\./);
       assert.match(body,/Varun/);
-      assert.match(body,/XAUUSD/);
       assert.match(body,/https:\/\/proplogai\.com\/redwick\/RedWick-Gold-Pulse-v1-2026-Performance\.pdf/);
       assert.doesNotMatch(body,/\b(?:New York|Asian|NY)\b/i);
       assert.doesNotMatch(body,/Asian|11,814|bundle|payout|course|saas|elite|vicky|mentoring|trial|Hybrid|19,999/i);
@@ -37,7 +36,11 @@ test('welcome confirms the signup; launch keeps the performance report and valid
     assert.match(email.headers['List-Unsubscribe'],/token=demo/);
   }
   assert.match(welcome.subject,/waitlist confirmation$/);
+  for (const body of [welcome.html,welcome.text]) assert.doesNotMatch(body,/for XAUUSD traders/);
   assert.match(welcome.html,/Your registration is confirmed\./);
+  assert.match(welcome.html, /Hi, Buyer/);
+  assert.match(welcome.text, /^Hi, Buyer/);
+  assert.match(welcome.html, /<strong>RedWick GoldPulse V1<\/strong>/);
   assert.match(welcome.text,/RedWick community updates: https:\/\/proplogai\.com\/redwick#community/);
   assert.match(welcome.html,/2026 performance report \(PDF\)/);
   assert.doesNotMatch(welcome.html,/<img|cid:|13,942\.08|profit factor|0 losing months|discount|₹|RW-TEST|rzp.io/i);
@@ -45,6 +48,7 @@ test('welcome confirms the signup; launch keeps the performance report and valid
   assert.match(welcome.html,/Unsubscribe/);
   assert.match(launch.html,/redwick\/logo\.png/);
   for(const body of [launch.html,launch.text]) {
+    assert.match(body,/XAUUSD/);
     assert.match(body,/403 trades in 2026 · 178 wins · 209 losses · 16 breakeven/);
     assert.match(body,/13,942\.08/);
     assert.match(body,/0 losing months in 2026/);
