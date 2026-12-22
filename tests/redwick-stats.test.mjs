@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { backtest } from '../lib/redwick/product.mjs';
+import { lastSixMonths, lastTwelveMonths, calendar2026, monthlyResults, monthlyEquity, equityTradeCount } from '../lib/redwick/product.mjs';
 import { performance } from '../lib/redwick/performance.mjs';
 
 const {trades,examples}=JSON.parse(await readFile('app/redwick/history.json','utf8'));
 const r=performance(trades);
 
-test('NY curve spans both years and matches V4.3.29 export totals',()=>{
+test('archived replay-source curve still matches V4.3.29 export totals',()=>{
   assert.equal(trades.length,194);
   assert.deepEqual(r.curve[0],['2025-01-01',0]);
   assert.equal(r.curve.length,195);
@@ -16,20 +16,45 @@ test('NY curve spans both years and matches V4.3.29 export totals',()=>{
   assert.ok(trades.every(([date],i)=>date>='2025-01-01' && date<='2026-12-17' && (!i || date>=trades[i-1][0])));
 });
 
-test('2026 monthly pips distinguish no trades in February and partial December',()=>{
-  assert.deepEqual(r.months,[339.01,null,400,115.65,207.19,1829.31,766,352.39,236.08,889.49,1444.76,30.76]);
-  assert.equal(r.net,6610.64);
-  assert.equal(r.net.toFixed(2),backtest.net.replace(/[+,]/g,''));
-  assert.equal(r.buy,2335.65);
-  assert.equal(r.sell,4274.99);
-  assert.equal(r.wins+r.losses,backtest.trades);
-  assert.equal(r.wins,backtest.wins);
-  assert.equal(r.losses,backtest.losses);
-  assert.equal((100*r.wins/backtest.trades).toFixed(2)+'%',backtest.winRate);
-  assert.equal(r.profitFactor,backtest.profitFactor);
+test('the combined 2026 month-by-month results reconcile with the report',()=>{
+  assert.equal(monthlyResults.length,12);
+  assert.deepEqual(monthlyResults.map(month=>month.net),[632.57,360.71,1387.86,639.59,1384.63,2929.12,1528.05,756.53,327.17,1166.38,2479.99,349.48]);
+  assert.equal(monthlyResults.reduce((sum,month)=>sum+month.trades,0),403);
+  assert.equal(calendar2026.trades,403);
+  assert.equal(calendar2026.net,'+13,942.08');
+  assert.equal(calendar2026.losingMonths,0);
+  assert.equal(calendar2026.months[1].trades,18);
+  assert.deepEqual(monthlyEquity[0],['2025-01-01',0]);
+  assert.deepEqual(monthlyEquity[12],['2025-12-31',2352.91]);
+  assert.deepEqual(monthlyEquity[13],['2026-01-31',2985.48]);
+  assert.deepEqual(monthlyEquity.at(-1),['2026-12-18',16294.99]);
+  assert.equal(monthlyEquity.length,25);
+  assert.equal(equityTradeCount,755);
+  assert.ok(monthlyEquity[5][1]<monthlyEquity[4][1]);
+  assert.ok(monthlyEquity[11][1]<monthlyEquity[10][1]);
 });
 
-test('2026 risk resets at the year boundary and counts each session close once',()=>{
+test('all three combined report windows preserve accuracy, breakevens and drawdown',()=>{
+  const windows=[calendar2026,lastSixMonths,lastTwelveMonths];
+  for (const r of windows) {
+    assert.equal(r.wins+r.losses+r.breakevenTrades,r.trades);
+    assert.equal(r.profitableDays+r.losingDays+r.breakevenDays,r.tradingDays);
+    assert.equal(r.floating,177.60);
+    assert.equal(r.worstDay,-266.40);
+    assert.equal(r.lossStreak,5);
+    assert.equal(r.losingDayStreak,5);
+    assert.equal(r.winStreak,6);
+    assert.equal(r.winningDayStreak,6);
+  }
+  assert.deepEqual(windows.map(r=>[r.trades,r.tradingDays,r.netPips,r.winRate,r.dayAccuracy,r.profitFactor,r.eod,r.intraday,r.closedTradeDD,r.unrealizedPeakDD]),
+    [[403,234,13942.08,'44.17%','53.85%','2.13',345.92,395.82,352.30,511.72],
+      [243,126,8329.09,'44.44%','55.56%','2.13',319.42,390.61,352.30,463.50],
+      [412,241,14033.68,'43.93%','53.53%','2.11',345.92,395.82,352.30,511.72]]);
+  assert.deepEqual(windows.map(r=>[r.grossProfit,r.grossLoss,r.averageProfit]),[
+    [26264.03,-12321.95,34.60],[15674.37,-7345.28,34.28],[26709.98,-12676.30,34.06]]);
+});
+
+test('historical replay-source risk calculation resets at the year boundary',()=>{
   assert.equal(r.eod,325.45);
   assert.equal(r.intraday,438.96);
   assert.equal(r.floating,148.75);

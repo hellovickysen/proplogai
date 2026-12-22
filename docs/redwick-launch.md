@@ -30,9 +30,9 @@ Run node --test tests/redwick-email.test.mjs tests/redwick-postgres.test.mjs. In
 
 ## Evidence
 
-The GoldPulse V1 preview uses the supplied V4.3.29 New York report and its OANDA TradingView workbook (1.xlsx). Filter on the originating session date, inclusive from 1 January 2025 through 17 December 2026. For the cumulative curve, start at zero and sum the 194 paired trades in order. Use 2026 alone for monthly results and all risk metrics, with a fresh high-water mark at the start of the year.
+The current local GoldPulse V1 preview uses the combined Gold Pulse v1 TradingView backtest and the owner-supplied 2026 Performance workbook. Calendar 2026 contains 403 trades and 13,942.08 net pips through 18 December. Every completed month is profitable and December is partial. The six-month window contains 243 trades and 8,329.09 net pips. The rolling 12-month detail contains 412 trades and 14,033.68 net pips. The calendar-year totals and the rolling windows are labelled separately. Gross amounts are reconstructed from the original entry and exit prices, using a 0.10 gold price move per pip.
 
-The history.json trades contain [session date, signed hundredths of a pip, adverse excursion in hundredths of a pip, is buy]. Each $0.10 price move is one pip. Use signed entry/exit price differences instead of rounded cash P&L. For adverse excursion use the larger of the reported adverse move converted to pips and the realized loss. The intraday estimate compares equity including that excursion to the highest prior session close. February has no trades. December is partial.
+The cumulative chart starts at zero on 1 January 2025 and connects monthly totals from the same combined TradingView export through 18 December 2026 (755 trades, 16,294.99 net pips). The calendar-year monthly breakdown remains 2026. Drawdowns, streaks and day counts come from the supplied summary for each labelled window. The selected interactive replay fills match the latest combined export, with the archived history.json data providing their reference candles.
 
 The two selected winning replays use OANDA fills on 24 March and 8 May 2026 over one-minute FTMO reference candles (server time plus 150 minutes to IST). Verify data redistribution rights and recheck the final TradingView script against the export before publishing.
 

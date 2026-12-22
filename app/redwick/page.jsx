@@ -1,6 +1,6 @@
 import { paymentPage } from '@/lib/redwick/automation.mjs';
-import { name, disclaimer, backtest } from '@/lib/redwick/product.mjs';
-import { performance } from '@/lib/redwick/performance.mjs';
+import { name, disclaimer, lastTwelveMonths, calendar2026, monthlyResults, monthlyEquity, equityTradeCount, formatPips } from '@/lib/redwick/product.mjs';
+
 import EquityCurve from './EquityCurve';
 import perf from './performance.module.css';
 import MonthlyResults from './MonthlyResults';
@@ -15,21 +15,21 @@ import WaitlistTracking from './WaitlistTracking';
 import s from './redwick.module.css';
 
 const title = name + ' | XAUUSD Indicator for TradingView';
-const description = 'RedWick GoldPulse V1 helps prop firm traders compare XAUUSD setups with their risk limits. Review the 2026 New York backtest and the equity curve since January 2025.';
+const description = 'RedWick GoldPulse V1 helps prop firm traders compare XAUUSD setups with their risk limits. Review the 2026 XAUUSD backtest, including monthly pips and recent prop firm drawdown metrics.';
 export const metadata = {
   title, description, alternates: { canonical: '/redwick' },
   openGraph: { title, description, url: '/redwick', type: 'website', siteName: 'RedWick by PropLogAI',
-    images: [{url:'/redwick/social-preview.png',width:1200,height:630,alt:'RedWick GoldPulse V1 — XAUUSD indicator for the New York session. Join the waitlist.'}] },
+    images: [{url:'/redwick/social-preview.png',width:1200,height:630,alt:'RedWick GoldPulse V1 — XAUUSD TradingView indicator. Join the waitlist.'}] },
   twitter: { card: 'summary_large_image', title, description, images:['/redwick/social-preview.png'] },
 };
 
 const questions = [
-  ['Where can I use GoldPulse V1?', 'GoldPulse is a TradingView indicator designed for XAUUSD (gold against the US dollar) during the New York session. Replay times on this page are in Indian Standard Time.'],
+  ['Where can I use GoldPulse V1?', 'GoldPulse is a TradingView indicator designed for XAUUSD (gold against the US dollar). Replay times on this page are in Indian Standard Time.'],
   ['Who is GoldPulse designed for?', 'Gold traders working through prop firm evaluations, trading funded accounts or practising on demo can use its marked price levels to assess setups against their individual risk limits.'],
   ['Do I need a paid TradingView subscription?', 'GoldPulse supports both free and paid TradingView plans, including Premium. You need your own TradingView account. Chart and alert limits depend on your TradingView plan.'],
   ['Does GoldPulse execute orders?', 'No. GoldPulse marks setups on your chart. You decide whether to enter, set position size and place your own orders.'],
   ['How can I use GoldPulse with end-of-day drawdown rules?', 'Compare the historical EOD and estimated intraday drawdown figures with your own firm’s rules. Before entering, calculate the potential stop loss at your position size and check your remaining daily and overall limits. GoldPulse cannot see your actual account equity or firm limits.'],
-  ['How should I read the backtest?', 'The monthly and risk figures cover 2026 through 17 December. The equity curve starts in January 2025. The report is simulated and assumes zero commission and slippage. Actual results can differ because of costs, price feeds and execution. Past results do not guarantee future results.'],
+  ['How should I read the backtest?', 'The calendar-year results cover 1 January through 18 December 2026. The summary and drawdown statistics cover the same calendar-year period. The rolling 12-month detailed table also ends on 18 December 2026. The cumulative curve begins in January 2025 and connects monthly reporting points. Actual results can differ because of costs, price feeds and execution. Past results do not guarantee future results.'],
   ['How much does GoldPulse cost?', 'Monthly and annual pricing will be revealed at launch. The annual plan saves approximately 58% compared with twelve monthly purchases. Join the waitlist to receive an early launch discount. The final price and any applicable taxes will be shown before payment.'],
   ['How will I receive access after payment?', 'After checkout, provide your correct TradingView username and payment reference through the stated support channel. We aim to activate your invite-only access within 48 hours on business days once both have been verified.'],
   ['How long will my access last?', 'Monthly access lasts for one month and annual access lasts for one year from activation. The proposed arrangement is manual renewal. Final billing and renewal arrangements will be stated before purchase.'],
@@ -64,20 +64,20 @@ function TraderPitch({live, url}) {
     },
     {
       title:'Build confidence before going live',
-      copy:'Practise on demo and explore the New York replays. Compare your decisions with recorded trades and develop a routine you can follow.',
+      copy:'Practise on demo and explore the trade replays. Compare your decisions with recorded trades and develop a routine you can follow.',
       icon:<><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/><path d="M11 9v6l5-3z"/></>,
     },
   ];
   return <section id="traders" className={s.guide}>
-    <div className={s.label}>XAUUSD · New York session</div>
+    <div className={s.label}>XAUUSD · TradingView indicator</div>
     <h2>Your prop firm rules deserve <em>a clearer plan.</em></h2>
-    <p>When your prop firm measures drawdown at the end of the day, every decision affects your remaining buffer. GoldPulse marks the entry, stop and target so you can assess each New York gold setup against your own risk limits.</p>
+    <p>When your prop firm measures drawdown at the end of the day, every decision affects your remaining buffer. GoldPulse marks the entry, stop and target so you can assess each gold setup against your own risk limits.</p>
     <a href="#performance" className={s.eodHighlight}>
-      <span>2026 New York · simulated backtest</span>
-      <strong>{report.eod.toFixed(2)} <small>pips</small></strong>
+      <span>2026 · Simulated backtest</span>
+      <strong>{calendar2026.eod.toFixed(2)} <small>pips</small></strong>
       <b>Maximum end-of-day drawdown</b>
-      <span>Largest decline between session closes, measured from a previous peak. 1 Jan – 17 Dec 2026.</span>
-      <span>Estimated intraday drawdown {report.intraday.toFixed(2)} pips · View full results ↓</span>
+      <span>Largest decline between daily closes, measured from a previous peak. 1 Jan – 18 Dec 2026.</span>
+      <span>Estimated floating drawdown {calendar2026.intraday.toFixed(2)} pips · View full results ↓</span>
     </a>
     <ul>
       {audiences.map(({title,copy,icon})=><li key={title}>
@@ -89,50 +89,111 @@ function TraderPitch({live, url}) {
   </section>;
 }
 
-const report = performance(historyData.trades);
-
 function BacktestHighlight() {
-  const losing = report.months.filter(value => value < 0).length;
+  const r=calendar2026;
   return <a className={s.highlight} href="#performance">
-    <span className={s.period}>Simulated backtest · {backtest.period}</span>
-    <strong><em>{losing} losing {losing===1?'month':'months'}</em> in 2026</strong>
+    <span className={s.period}>Simulated backtest · {r.period}</span>
+    <span className={s.heroNet}><b>{r.net}</b><span>net pips in 2026</span></span>
+    <strong><em>{r.losingMonths} losing months</em> in 2026</strong>
     <span className={s.monthStrip} aria-hidden="true">
-      {['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec*'].map((label,i)=>
-        <span key={label} data-state={report.months[i]===null?'idle':report.months[i]<0?'loss':i===11?'partial':'gain'}>{label}</span>)}
+      {r.months.map(({date,label,trades,net})=>
+        <span key={date} data-state={!trades?'idle':net<0?'loss':date==='2026-12-18'?'partial':'gain'}>{date==='2026-12-18'?'Dec*':label}</span>)}
     </span>
-    <span className={s.monthNote}>February had no trades. <span>*December is ongoing.</span></span>
-    <span className={s.summary}><b>{backtest.net} net pips</b><span>{backtest.trades} New York trades ↓</span></span>
+    <span className={s.monthNote}>11 of 11 completed months profitable. <span>*December is ongoing.</span></span>
+    <span className={s.summary}><span>{r.trades} trades in 2026</span><b>Explore the results ↓</b></span>
   </a>;
 }
 
+const pips = value => value.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' pips';
+const signedPips = value => formatPips(value)+' pips';
+const metrics = [
+  ['Total trades','trades'],
+  ['Trading days','tradingDays'],
+  ['Winning trades','wins'],
+  ['Losing trades','losses'],
+  ['Breakeven trades','breakevenTrades'],
+  ['Trade accuracy','winRate'],
+  ['Profitable days','profitableDays'],
+  ['Losing days','losingDays'],
+  ['Breakeven days','breakevenDays'],
+  ['Day accuracy','dayAccuracy',null,true],
+  ['Gross profit','grossProfit',signedPips],
+  ['Gross loss','grossLoss',signedPips],
+  ['Net profit','netPips',signedPips,true],
+  ['Profit factor','profitFactor',null,true],
+  ['Average profit per trade','averageProfit',pips],
+  ['Average holding time (2026)','averageHoldingTime',null,false,calendar2026],
+  ['Average monthly profit','averageMonthly',pips],
+  ['Average profit per trading day','averageTradingDay',pips],
+  ['Max EOD drawdown','eod',pips,true],
+  ['Max estimated floating drawdown','intraday',pips,true],
+  ['Max closed-trade drawdown','closedTradeDD',pips],
+  ['Drawdown including unrealized peaks','unrealizedPeakDD',pips],
+  ['Max single-trade adverse move','floating',pips],
+  ['Worst trading day','worstDay',signedPips],
+  ['Trading days losing 200+ pips','daysLosing200'],
+  ['Consecutive losing trades','lossStreak'],
+  ['Consecutive losing days','losingDayStreak',null,true],
+  ['Consecutive winning trades','winStreak'],
+  ['Consecutive winning days','winningDayStreak']
+];
+
 function Performance() {
-  const r=report;
-  const pips=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const r=calendar2026;
   const risks=[
-    ['Max EOD drawdown',r.eod,'Largest decline from a previous peak, measured at New York session closes.'],
-    ['Est. intraday drawdown',r.intraday,'Includes floating losses measured from the highest prior session close.'],
-    ['Max floating loss',r.floating,'Largest adverse move on a single trade, including its final loss.'],
-    ['Max daily loss',r.worstDay,'Largest net loss across all trades in one New York session.']
+    ['Max end-of-day drawdown (EOD)',r.eod,'The biggest drop from a previous high using results at the end of each trading day. Important if your prop firm uses EOD drawdown rules.'],
+    ['Max estimated floating drawdown',r.intraday,'The deepest estimated drop from a previous closed-equity peak while trades were still open. Helps you understand the risk during trading.'],
+    ['Biggest move against one trade',r.floating,'The furthest gold moved against any one setup before the trade closed.'],
+    ['Worst trading day',r.worstDay,'The largest combined net loss on one trading day. Useful for comparing with your daily loss limit.']
   ];
   return <section className={s.section} id="performance">
-    <div className={s.label}>New York session · Simulated backtest</div>
-    <h2><em className={s.positivePips}>{backtest.net} net pips</em> in 2026</h2>
-    <p>XAUUSD · {backtest.period}</p>
+    <div className={s.label}>XAUUSD · Simulated backtest</div>
+    <h2><em className={s.positivePips}>{calendar2026.net} net pips</em> in 2026</h2>
+    <p>XAUUSD · {calendar2026.period} · {calendar2026.trades} trades</p>
+    <a className={perf.reportDownload} href="/redwick/RedWick-Gold-Pulse-v1-2026-Performance.pdf" download="RedWick-Gold-Pulse-v1-2026-Performance.pdf">
+      <span><strong>2026 performance report</strong><small>PDF · 3 MB</small></span>
+      <b>Download PDF ↓</b>
+    </a>
     <div className={s.report}>
-      <div className={s.stats}>{[[backtest.winRate,'Win rate'],[backtest.profitFactor,'Profit factor'],[backtest.trades,'Trades'],[backtest.wins+' / '+backtest.losses,'Wins / losses']].map(([v,k])=>
+      <h3 className={perf.summaryTitle}>2026 performance <span>{r.net} net pips</span></h3>
+      <div className={s.stats}>{[[r.dayAccuracy,'Day accuracy'],[r.profitFactor,'Profit factor'],[r.trades,'Trades'],[r.winRate,'Trade accuracy']].map(([v,k])=>
         <div key={k}><small>{k}</small><strong>{v}</strong></div>)}</div>
-      <MonthlyResults months={r.months}/>
-      <div className={s.sides}><span>58 buys <b>+{pips(r.buy)} pips</b></span><span>80 sells <b>+{pips(r.sell)} pips</b></span></div>
-      <h3 className={perf.riskTitle}>Drawdown and streaks <span>2026 only</span></h3>
+      <MonthlyResults months={monthlyResults}/>
+      <h3 className={perf.riskTitle}>Know the risk before you trade <span>2026 backtest</span></h3>
+      <p className={perf.riskIntro}>A prop firm challenge is about protecting your trading buffer as well as growing it. Drawdown is how far trading equity falls from a previous high. GoldPulse gives you clear chart levels to plan your risk, and these historical figures show how the strategy behaved during losing periods.</p>
       <dl className={perf.risks}>{risks.map(([label,value,detail])=>
-        <div key={label}><dt>{label}</dt><dd>{pips(value)} <span>pips</span></dd><dd>{detail}</dd></div>)}</dl>
-      <div className={perf.streaks}><span>Longest winning streak <b>{r.winStreak} trades</b></span>
-        <span>Longest losing streak <b>{r.lossStreak} trades</b></span></div>
-      <p>Drawdown starts from zero on 1 January 2026. The intraday estimate uses each trade’s reported adverse excursion. Actual floating losses can differ.</p>
+        <div key={label}><dt>{label}</dt><dd>{value.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})} <span>pips</span></dd><dd>{detail}</dd></div>)}</dl>
+      <div className={perf.riskExample}><strong>What does {r.eod.toFixed(2)} pips mean for your account?</strong><p>At an illustrative value of $1 per pip, the maximum EOD drawdown in this backtest was about ${Math.round(r.eod)}. Compare that with the drawdown allowance remaining on your prop firm account. Your dollar risk depends on position size, and future drawdowns may be larger.</p></div>
+      <section className={perf.streakPanel} aria-labelledby="streak-heading">
+        <h4 id="streak-heading">Be ready for winning and losing streaks</h4>
+        <p className={perf.streakIntro}>How many profitable or losing days and trades occurred in a row? Here are the longest streaks in the 2026 backtest.</p>
+        <dl className={perf.streaks}>
+          {[
+            ['Longest losing day streak',r.losingDayStreak,'days','Trading days with a net loss in a row','loss'],
+            ['Longest losing trade streak',r.lossStreak,'trades','Losing trades in a row','loss'],
+            ['Longest profitable day streak',r.winningDayStreak,'days','Trading days with a net profit in a row','win'],
+            ['Longest winning trade streak',r.winStreak,'trades','Winning trades in a row','win']
+          ].map(([label,count,unit,detail,outcome])=><div key={label} data-outcome={outcome}>
+            <dt>{label}</dt>
+            <dd><strong>{count}</strong> <span>{unit}</span></dd>
+            <dd>{detail}</dd>
+          </div>)}
+        </dl>
+        <p className={perf.streakNote}><strong>Why it matters for your prop firm challenge.</strong> Use the losing streaks to assess your position size against your firm’s loss limits. A break-even result ends a streak, and future streaks may be longer.</p>
+      </section>
+      <h3 className={perf.riskTitle}>Detailed performance <span>Last 12 months</span></h3>
+      <table className={perf.comparison}>
+        <thead><tr><th scope="col">Metric</th><th scope="col">Result</th></tr></thead>
+        <tbody>{metrics.map(([label,key,format,highlight,source=lastTwelveMonths])=><tr key={key} data-highlight={Boolean(highlight)}>
+          <th scope="row">{label}</th>
+          <td data-positive={['netPips','grossProfit'].includes(key)} data-negative={['grossLoss','worstDay'].includes(key)}>{format?format(source[key]):source[key]}</td>
+        </tr>)}</tbody>
+      </table>
+      <p>The rolling 12-month detailed table ends on 18 December 2026. Average holding time covers calendar 2026. The monthly breakdown starts on 1 January 2026, and the cumulative equity curve starts on 1 January 2025. These reported drawdowns are historical estimates. Actual floating losses can differ.</p>
       <strong className={s.warning}>{disclaimer}</strong>
     </div>
-    <EquityCurve points={r.curve}/>
-    <p className={perf.source}>Source · V4.3.29 New York backtest on OANDA XAUUSD. One pip represents a $0.10 move in gold. The simulation assumes zero commission and slippage. Live prices and execution can differ.</p>
+    <EquityCurve points={monthlyEquity} tradeCount={equityTradeCount}/>
+    <p className={perf.source}>Source · Combined XAUUSD simulated backtest, January 2025 – December 2026. In these examples, 1 pip ≈ $1 at the illustrative position size. Actual dollar value per pip varies with trade size and broker specifications. Trading costs and fills can change live outcomes.</p>
     <aside className={s.riskNotice} aria-label="Trading risk disclosure">
       <strong>Trading risk &amp; historical performance</strong>
       <p>GoldPulse is an educational charting tool. Gold trading involves the risk of significant losses. Historical backtests and Bar Replay are simulated. Individual trading outcomes and actual drawdowns can differ. {disclaimer} Always assess your own risk and prop firm rules.</p>
@@ -201,7 +262,7 @@ export default function Redwick() {
         </div>
         <div className={s.label}>TradingView indicator &nbsp; / &nbsp; XAUUSD only</div>
         <h1>RedWick <em>GoldPulse V1</em></h1>
-        <p><strong>Built for prop firm traders.</strong> See the entry, stop-loss and target for New York gold setups. Check the risk against your daily loss limit before you trade.</p>
+        <p><strong>Built for prop firm traders.</strong> See the entry, stop-loss and target for gold setups. Check the risk against your daily loss limit before you trade.</p>
         <a className={s.guideLink} href="#traders">Who is GoldPulse for? <span aria-hidden="true">↓</span></a>
         <BacktestHighlight/>
         <small className={s.caution}>{disclaimer}</small>
@@ -211,12 +272,12 @@ export default function Redwick() {
         <div className={s.chartColumn}>
           <figure className={s.chart}>
             <div className={s.bar}>
-              <strong><i>Au</i> XAUUSD <small>New York</small></strong>
+              <strong><i>Au</i> XAUUSD <small>Historical replay</small></strong>
               <span className={s.tvBadge}>TradingView Bar Replay</span>
             </div>
             <a className={s.tvImage} href="/redwick/tradingview-replay.png" target="_blank" rel="noopener noreferrer"
               aria-label="Open full-size TradingView replay screenshot">
-              <Image src="/redwick/tradingview-replay.png" width={2416} height={1142} alt="TradingView Bar Replay showing a New York XAUUSD buy at 3686.07 and target reached at 3706.07, with 200 pips gained."
+              <Image src="/redwick/tradingview-replay.png" width={2416} height={1142} alt="TradingView Bar Replay showing an XAUUSD buy at 3686.07 and target reached at 3706.07, with 200 pips gained."
                 sizes="(max-width:1050px) 91vw, 740px"/>
               <span aria-hidden="true">View full chart ↗</span>
             </a>
@@ -228,7 +289,7 @@ export default function Redwick() {
             <figcaption>Selected historical replay using TradingView · screenshot captured 18 Dec 2026 (IST).</figcaption>
           </figure>
           <div className={s.caption}>
-            <div><b>See GoldPulse on a real TradingView chart</b><p>Follow the marked entry and target. The 2026 backtest includes all 66 losses.</p></div>
+            <div><b>See GoldPulse on a real TradingView chart</b><p>Follow the marked entry and target. The 2026 backtest includes all 209 losing trades and 16 breakeven trades.</p></div>
             <a href="#performance">View backtest ↓</a>
           </div>
           <details className={s.extraReplays}>
@@ -245,6 +306,22 @@ export default function Redwick() {
         <div className={s.faqIntro}><div className={s.label}>Before you join</div><h2>Frequently asked questions</h2><a href="mailto:support@proplogai.com">support@proplogai.com ↗</a><div className={s.faqAction}><Access live={live} url={url} location="faq"/></div></div>
         <div>{questions.filter(([, ,scope])=>!live || scope!=='waitlist').map(([question,answer])=>
           <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div>
+      </section>
+      <section id="community" className={s.community}>
+        <div className={s.label}>Stay connected</div>
+        <h2>Follow <em>RedWick</em></h2>
+        <p>Get GoldPulse launch announcements, trading content and the latest community updates.</p>
+        <div className={s.socialLinks}>
+          {[
+            ['YouTube','Trading videos and walkthroughs','https://www.youtube.com/@itsredwick'],
+            ['Instagram','Reels and trading updates','https://www.instagram.com/itsredwick/'],
+            ['Telegram','GoldPulse news and updates','https://t.me/itsredwick'],
+            ['Discord','RedWick community','https://discord.gg/RMn7A36Mj6'],
+            ['PropLogAI','Trading journal','https://proplogai.com/']
+          ].map(([label,detail,href])=><a key={label} href={href} target="_blank" rel="noopener noreferrer">
+            <div><strong>{label}</strong><small>{detail}</small></div><span aria-hidden="true">↗</span>
+          </a>)}
+        </div>
       </section>
       <div className={s.final}><h2>{live?'Get RedWick GoldPulse V1.':'Unlock your early launch discount.'}</h2>
         <Access live={live} url={url} location="footer"/>

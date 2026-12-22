@@ -11,7 +11,7 @@ export const policies = {
         'By joining the waitlist you request launch communications. Before paying, review the applicable terms, refund policy, risk disclosure and final checkout price. You must be at least 18 and able to enter into a contract under applicable law.'
       ]],
       ['What your access includes', [
-        'GoldPulse V1 is an educational charting tool designed for XAUUSD during the New York session. It marks trade setups and price levels on TradingView. You make your own trading, order placement, position-sizing and risk-management decisions.',
+        'GoldPulse V1 is an educational charting tool designed for XAUUSD. It marks trade setups and price levels on TradingView. You make your own trading, order placement, position-sizing and risk-management decisions.',
         'Monthly and annual access plans will be available, with pricing revealed at launch. The planned annual price represents an approximately 58% saving against twelve monthly purchases. The final amount, including applicable taxes and any waitlist discount, will be shown before payment.',
         'Access is for the purchased term from activation. The proposed arrangement is manual renewal, and access expires at the end of the paid term unless renewed. Any future renewal or billing arrangement will require your agreement before purchase.'
       ]],
@@ -91,16 +91,16 @@ export const policies = {
     intro: 'Trading gold involves the risk of significant financial loss. Past results do not guarantee future results.',
     sections: [
       ['Purpose of GoldPulse', [
-        'GoldPulse V1 is an educational charting indicator for XAUUSD during the New York session. It provides chart levels for analysing setups. It does not place trades, manage investments or track your actual account losses.',
+        'GoldPulse V1 is an educational charting indicator for XAUUSD. It provides chart levels for analysing setups. It does not place trades, manage investments or track your actual account losses.',
         'You are responsible for evaluating the information, deciding whether to trade, determining position size and complying with market, jurisdiction and prop firm requirements. Seek independent professional advice where appropriate.'
       ]],
       ['Historical and simulated performance', [
-        'The performance page presents simulated New York backtest results on OANDA XAUUSD. The historical curve begins in January 2025 and the 2026 report runs through 17 December. February 2026 had no trades and December was incomplete at the reporting cutoff.',
-        'The simulation assumes zero commission and slippage. Candlestick feed differences, spreads, costs, liquidity, volatility and order execution can change actual outcomes. TradingView Bar Replay illustrates selected historical setups. Past results do not guarantee future results.',
+        'The performance page presents the 2026 simulated XAUUSD monthly results from 1 January through 18 December. The summary and drawdown statistics use the same calendar-year period. The rolling 12-month detailed statistics also end on 18 December. The cumulative curve starts on 1 January 2025 and connects monthly reporting points. All completed months in 2026 were profitable and December 2026 was ongoing at the reporting cutoff.',
+        'Candlestick feed differences, spreads, commissions, slippage, liquidity, volatility and order execution can change actual outcomes. TradingView Bar Replay illustrates selected historical setups. Past results do not guarantee future results.',
         'Certificates shown on the website are examples of personal trading achievements. Each individual experience and trading outcome can vary.'
       ]],
       ['Drawdown and prop firm limits', [
-        'End-of-day drawdown measures declines from a previous peak at New York session closes. Estimated intraday drawdown incorporates reported floating adverse moves. Both are historical measures and actual maximum losses can be greater.',
+        'End-of-day drawdown measures declines from a previous peak at daily closes. Estimated intraday drawdown incorporates reported floating adverse moves. Both are historical measures and actual maximum losses can be greater.',
         'A prop firm may use different time zones, daily or trailing loss limits, equity calculations and other rules. GoldPulse has no access to your actual account balance or firm limits. Check your firm’s requirements and the risk of each position before trading.'
       ]],
       ['Market and platform risk', [
