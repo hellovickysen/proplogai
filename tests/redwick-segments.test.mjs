@@ -26,7 +26,9 @@ test('waitlist counts keep inactive contacts separate and do not create a campai
   });
   const totals=await counts(db);
   assert.equal(totals.active,0);
-  assert.equal(queries.filter(q=>q.get('unsubscribed_at')==='is.null').length,5);
+  assert.equal(totals.updates,0);
+  assert.equal(queries.filter(q=>q.get('marketing_scope')==='eq.updates_v1').length,1);
+  assert.equal(queries.filter(q=>q.get('unsubscribed_at')==='is.null').length,6);
   assert.equal(queries.filter(q=>q.get('unsubscribed_at')==='not.is.null').length,1);
   assert.equal(validateDraft({subject:'News',body:'Text',segment:'redwick',topic:'updates',target:'/dashboard'}),false);
 });

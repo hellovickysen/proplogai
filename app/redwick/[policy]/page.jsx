@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { policies, policyLinks, support } from '../legal-content.mjs';
 import s from './legal.module.css';
+import AnalyticsPreferences from '../AnalyticsPreferences';
 
 export function generateStaticParams() {
   return Object.keys(policies).map(policy => ({ policy }));
@@ -38,7 +39,7 @@ export default function PolicyPage({ params }) {
         <p className={s.eyebrow}>GoldPulse V1 · Policies</p>
         <h1>{policy.title}</h1>
         <p>{policy.intro}</p>
-        <div className={s.draft}>Preview draft · Effective date and final legal details pending.</div>
+        <div className={s.draft}>{params.policy === 'terms' || params.policy === 'refund-policy' ? 'Planned paid access · Final checkout terms will be provided before sales open.' : 'Waitlist notice · Updated 22 December 2026.'}</div>
       </div>
       <div className={s.layout}>
         <nav className={s.nav} aria-label="GoldPulse policies">
@@ -59,7 +60,7 @@ export default function PolicyPage({ params }) {
       </div>
       <footer className={s.footer}>
         <Link href="/redwick">RedWick GoldPulse V1</Link>
-        <span>Past results do not guarantee future results.</span>
+        <span>Past results do not guarantee future results.</span><AnalyticsPreferences/>
       </footer>
     </div>
   </main>;

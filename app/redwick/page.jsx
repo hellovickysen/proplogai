@@ -12,6 +12,7 @@ import Waitlist from './Waitlist';
 import historyData from './history.json';
 import { policyLinks } from './legal-content.mjs';
 import WaitlistTracking from './WaitlistTracking';
+import AnalyticsPreferences from './AnalyticsPreferences';
 import s from './redwick.module.css';
 
 const title = name + ' | XAUUSD Indicator for TradingView';
@@ -29,7 +30,7 @@ const questions = [
   ['Who is GoldPulse designed for?', 'Gold traders working through prop firm evaluations, trading funded accounts or practising on demo can use its marked price levels to assess setups against their individual risk limits.'],
   ['Do I need a paid TradingView subscription?', 'GoldPulse supports both free and paid TradingView plans, including Premium. You need your own TradingView account. Chart and alert limits depend on your TradingView plan.'],
   ['Does GoldPulse execute orders?', 'No. GoldPulse marks setups on your chart. You decide whether to enter, set position size and place your own orders.'],
-  ['How can I use GoldPulse with end-of-day drawdown rules?', 'Compare the historical EOD and estimated intraday drawdown figures with your own firm’s rules. Before entering, calculate the potential stop loss at your position size and check your remaining daily and overall limits. GoldPulse cannot see your actual account equity or firm limits.'],
+  ['How can I use GoldPulse with end-of-day drawdown rules?', 'Compare the historical entry-date daily drawdown and estimated intraday figures with your own firm’s rules. Your firm may use different live equity or daily reset calculations. Before entering, calculate the potential stop loss at your position size and check your remaining daily and overall limits. GoldPulse cannot see your actual account equity or firm limits.'],
   ['How should I read the backtest?', 'The calendar-year results cover 1 January through 18 December 2026. The summary and drawdown statistics cover the same calendar-year period. The rolling 12-month detailed table also ends on 18 December 2026. The cumulative curve begins in January 2025 and connects monthly reporting points. Actual results can differ because of costs, price feeds and execution. Past results do not guarantee future results.'],
   ['How much does GoldPulse cost?', 'Monthly and annual pricing will be revealed at launch. Join the waitlist to receive an early launch discount. The final price and any applicable taxes will be shown before payment.'],
   ['How will I receive access after payment?', 'After checkout, provide your correct TradingView username and payment reference through the stated support channel. We aim to activate your invite-only access within 48 hours on business days once both have been verified.'],
@@ -77,7 +78,7 @@ function TraderPitch({live, url}) {
       <span>2026 · Simulated backtest</span>
       <strong>{calendar2026.eod.toFixed(2)} <small>pips</small></strong>
       <b>Maximum end-of-day drawdown</b>
-      <span>Largest decline between daily closes, measured from a previous peak. 1 Jan – 18 Dec 2026.</span>
+      <span>Largest decline between daily results, grouped by trade entry date (IST). 1 Jan – 18 Dec 2026.</span>
       <span>Estimated floating drawdown {calendar2026.intraday.toFixed(2)} pips · View full results ↓</span>
     </a>
     <ul>
@@ -142,10 +143,10 @@ const metrics = [
 function Performance() {
   const r=calendar2026;
   const risks=[
-    ['Max end-of-day drawdown (EOD)',r.eod,'The biggest drop from a previous high using results at the end of each trading day. Important if your prop firm uses EOD drawdown rules.'],
-    ['Max estimated floating drawdown',r.intraday,'The deepest estimated drop from a previous closed-equity peak while trades were still open. Helps you understand the risk during trading.'],
+    ['Max end-of-day drawdown (EOD)',r.eod,'The biggest drop from a previous high using daily results grouped by trade entry date (IST). Your firm’s live EOD equity check may differ.'],
+    ['Max estimated floating drawdown',r.intraday,'The deepest estimated drop from a previous closed-equity peak while trades were open, using reported trade extremes. Actual intraday losses can be larger.'],
     ['Biggest move against one trade',r.floating,'The furthest gold moved against any one setup before the trade closed.'],
-    ['Worst trading day',r.worstDay,'The largest combined net loss on one trading day. Useful for comparing with your daily loss limit.']
+    ['Worst trading day',r.worstDay,'The largest combined simulated loss grouped by trade entry date. Your actual daily loss limit may use a different reset or open equity.']
   ];
   return <section className={s.section} id="performance">
     <div className={s.label}>XAUUSD · Simulated backtest</div>
@@ -164,7 +165,7 @@ function Performance() {
       <p className={perf.riskIntro}>A prop firm challenge is about protecting your trading buffer as well as growing it. Drawdown is how far trading equity falls from a previous high. GoldPulse gives you clear chart levels to plan your risk, and these historical figures show how the strategy behaved during losing periods.</p>
       <dl className={perf.risks}>{risks.map(([label,value,detail])=>
         <div key={label}><dt>{label}</dt><dd>{value.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})} <span>pips</span></dd><dd>{detail}</dd></div>)}</dl>
-      <div className={perf.riskExample}><strong>What does {r.eod.toFixed(2)} pips mean for your account?</strong><p>At an illustrative value of $1 per pip, the maximum EOD drawdown in this backtest was about ${Math.round(r.eod)}. Compare that with the drawdown allowance remaining on your prop firm account. Dollar risk depends on position size and contract specifications. Your firm may calculate its limits differently, including open equity. Future drawdowns may be larger.</p></div>
+      <div className={perf.riskExample}><strong>What does {r.eod.toFixed(2)} pips mean for your account?</strong><p>At an illustrative value of $1 per pip, the maximum EOD drawdown in this backtest was about ${Math.round(r.eod)}. Use this as an illustrative comparison with your remaining drawdown allowance. Dollar risk depends on position size and contract specifications. This test groups trades by entry date, and one trade crossed a weekend. Your firm measures live equity under its own rules. Future drawdowns may be larger.</p></div>
       <section className={perf.streakPanel} aria-labelledby="streak-heading">
         <h4 id="streak-heading">Be ready for winning and losing streaks</h4>
         <p className={perf.streakIntro}>How many profitable or losing days and trades occurred in a row? Here are the longest streaks in the 2026 backtest.</p>
@@ -194,10 +195,11 @@ function Performance() {
       <strong className={s.warning}>{disclaimer}</strong>
     </div>
     <EquityCurve points={monthlyEquity} tradeCount={equityTradeCount}/>
-    <p className={perf.source}>Source · Combined XAUUSD simulated backtest, January 2025 – December 2026. In these examples, 1 pip ≈ $1 at the illustrative position size. Actual dollar value per pip varies with trade size and broker specifications. Trading costs and fills can change live outcomes.</p>
+    <p className={perf.source}>Source · Combined XAUUSD simulated backtest, January 2025 – December 2026. In these examples, 1 pip ≈ $1 at the illustrative position size. Actual dollar value per pip varies with trade size and broker specifications. The 2026 simulation used OANDA XAUUSD prices with zero commission and slippage. Spreads, fees, missed trades and fills can reduce real outcomes.</p>
     <aside className={s.riskNotice} aria-label="Trading risk disclosure">
       <strong>Trading risk &amp; historical performance</strong>
       <p>GoldPulse is an educational charting tool. Gold trading involves the risk of significant losses. Historical backtests and Bar Replay are simulated. Individual trading outcomes and actual drawdowns can differ. {disclaimer} Always assess your own risk and prop firm rules.</p>
+      <p id="india-risk"><strong>For residents of India.</strong> Charting access does not establish permission to trade or fund an overseas contract. Verify the exact product, platform and payment route before committing money. See the <a href="https://www.rbi.org.in/Scripts/FAQDisplay.aspx?Id=146" target="_blank" rel="noopener noreferrer">RBI forex guidance</a> and page 9 of the performance report.</p>
       <a href="/redwick/risk-disclaimer">Read the full risk disclosure ↗</a>
     </aside>
   </section>;
@@ -265,7 +267,7 @@ export default function Redwick() {
         <p><strong>Built for prop firm traders.</strong> See the entry, stop-loss and target for gold setups. Use the displayed levels to assess each setup against your own risk limits.</p>
         <a className={s.guideLink} href="#traders">Who is GoldPulse for? <span aria-hidden="true">↓</span></a>
         <BacktestHighlight/>
-        <small className={s.caution}>{disclaimer}</small>
+        <small className={s.caution}>Simulated backtest with zero commission and slippage. {disclaimer} <a href="#india-risk">India risk guidance</a>.</small>
         {live ? <Access live={live} url={url}/> : <Waitlist/>}
       </section>
       <div className={s.showcase} id="replays">
@@ -326,7 +328,7 @@ export default function Redwick() {
       <div className={s.final}><h2>{live?'Get RedWick GoldPulse V1.':'Unlock your early launch discount.'}</h2>
         <Access live={live} url={url} location="footer"/>
       </div>
-      <footer><div><Brand/><span className={s.creator}>by PropLogAI</span></div><div className={s.policyLinks}>{policyLinks.map(({href,label})=><a key={href} href={href}>{label}</a>)}<a href="mailto:support@proplogai.com">Contact</a></div>
+      <footer><div><Brand/><span className={s.creator}>by PropLogAI</span></div><div className={s.policyLinks}>{policyLinks.map(({href,label})=><a key={href} href={href}>{label}</a>)}<a href="mailto:support@proplogai.com">Contact</a><AnalyticsPreferences/></div>
         <small>RedWick GoldPulse V1 is an educational charting tool. Trading involves risk of loss. {disclaimer}</small>
       </footer>
     </div>

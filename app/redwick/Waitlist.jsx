@@ -22,7 +22,7 @@ export default function Waitlist() {
     try {
       const response = await fetch('/api/redwick/waitlist', {
         method: 'POST', headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({email, attribution:currentAttribution()}),
+        body: JSON.stringify({email, attribution:currentAttribution(), emailConsent:'updates_v1'}),
       });
       if (response.status === 403) return setStatus('preview');
       if (response.status === 429) return setStatus('limited');

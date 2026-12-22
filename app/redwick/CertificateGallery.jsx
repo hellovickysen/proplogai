@@ -33,7 +33,7 @@ function Certificate({certificate}) {
 export default function CertificateGallery() {
   return <section className={styles.gallery} aria-labelledby="certificate-heading">
     <h3 id="certificate-heading">From evaluations to payouts</h3>
-    <p>These are my personal prop firm milestones, achieved with the help of GoldPulse. They are not typical user results; individual outcomes vary.</p>
+    <p>These are my personal prop firm milestones. I used GoldPulse as part of my trading process. They reflect my individual experience; outcomes vary.</p>
     <div className={styles.evaluations}>
       {evaluations.map(certificate=><Certificate key={certificate.image} certificate={certificate}/>)}
     </div>
