@@ -7,13 +7,11 @@ import s from './redwick.module.css';
 export default function Waitlist() {
   const [status, setStatus] = useState('idle');
   const [submittedEmail, setSubmittedEmail] = useState('');
-  const focusTarget = useRef(null);
+  const confirmationRef = useRef(null);
 
   useEffect(() => {
-    if (status === 'saved' || (status === 'idle' && submittedEmail)) {
-      focusTarget.current?.focus({preventScroll:true});
-    }
-  }, [status, submittedEmail]);
+    if (status === 'saved') confirmationRef.current?.focus({preventScroll:true});
+  }, [status]);
 
   async function join(event) {
     event.preventDefault();
@@ -44,7 +42,7 @@ export default function Waitlist() {
   if (status === 'saved') return <section id="waitlist" className={s.signupSuccess} aria-labelledby="waitlist-success-title">
     <div role="status">
       <span className={s.successCheck} aria-hidden="true">✓</span>
-      <h2 id="waitlist-success-title" ref={focusTarget} tabIndex={-1}>You’re on the list!</h2>
+      <h2 id="waitlist-success-title" ref={confirmationRef} tabIndex={-1}>You’re on the list!</h2>
       <p className={s.successIntro}>Your GoldPulse waitlist submission is confirmed.</p>
     </div>
     <div className={s.inboxNotice}>
@@ -54,17 +52,16 @@ export default function Waitlist() {
     <p className={s.duplicateNotice}><strong>Already joined?</strong> Your original registration and email preferences are preserved. Look for your first welcome email.</p>
     <div className={s.successActions}>
       <a className={s.access} href="#community">Follow RedWick for updates</a>
-      <button type="button" onClick={()=>setStatus('idle')}>Enter another email</button>
     </div>
   </section>;
 
   return <form className={s.signup} onSubmit={join}>
     <div>
-      <input id="waitlist" ref={focusTarget} aria-label="Email address" name="email" type="email" autoComplete="email"
+      <input id="waitlist" aria-label="Email address" name="email" type="email" autoComplete="email"
         required maxLength={254} placeholder="Enter your email address" aria-describedby="waitlist-status waitlist-privacy"
         readOnly={status==='saving'} onChange={()=>setStatus('idle')}/>
-      <button className={s.access} type="submit" disabled={status==='saving'}>
-        {status==='saving'?'Joining…':'Join the waitlist'}
+      <button className={s.access} type="submit" disabled={status==='saving'} aria-busy={status==='saving'}>
+        {status==='saving' ? <><span className={s.signupSpinner} aria-hidden="true"/>Joining…</> : 'Join the waitlist'}
       </button>
     </div>
     <small id="waitlist-status" role="status" data-state={['preview','limited','closed','error'].includes(status)?'error':status}>
