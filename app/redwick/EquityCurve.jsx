@@ -30,7 +30,7 @@ export default function EquityCurve({points}) {
   }
   return <figure className={s.equity}>
     <figcaption>
-      <div><h3>Cumulative equity curve in pips</h3><span>{calendar2026.period} · {calendar2026.trades} New York trades</span></div>
+      <div><h3>Cumulative equity curve in pips</h3><span>{calendar2026.period} · {calendar2026.trades} trades</span></div>
       <div><strong data-negative={pips<0}>{formatPips(pips)} pips</strong><span>{index===0?'Start':'Through '+dateFormat.format(Date.parse(date))}</span></div>
     </figcaption>
     <div className={s.plot} role="slider" tabIndex={0} aria-label="Cumulative net pips at monthly reporting points"

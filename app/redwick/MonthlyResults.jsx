@@ -20,6 +20,6 @@ export default function MonthlyResults({months}) {
         <small>{trades} {trades===1?'trade':'trades'}</small>
       </li>)}
     </ol>
-    <small>*December includes data through the 17th. February had no trades.</small>
+    <small>*December includes data through 18 December 2026.</small>
   </figure>;
 }

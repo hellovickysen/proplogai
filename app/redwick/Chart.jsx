@@ -34,8 +34,8 @@ export default function Chart({examples}) {
 
   return <figure className={s.chart}>
     <div className={s.bar}>
-      <strong><i>Au</i> XAUUSD <small>New York</small></strong>
-      <div className={s.tabs} role="group" aria-label="New York trade example">
+      <strong><i>Au</i> XAUUSD <small>Historical example</small></strong>
+      <div className={s.tabs} role="group" aria-label="Trade example">
         {examples.map((example,i)=><button key={example.date} aria-pressed={session===i}
           onClick={()=>{setSession(i);setPlaying(false);setFrame(60)}}>{example.side}</button>)}
       </div>
@@ -44,7 +44,7 @@ export default function Chart({examples}) {
       <button aria-pressed={!marked} onClick={()=>setMarked(false)}>Candles only</button>
       <button aria-pressed={marked} onClick={()=>setMarked(true)}>With RedWick</button>
     </div>
-    <svg className={s.plot} viewBox="0 0 690 310" role="img" aria-label={trade.session+' session, '+(marked?'historical '+side+' trade':'candles only')+' on '+trade.date}>
+    <svg className={s.plot} viewBox="0 0 690 310" role="img" aria-label={(marked?'historical '+side+' trade':'candles only')+' on '+trade.date}>
       <defs><pattern id="grid" width="60" height="44" patternUnits="userSpaceOnUse">
         <path d="M60 0H0V44" stroke="#ffffff" strokeOpacity=".12" fill="none"/>
       </pattern></defs>
@@ -78,9 +78,9 @@ export default function Chart({examples}) {
       <button onClick={()=>{if(frame===60)setFrame(23);setPlaying(!playing)}}>
         <span>{playing?'Ⅱ':'▶'}</span> {playing?'Pause':frame===60?'Replay trade':'Resume'}
       </button>
-      <span>{entered?side+' '+entryTime+(closed?' → '+exitTime:'')+' IST':trade.session+' session'}</span>
+      <span>{entered?side+' '+entryTime+(closed?' → '+exitTime:'')+' IST':'Historical replay'}</span>
       <b style={{color:closed?result:undefined}}>{closed?(pips>0?'+':'')+pips.toFixed(2)+' pips':time(frame-1)}</b>
     </div>
-    <figcaption>{trade.date} · New York replay · OANDA backtest fills over FTMO candles. Prices may differ between feeds.</figcaption>
+    <figcaption>{trade.date} · Historical replay · OANDA backtest fills over FTMO candles. Prices may differ between feeds.</figcaption>
   </figure>;
 }

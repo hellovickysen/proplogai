@@ -16,45 +16,39 @@ test('archived replay-source curve still matches V4.3.29 export totals',()=>{
   assert.ok(trades.every(([date],i)=>date>='2025-01-01' && date<='2026-12-17' && (!i || date>=trades[i-1][0])));
 });
 
-test('the 2026 monthly results and equity curve reconcile to the calendar year',()=>{
+test('the combined 2026 month-by-month results reconcile with the report',()=>{
   assert.equal(monthlyResults.length,12);
-  assert.deepEqual(monthlyResults.map(month=>month.net),[451.25,0,400,115.65,483.63,1600,798.97,494.10,149.08,889.49,1456.40,30.75]);
-  assert.equal(monthlyResults.reduce((sum,month)=>sum+month.trades,0),138);
-  assert.equal(calendar2026.trades,138);
-  assert.equal(calendar2026.net,'+6,869.32');
+  assert.deepEqual(monthlyResults.map(month=>month.net),[632.57,360.71,1387.86,639.59,1384.63,2929.12,1528.05,756.53,327.17,1166.38,2479.99,349.48]);
+  assert.equal(monthlyResults.reduce((sum,month)=>sum+month.trades,0),403);
+  assert.equal(calendar2026.trades,403);
+  assert.equal(calendar2026.net,'+13,942.08');
   assert.equal(calendar2026.losingMonths,0);
-  assert.equal(calendar2026.months[1].trades,0);
+  assert.equal(calendar2026.months[1].trades,18);
   assert.deepEqual(monthlyEquity[0],['2026-01-01',0]);
-  assert.deepEqual(monthlyEquity[1],['2026-01-31',451.25]);
-  assert.deepEqual(monthlyEquity.at(-1),['2026-12-17',6869.32]);
+  assert.deepEqual(monthlyEquity[1],['2026-01-31',632.57]);
+  assert.deepEqual(monthlyEquity.at(-1),['2026-12-18',13942.08]);
   assert.equal(monthlyEquity.length,13);
-  assert.equal(monthlyEquity[1][1],monthlyEquity[2][1]);
   assert.ok(monthlyEquity.every(([date])=>date.startsWith('2026-')));
 });
 
-test('last-six-month detailed metrics stay scoped to the supplied report',()=>{
-  const r=lastSixMonths;
-  assert.equal(r.wins+r.losses,r.trades);
-  assert.equal(r.profitableDays+r.losingDays,r.tradingDays);
-  assert.equal(r.averageProfit,46.65);
-  assert.equal(r.eod,325.45);
-  assert.equal(r.floating,159.25);
-  assert.equal(r.worstDay,-233.95);
-  assert.equal(r.lossStreak,4);
-  assert.equal(r.losingDayStreak,2);
-  assert.equal(r.winStreak,6);
-  assert.deepEqual([r.trades,r.tradingDays,r.netPips,r.winRate,r.dayAccuracy,r.profitFactor,r.intraday,r.winningDayStreak],
-    [99,72,4618.79,'48.48%','63.89%','2.08',438.96,5]);
-});
-
-test('rolling twelve-month detail preserves the supplied report, independently of the calendar year',()=>{
-  const r=lastTwelveMonths;
-  assert.equal(r.wins+r.losses,r.trades);
-  assert.equal(r.profitableDays+r.losingDays,r.tradingDays);
-  assert.deepEqual([r.trades,r.tradingDays,r.wins,r.losses,r.profitableDays,r.losingDays,r.netPips,r.winRate,r.dayAccuracy,r.profitFactor],
-    [141,103,69,72,67,36,6576.97,'48.94%','65.05%','2.03']);
-  assert.deepEqual([r.grossProfit,r.grossLoss,r.averageProfit,r.eod,r.intraday,r.floating,r.worstDay,r.lossStreak,r.losingDayStreak,r.winStreak,r.winningDayStreak],
-    [12941.66,-6364.69,46.65,325.45,453.30,159.25,-233.95,4,2,6,6]);
+test('all three combined report windows preserve accuracy, breakevens and drawdown',()=>{
+  const windows=[calendar2026,lastSixMonths,lastTwelveMonths];
+  for (const r of windows) {
+    assert.equal(r.wins+r.losses+r.breakevenTrades,r.trades);
+    assert.equal(r.profitableDays+r.losingDays+r.breakevenDays,r.tradingDays);
+    assert.equal(r.floating,177.60);
+    assert.equal(r.worstDay,-266.40);
+    assert.equal(r.lossStreak,5);
+    assert.equal(r.losingDayStreak,5);
+    assert.equal(r.winStreak,6);
+    assert.equal(r.winningDayStreak,6);
+  }
+  assert.deepEqual(windows.map(r=>[r.trades,r.tradingDays,r.netPips,r.winRate,r.dayAccuracy,r.profitFactor,r.eod,r.intraday,r.closedTradeDD,r.unrealizedPeakDD]),
+    [[403,234,13942.08,'44.17%','53.85%','2.13',345.92,395.82,352.30,511.72],
+      [243,126,8329.09,'44.44%','55.56%','2.13',319.42,390.61,352.30,463.50],
+      [412,241,14033.68,'43.93%','53.53%','2.11',345.92,395.82,352.30,511.72]]);
+  assert.deepEqual(windows.map(r=>[r.grossProfit,r.grossLoss,r.averageProfit]),[
+    [26264.03,-12321.95,34.60],[15674.37,-7345.28,34.28],[26709.98,-12676.30,34.06]]);
 });
 
 test('historical replay-source risk calculation resets at the year boundary',()=>{
