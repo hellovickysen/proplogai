@@ -7,12 +7,12 @@ export const policies = {
     intro: 'These terms cover access to RedWick GoldPulse V1, the XAUUSD TradingView indicator offered by PropLogAI, including the waitlist and planned paid access.',
     sections: [
       ['Provider and acceptance', [
-        'GoldPulse is offered under the RedWick brand by PropLogAI. The seller’s legal name, registered or principal business address and grievance officer details will be published before paid access opens. Contact support@proplogai.com with questions.',
-        'By joining the waitlist you request launch communications. Before paying, review the applicable terms, refund policy, risk disclosure and final checkout price. You must be at least 18 and able to enter into a contract under applicable law.'
+        'GoldPulse is offered under the RedWick brand by PropLogAI, operated by Priyabrata Sen as an individual. Contact support@proplogai.com with questions or varunsen@proplogai.com to reach the operator. Any additional seller and grievance details required for paid access will be provided before sales open.',
+        'By joining the waitlist you request GoldPulse launch and discount information, GoldPulse updates and RedWick trading content and updates. You can unsubscribe at any time. Before paying, review the applicable terms, refund policy, risk disclosure and final checkout price. You must be at least 18 and able to enter into a contract under applicable law.'
       ]],
       ['What your access includes', [
         'GoldPulse V1 is an educational charting tool designed for XAUUSD. It marks trade setups and price levels on TradingView. You make your own trading, order placement, position-sizing and risk-management decisions.',
-        'Monthly and annual access plans will be available, with pricing revealed at launch. The planned annual price represents an approximately 58% saving against twelve monthly purchases. The final amount, including applicable taxes and any waitlist discount, will be shown before payment.',
+        'Monthly and annual access plans will be available, with pricing revealed at launch. The final amount, including applicable taxes and any waitlist discount, will be shown before payment.',
         'Access is for the purchased term from activation. The proposed arrangement is manual renewal, and access expires at the end of the paid term unless renewed. Any future renewal or billing arrangement will require your agreement before purchase.'
       ]],
       ['Payment and activation', [
@@ -29,7 +29,7 @@ export const policies = {
         'GoldPulse provides educational chart information. It does not manage funds, execute orders or monitor your prop firm account. Read the risk disclosure before relying on chart information.'
       ]],
       ['Support, disputes and consumer rights', [
-        'Contact support@proplogai.com for access, payment or complaint assistance. Formal grievance contact details and the seller’s legal identity will be completed before sale.',
+        'Contact support@proplogai.com for access, payment or complaint assistance. Any additional grievance details required for paid access will be completed before sale.',
         'These terms are subject to applicable law and preserve mandatory consumer rights, including remedies for defective, misdescribed or unprovided services. The final governing-law and dispute provisions will be confirmed for the seller before launch.'
       ]]
     ]
@@ -39,13 +39,16 @@ export const policies = {
     link: 'Privacy',
     intro: 'How information is handled when you visit RedWick, join the waitlist or request paid indicator access.',
     sections: [
+      ['Who operates this service', [
+        'RedWick and PropLogAI are operated by Priyabrata Sen as an individual. For privacy questions and requests, contact support@proplogai.com. You can also contact the operator at varunsen@proplogai.com.'
+      ]],
       ['Information we collect', [
         'The waitlist collects your email address, signup time, unsubscribe token and preference status. It records email delivery information and, where applicable, a personal discount code and checkout-link details. We also record campaign source, medium and campaign name where available to understand how visitors find GoldPulse. An IP-derived hash is used to limit abusive signup requests.',
         'If you purchase access, we may receive your purchase email, payment reference, payment status and TradingView username to verify and activate the service. Razorpay handles payment details through its hosted checkout. Do not send card information or TradingView passwords to support.',
         'Website and service providers may also record technical information such as network requests, browser information and errors for security and operation.'
       ]],
       ['Why we use information', [
-        'We use waitlist information to confirm registration, deliver GoldPulse launch and discount emails, administer preferences, prevent abuse and respond to requests. Campaign information helps us measure interest and successful registrations. Email addresses are excluded from analytics events. Participation is voluntary and you can unsubscribe using the link in each marketing email.',
+        'We use waitlist information to confirm registration, deliver requested GoldPulse launch information, discounts and updates, and RedWick trading content and updates, administer preferences, prevent abuse and respond to requests. Campaign information helps us measure interest and successful registrations. Email addresses are excluded from analytics events. Participation is voluntary and you can unsubscribe using the link in each marketing email.',
         'Purchase information is used for payment verification, indicator delivery, support, refunds, recordkeeping and applicable legal obligations.'
       ]],
       ['Services that help us operate', [
@@ -53,12 +56,12 @@ export const policies = {
         'Depending on the services used, information may be processed outside your country. Hosting locations and the final provider and tracking inventory will be reviewed before launch.'
       ]],
       ['Retention and protection', [
-        'We retain records as needed to operate the waitlist, fulfil purchases, respond to requests, prevent fraud and meet applicable recordkeeping obligations. Limited unsubscribe records may be retained to respect your communication preference.',
+        'We retain waitlist records to send the GoldPulse and RedWick communications you requested and to operate the waitlist. We also retain records as needed to fulfil purchases, respond to requests, prevent fraud and meet applicable recordkeeping obligations. If you unsubscribe, we may retain limited information to respect your preference not to receive marketing.',
         'We use access controls and service-provider security measures. The final retention schedule and deletion procedure will be confirmed before launch.'
       ]],
       ['Your preferences and rights', [
-        'Use the unsubscribe link to stop GoldPulse marketing emails. Contact support@proplogai.com to request access, correction or deletion of your information or to raise a privacy concern. We may verify your identity and retain records where applicable law requires it.',
-        'The seller’s legal identity, privacy contact and grievance details will be added before sale. For the wider PropLogAI service, consult the main PropLogAI privacy policy.'
+        'Use the unsubscribe link to stop GoldPulse and RedWick marketing emails. Contact support@proplogai.com to request access, correction or deletion of your information or to raise a privacy concern. We may verify your identity and retain records where applicable law requires it.',
+        'Any additional grievance details required for paid access will be provided before sale. For the wider PropLogAI service, consult the main PropLogAI privacy policy.'
       ]]
     ]
   },
@@ -97,7 +100,7 @@ export const policies = {
       ['Historical and simulated performance', [
         'The performance page presents the 2026 simulated XAUUSD monthly results from 1 January through 18 December. The summary and drawdown statistics use the same calendar-year period. The rolling 12-month detailed statistics also end on 18 December. The cumulative curve starts on 1 January 2025 and connects monthly reporting points. All completed months in 2026 were profitable and December 2026 was ongoing at the reporting cutoff.',
         'Candlestick feed differences, spreads, commissions, slippage, liquidity, volatility and order execution can change actual outcomes. TradingView Bar Replay illustrates selected historical setups. Past results do not guarantee future results.',
-        'Certificates shown on the website are examples of personal trading achievements. Each individual experience and trading outcome can vary.'
+        'Certificates shown on the website represent personal trading milestones achieved with the help of GoldPulse. They are not typical user results; individual trading outcomes vary.'
       ]],
       ['Drawdown and prop firm limits', [
         'End-of-day drawdown measures declines from a previous peak at daily closes. Estimated intraday drawdown incorporates reported floating adverse moves. Both are historical measures and actual maximum losses can be greater.',
