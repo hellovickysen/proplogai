@@ -1,0 +1,33 @@
+.panel,.saved{margin:20px 0;border:1px solid #304355;border-radius:18px;background:linear-gradient(118deg,#112032 0%,#101827 54%,#111829 100%);padding:clamp(17px,2.4vw,28px);color:#f5f8ff;text-align:left;line-height:1.5;container-type:inline-size}
+.meta{display:flex;align-items:center;gap:8px;color:#67e8f9;font-size:12px;font-weight:650;letter-spacing:.02em;flex-wrap:wrap}
+.account{color:#bdcadb;overflow-wrap:anywhere}
+.panel h2{font-size:clamp(21px,3cqw,26px);letter-spacing:-.035em;font-weight:650;line-height:1.2;margin:12px 0 6px;color:#f6f9ff}
+.panel p,.saved{font-size:14px;color:#c3cedd}
+.panel p{margin:0}
+.panel fieldset{margin:18px 0 20px;border:0;padding:0;min-width:0}
+.panel legend{padding:0;margin:0 0 9px;font-size:12px;font-weight:600;color:#b5c7da}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.grid label{display:flex;align-items:flex-start;gap:11px;padding:13px 14px;border:1px solid #344155;border-radius:11px;background:#111a29;font-size:12px;line-height:1.4;color:#b8c6d8;cursor:pointer;transition:border-color .15s}
+.grid label:has(:checked){border-color:#315261;background:#142838}
+.grid label:hover,.grid label:focus-within{border-color:#67e8f9}
+.grid strong{display:block;color:#f3f7ff;font-size:14px;margin:0 0 3px;font-weight:600}
+.grid input{appearance:auto;flex-shrink:0;accent-color:#67e8f9;margin:2px 0 0;width:16px;height:16px;cursor:pointer}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.actions button{font:inherit;font-size:14px;font-weight:600;line-height:1.3;padding:12px 19px;min-height:44px;border-radius:10px;border:1px solid #3b495c;color:#dbe5f2;background:transparent;cursor:pointer}
+.actions button:first-child{color:#062032;background:#67e8f9;border-color:#67e8f9}
+.actions button:hover{filter:brightness(1.1);border-color:#8ceaf8}
+.actions button:disabled{opacity:.55;cursor:default}
+.panel .fine,.panel details{font-size:12px;color:#aebdd0;line-height:1.55;margin-top:13px}
+.panel details{margin-top:5px}
+.panel summary,.saved a,.panel a{color:#83e5f4;cursor:pointer}
+.panel summary{display:list-item;width:fit-content}
+.panel p[role=alert]{margin-top:8px;color:#ffb4ab}
+@container (max-width:740px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:490px){
+  .grid{grid-template-columns:1fr;gap:6px}
+  .grid label{padding:9px 11px}
+  .grid strong{margin-bottom:1px}
+  .actions{gap:7px}
+  .actions button{padding:11px 10px;font-size:13px;flex-grow:1}
+  .panel fieldset{margin:13px 0}
+}

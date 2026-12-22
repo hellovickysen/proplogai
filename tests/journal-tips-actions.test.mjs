@@ -9,6 +9,7 @@ let prefs=null, marketing={user_id:'owner',topics:['insights'],suppressed:false}
 const saved=[];
 const db={
   rpc(name,args){
+    if(name==='journal_reminder_choice'){saved.push(args);return {data:{ok:true,nonce:'00000000-0000-4000-8000-000000000006'}};}
     if(name==='journal_onboarding_choose'){saved.push(args);return {data:true};}
     assert.equal(name,'journal_onboarding_state');return {data:{inApp:true}};
   },
@@ -65,6 +66,15 @@ test('onboarding verifies owner, account, timezone and an explicit request, inde
     assert.ok((await saveReminderChoice({...input,choice})).ok);
     assert.equal(saved.at(-1).expected_hash,null);
   }
+  const selected={...input,choice:'enable',kinds:['note','coach']};
+  for(const kinds of [[],['promo'],['note','note'],null])assert.ok((await saveReminderChoice({...selected,kinds})).error);
+  assert.ok((await saveReminderChoice({...selected,owner:'other'})).error);
+  assert.ok((await saveReminderChoice({...selected,account:'wrong'})).error);
+  const shown=await saveReminderChoice({...input,choice:'show'});
+  assert.ok(shown.nonce);
+  assert.ok((await saveReminderChoice({...selected,nonce:shown.nonce})).ok);
+  assert.deepEqual(saved.at(-1).kinds,selected.kinds);
+  assert.ok((await saveReminderChoice({...input,choice:'dismiss'})).error);
   delete process.env.JOURNAL_REMINDERS_ENABLED;
   assert.ok((await saveReminderChoice(input)).error);
 });
