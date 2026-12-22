@@ -1,6 +1,8 @@
 import { demoCookie, validDemo } from '@/lib/onboarding/session.mjs';
 import JournalVisit from '@/components/dashboard/JournalVisit';
 import {readJournalOnboarding} from '@/lib/journal-onboarding';
+import ReminderChoice from '@/components/dashboard/ReminderChoice';
+import {remindersReady,tipAccount} from '@/lib/journal-tip-worker.mjs';
 import { redirect } from 'next/navigation';
 import { readGuide } from '@/lib/onboarding/guide.mjs';
 import { cookies, headers } from 'next/headers';
@@ -127,6 +129,9 @@ export default async function DashboardShell({ children }) {
 
   // Multi-account
   const isElite = access.canUse('multi_account');
+  // Preserve a mounted invitation through the refresh immediately after a trade save.
+  const invitation = !demo && !isAdmin && typeof onboarding?.firstTrade==='boolean' && remindersReady(process.env)
+    ? await tipAccount(supabase,user).catch(()=>null) : null;
   const accounts = isElite ? (accountsData || []) : [];
   const activeAccountId = isElite ? (activeAccountIdData || null) : null;
   const todayPnl = activeAccountId
@@ -240,7 +245,13 @@ export default async function DashboardShell({ children }) {
           </div>
         </SmartHeader>
         <WorkspaceTour key={user.id} userId={user.id} initial={{...readGuide(user), multiAccount:isElite}}>
-          <main className="flex-1">{!demo && process.env.JOURNAL_TIPS_ENABLED==='true' && <JournalVisit key={user.id} owner={user.id} inApp={!!onboarding?.inApp} newSignup={!!onboarding?.newSignup} />}<SubscriptionBanner subscription={subscription} planAccess={planAccess} /><AccountScopeGate accounts={accounts} activeAccountId={activeAccountId}>{children}</AccountScopeGate></main>
+          <main className="flex-1">{!demo && process.env.JOURNAL_TIPS_ENABLED==='true' && <JournalVisit key={user.id} owner={user.id} inApp={!!onboarding?.inApp} newSignup={!!onboarding?.newSignup} />}<SubscriptionBanner subscription={subscription} planAccess={planAccess} /><AccountScopeGate accounts={accounts} activeAccountId={activeAccountId}>
+            {invitation && <div className="px-4 sm:px-6">
+              <ReminderChoice key={user.id+invitation.id} owner={user.id} account={invitation.id} name={invitation.name}
+                followup alreadyShown={!onboarding.firstTrade} />
+            </div>}
+            {children}
+          </AccountScopeGate></main>
         </WorkspaceTour>
         <RiskFooter />
       </div>
