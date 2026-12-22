@@ -159,10 +159,23 @@ function Performance() {
       <dl className={perf.risks}>{risks.map(([label,value,detail])=>
         <div key={label}><dt>{label}</dt><dd>{value.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})} <span>pips</span></dd><dd>{detail}</dd></div>)}</dl>
       <div className={perf.riskExample}><strong>What does {r.eod.toFixed(2)} pips mean for your account?</strong><p>At an illustrative value of $1 per pip, the maximum EOD drawdown in this backtest was about ${Math.round(r.eod)}. Compare that with the drawdown allowance remaining on your prop firm account. Your dollar risk depends on position size, and future drawdowns may be larger.</p></div>
-      <div className={perf.streaks}><span>Consecutive losing days <b>{r.losingDayStreak}</b></span>
-        <span>Consecutive losing trades <b>{r.lossStreak}</b></span>
-        <span>Consecutive profitable days <b className={perf.profitableStreak}>{r.winningDayStreak}</b></span>
-        <span>Consecutive profitable trades <b className={perf.profitableStreak}>{r.winStreak}</b></span></div>
+      <section className={perf.streakPanel} aria-labelledby="streak-heading">
+        <h4 id="streak-heading">Be ready for winning and losing streaks</h4>
+        <p className={perf.streakIntro}>How many profitable or losing days and trades occurred in a row? Here are the longest streaks in the 2026 backtest.</p>
+        <dl className={perf.streaks}>
+          {[
+            ['Longest losing day streak',r.losingDayStreak,'days','Trading days with a net loss in a row','loss'],
+            ['Longest losing trade streak',r.lossStreak,'trades','Losing trades in a row','loss'],
+            ['Longest profitable day streak',r.winningDayStreak,'days','Trading days with a net profit in a row','win'],
+            ['Longest winning trade streak',r.winStreak,'trades','Winning trades in a row','win']
+          ].map(([label,count,unit,detail,outcome])=><div key={label} data-outcome={outcome}>
+            <dt>{label}</dt>
+            <dd><strong>{count}</strong> <span>{unit}</span></dd>
+            <dd>{detail}</dd>
+          </div>)}
+        </dl>
+        <p className={perf.streakNote}><strong>Why it matters for your prop firm challenge.</strong> Use the losing streaks to assess your position size against your firm’s loss limits. A break-even result ends a streak, and future streaks may be longer.</p>
+      </section>
       <h3 className={perf.riskTitle}>Detailed performance <span>Last 12 months</span></h3>
       <table className={perf.comparison}>
         <thead><tr><th scope="col">Metric</th><th scope="col">Last 12 months</th></tr></thead>

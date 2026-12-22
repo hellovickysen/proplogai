@@ -27,8 +27,23 @@
 .risks dt,.risks dd span {color:#d0d1d7;font-size:14px}
 .risks dd:first-of-type {color:#f7d18a;font-size:26px;font-weight:600;margin:3px 0}
 .risks dd:last-child {color:var(--sub);font-size:13px;line-height:1.6}
-.streaks {display:flex;gap:8px 32px;flex-wrap:wrap;margin-top:22px;font-size:14px;color:var(--sub)}
-.streaks b {color:white;font-weight:600;margin-left:5px;white-space:nowrap}
+/* Keep the longest historical streaks visible as a separate risk block. */
+.streakPanel {margin-top:22px;padding:23px;border:1px solid #a6844c;border-radius:14px;background:linear-gradient(140deg,#272117,#16171a 70%)}
+.streakPanel h4 {font-size:22px;font-weight:600;letter-spacing:-.025em;color:#fbd38d;margin:0 0 8px;line-height:1.3}
+.streakIntro,.streakNote {font-size:13px;line-height:1.65;color:var(--sub);margin:0}
+.streaks {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.streaks>div {padding:15px;border-radius:10px;border:1px solid var(--line);background:#12151a;min-width:0}
+.streaks dt {font-size:13px;font-weight:600;line-height:1.4;color:#f0ece6}
+.streaks dd {margin:0}
+.streaks dd:first-of-type {color:#ff858b;font-size:15px;font-variant-numeric:tabular-nums;margin:5px 0;line-height:1.2}
+.streaks dd strong {font-size:37px;font-weight:700;letter-spacing:-.04em}
+.streaks dd:last-of-type {font-size:12px;line-height:1.5;color:var(--sub)}
+.streaks [data-outcome=win] dd:first-of-type {color:#53e2b5}
+.streakNote {border-top:1px solid #f6c57429;padding-top:13px}
+.streakNote strong {color:#f8d194;font-weight:600}
+@media(max-width:1000px){.streaks {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.streakPanel {padding:15px}.streakPanel h4 {font-size:18px}.streaks>div {padding:12px}.streaks dd strong {font-size:30px}.streakIntro,.streakNote {font-size:12px}}
+@media(max-width:360px){.streaks {grid-template-columns:1fr}}
 .equity {text-align:left;background:#111318;border:1px solid var(--line);border-radius:17px;padding:32px;margin-top:24px}
 .equity figcaption {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:20px}
 .equity figcaption div+div {text-align:right}
@@ -88,10 +103,7 @@
   .monthly li span,.monthly li b {font-size:11px}
 }
 .summaryTitle {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin:0 0 21px;font-size:18px;font-weight:600}
-.summaryTitle span,.streaks b.profitableStreak {color:#53e2b5}
-.streaks {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px}
+.summaryTitle span {color:#53e2b5}
 @media(max-width:680px){
   .summaryTitle {font-size:15px}
-  .streaks {gap:10px 8px}
-  .streaks b {display:block;margin-left:0;margin-top:3px}
 }
