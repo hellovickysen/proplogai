@@ -168,3 +168,7 @@ main.flex-1 > * {
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
 }
+
+body:has(dialog[data-prop-expense-dialog][open]) [data-pwa-install-prompt] {
+  display: none;
+}
