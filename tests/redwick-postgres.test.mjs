@@ -9,7 +9,7 @@ test('private signup, deduplication, leases, retries, suppression and launch cut
   const db=new PGlite();
   try {
     await db.exec('create role anon; create role authenticated; create role service_role bypassrls;');
-    for(const file of ['20261209_redwick_waitlist','20261210_redwick_automation','20261223_redwick_attribution']){
+    for(const file of ['20261209_redwick_waitlist','20261210_redwick_automation','20261223_redwick_attribution','20261225_redwick_consent_and_erasure']){
       await db.exec(await readFile('supabase/migrations/'+file+'.sql','utf8'));
     }
     const query=async sql=>(await db.query(sql)).rows;
@@ -47,5 +47,17 @@ test('private signup, deduplication, leases, retries, suppression and launch cut
     assert.equal((await launch()).length,0);
     await db.exec("update public.redwick_waitlist set launch_id='sent',lease_id=null where email='a@example.invalid'");
     assert.equal((await launch()).length,0);
+    assert.equal((await query("select marketing_scope from public.redwick_waitlist where email='a@example.invalid'"))[0].marketing_scope,'launch_only');
+    await query("select public.join_redwick_waitlist_with_consent('a@example.invalid','scope-source',null,null,null,'updates_v1')");
+    assert.equal((await query("select marketing_scope from public.redwick_waitlist where email='a@example.invalid'"))[0].marketing_scope,'launch_only');
+    await query("select public.join_redwick_waitlist_with_consent('new@example.invalid','scope-source','youtube','social','goldpulse','updates_v1')");
+    assert.equal((await query("select marketing_scope from public.redwick_waitlist where email='new@example.invalid'"))[0].marketing_scope,'updates_v1');
+    await assert.rejects(query("select public.erase_redwick_waitlist('new@example.invalid')"));
+    await db.exec('reset role');
+    assert.equal((await query("select public.erase_redwick_waitlist('new@example.invalid') as erased"))[0].erased,true);
+    await db.exec('set role service_role');
+    await query("select public.join_redwick_waitlist_with_consent('new@example.invalid','scope-source','youtube','social','goldpulse','updates_v1')");
+    assert.equal((await query("select * from public.redwick_waitlist where email='new@example.invalid'")).length,0);
+    assert.equal((await query("select count(*)::int as count from public.redwick_erased_addresses"))[0].count,1);
   } finally {await db.close();}
 });

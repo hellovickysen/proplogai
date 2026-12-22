@@ -43,24 +43,24 @@ export const policies = {
         'RedWick and PropLogAI are operated by Priyabrata Sen as an individual. For privacy questions and requests, contact support@proplogai.com. You can also contact the operator at varunsen@proplogai.com.'
       ]],
       ['Information we collect', [
-        'The waitlist collects your email address, signup time, unsubscribe token and preference status. It records email delivery information and, where applicable, a personal discount code and checkout-link details. We also record campaign source, medium and campaign name where available to understand how visitors find GoldPulse. An IP-derived hash is used to limit abusive signup requests.',
+        'The waitlist collects your email address, signup time, unsubscribe token and preference status. It records the email consent scope and delivery information and, where applicable, a personal discount code and checkout-link details. We also record campaign source, medium and campaign name where available to understand how visitors find GoldPulse. An IP-derived hash is used to limit abusive signup requests.',
         'If you purchase access, we may receive your purchase email, payment reference, payment status and TradingView username to verify and activate the service. Razorpay handles payment details through its hosted checkout. Do not send card information or TradingView passwords to support.',
         'Website and service providers may also record technical information such as network requests, browser information and errors for security and operation.'
       ]],
       ['Why we use information', [
-        'We use waitlist information to confirm registration, deliver requested GoldPulse launch information, discounts and updates, and RedWick trading content and updates, administer preferences, prevent abuse and respond to requests. Campaign information helps us measure interest and successful registrations. Email addresses are excluded from analytics events. Participation is voluntary and you can unsubscribe using the link in each marketing email.',
+        'We use waitlist information to confirm registration, deliver requested GoldPulse launch information, discounts and updates, and RedWick trading content and updates, administer preferences, prevent abuse and respond to requests. Campaign information helps us measure interest and successful registrations. Email addresses are excluded from analytics events. Participation is voluntary. We retain the original consent scope of older registrations. You can unsubscribe using the link in each marketing email.',
         'Purchase information is used for payment verification, indicator delivery, support, refunds, recordkeeping and applicable legal obligations.'
       ]],
       ['Services that help us operate', [
-        'PropLogAI uses hosting and infrastructure services, Supabase for waitlist records, Resend for email delivery and, when purchases open, Razorpay for payment processing. TradingView provides the charting platform and invite-only script access. These services may process information according to their own terms and privacy notices.',
-        'Depending on the services used, information may be processed outside your country. Hosting locations and the final provider and tracking inventory will be reviewed before launch.'
+        'PropLogAI uses Vercel for hosting, Supabase for waitlist records, Resend for email delivery and, if you allow analytics, Google Analytics 4 for site measurement. When purchases open, Razorpay will handle payment processing. TradingView provides the charting platform and invite-only script access. These services may process information according to their own terms and privacy notices.',
+        'Depending on the services used, information may be processed outside your country. The cookie notice explains analytics choices for the RedWick pages.'
       ]],
       ['Retention and protection', [
-        'We retain waitlist records to send the GoldPulse and RedWick communications you requested and to operate the waitlist. We also retain records as needed to fulfil purchases, respond to requests, prevent fraud and meet applicable recordkeeping obligations. If you unsubscribe, we may retain limited information to respect your preference not to receive marketing.',
-        'We use access controls and service-provider security measures. The final retention schedule and deletion procedure will be confirmed before launch.'
+        'We retain active waitlist records while you have requested GoldPulse or RedWick communications. We review retention at least once every 12 months and remove records no longer needed. If you unsubscribe, we stop marketing and may retain your opt-out record with signup and delivery history as needed to respect your preference, prevent abuse and document communications.',
+        'We use access controls and service-provider security measures. For a verified deletion request, we remove the identifiable waitlist record and retain a restricted email hash where necessary to prevent unwanted mail. We review any relevant provider records, exports and backups and remove or restrict them as required.'
       ]],
       ['Your preferences and rights', [
-        'Use the unsubscribe link to stop GoldPulse and RedWick marketing emails. Contact support@proplogai.com to request access, correction or deletion of your information or to raise a privacy concern. We may verify your identity and retain records where applicable law requires it.',
+        'Use the unsubscribe link to stop GoldPulse and RedWick marketing emails. For access, correction, deletion or privacy concerns, email support@proplogai.com from your registered address. We verify requests, aim to respond within 30 days and retain records where applicable law requires it. You can change analytics preferences at any time using the link on each RedWick page.',
         'Any additional grievance details required for paid access will be provided before sale. For the wider PropLogAI service, consult the main PropLogAI privacy policy.'
       ]]
     ]
@@ -99,12 +99,16 @@ export const policies = {
       ]],
       ['Historical and simulated performance', [
         'The performance page presents the 2026 simulated XAUUSD monthly results from 1 January through 18 December. The summary and drawdown statistics use the same calendar-year period. The rolling 12-month detailed statistics also end on 18 December. The cumulative curve starts on 1 January 2025 and connects monthly reporting points. All completed months in 2026 were profitable and December 2026 was ongoing at the reporting cutoff.',
-        'Candlestick feed differences, spreads, commissions, slippage, liquidity, volatility and order execution can change actual outcomes. TradingView Bar Replay illustrates selected historical setups. Past results do not guarantee future results.',
-        'Certificates shown on the website represent personal trading milestones achieved with the help of GoldPulse. They are not typical user results; individual trading outcomes vary.'
+        'The 2026 simulation used OANDA XAUUSD prices with zero commission and slippage. Spreads, fees, missed trades, price-feed differences, liquidity, volatility and order execution can change actual outcomes. TradingView Bar Replay illustrates selected historical setups. Past results do not guarantee future results.',
+        'Certificates show the creator’s personal trading milestones. The creator has used GoldPulse as part of their trading process. These individual outcomes do not establish typical results or a causal effect of the indicator.'
       ]],
       ['Drawdown and prop firm limits', [
-        'End-of-day drawdown measures declines from a previous peak at daily closes. Estimated intraday drawdown incorporates reported floating adverse moves. Both are historical measures and actual maximum losses can be greater.',
+        'The reported end-of-day drawdown measures declines from a previous peak using daily results grouped by trade entry date in Indian Standard Time. It does not reconstruct a live account at each firm’s reset. Estimated intraday drawdown uses reported trade extremes rather than every price change. One trade crossed a weekend. Actual maximum losses can be greater.',
         'A prop firm may use different time zones, daily or trailing loss limits, equity calculations and other rules. GoldPulse has no access to your actual account balance or firm limits. Check your firm’s requirements and the risk of each position before trading.'
+      ]],
+      ['For residents of India', [
+        'Forex transactions by Indian residents are subject to FEMA and RBI requirements. If undertaking permitted forex transactions electronically, verify that the platform and counterparties are authorised for the purpose. The Liberalised Remittance Scheme does not permit remittances for overseas margin or margin calls. Check the exact gold contract, provider, prop firm arrangement and payment route with your authorised dealer bank or a qualified Indian professional before opening or funding an account.',
+        'See the official RBI Foreign Exchange (Forex) Transactions FAQ linked on the landing page and the India risk notice on page 9 of the performance report. Chart access does not establish permission to trade.'
       ]],
       ['Market and platform risk', [
         'Leveraged trading can lead to rapid losses. Price gaps, volatility and technical issues may cause orders to execute at different prices from chart levels. Consider whether your chosen market, broker or prop firm is lawful and appropriate in your jurisdiction.',
@@ -118,14 +122,14 @@ export const policies = {
     intro: 'Information about browser storage and tracking on the RedWick pages hosted by PropLogAI.',
     sections: [
       ['Website operation and storage', [
-        'The shared PropLogAI website may use browser storage and cookies for essential functions such as security and authentication. The GoldPulse waitlist also uses server-side rate limiting to help prevent abuse.'
+        'The RedWick site stores your analytics preference in your browser under redwick-analytics-v1. This preference is used solely to remember your choice until you change it or clear browser storage. The waitlist uses server-side rate limiting to prevent abuse. Other PropLogAI services may use essential storage for security and authentication.'
       ]],
       ['Analytics and third-party services', [
-        'When configured, the shared site can load Google Tag Manager and analytics tags. The final live tag inventory, cookie names, retention periods and any applicable consent settings will be reviewed before public launch of these policies.',
+        'If you choose Allow analytics, RedWick loads Google Analytics 4 (measurement ID G-YZ98DSPGJ8) to measure visits and waitlist interactions. Google may set _ga and _ga_YZ98DSPGJ8 analytics cookies for up to 180 days. We disable Google signals and ad personalisation for RedWick. Analytics are optional, and the waitlist works with Essential only. The separate PropLogAI journal may use Google Tag Manager.',
         'TradingView or payment provider pages accessed through external links are governed by their own privacy and cookie notices.'
       ]],
       ['Manage your preferences', [
-        'You can review and clear browser cookies in your browser settings. Blocking cookies may affect certain website functions. For privacy requests or information about the GoldPulse waitlist, contact support@proplogai.com and read the GoldPulse privacy notice.'
+        'Use Analytics preferences on any RedWick page to allow analytics or choose Essential only. Withdrawing permission stops new RedWick analytics collection and clears its first-party analytics cookies. You can also clear browser storage in your browser settings. For privacy requests, email support@proplogai.com.'
       ]]
     ]
   }

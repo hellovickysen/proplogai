@@ -17,7 +17,7 @@ export default async function RedwickAdmin() {
     <div className="flex flex-wrap items-center justify-between gap-4">
       <div><h1 className="text-2xl font-bold">RedWick waitlist</h1>
         <p className="mt-2 text-sm text-white/70">Email mode · {mode} · Separate from PropLogAI newsletter subscriptions.</p></div>
-      <a className="rounded-lg bg-amber-200 px-4 py-3 font-semibold text-black" href="/admin/redwick/export">Export all active emails (CSV)</a>
+      <div className="flex flex-wrap gap-2"><a className="rounded-lg bg-amber-200 px-4 py-3 font-semibold text-black" href="/admin/redwick/export">Export active launch list (CSV)</a><a className="rounded-lg border border-amber-200 px-4 py-3 text-amber-200" href="/admin/redwick/export?scope=updates">Export RedWick updates opt-ins (CSV)</a></div>
     </div>
     <section className="rounded-xl border border-white/10 p-5">
       <h2 className="text-lg font-semibold">Waitlist registrations by source</h2>
@@ -31,6 +31,7 @@ export default async function RedwickAdmin() {
         </div>)}</div>}
     </section>
     <Registrations initial={initial} totals={totals} />
+    <p className="text-sm text-white/65">For ongoing RedWick content, use only the RedWick updates opt-in export. Older registrations retain launch-only consent.</p>
     <aside className="space-y-2 border-t border-white/10 pt-4 text-sm text-white/70">
       {pilot && <p>Test welcome · <strong className="text-amber-200">{pilot}</strong> · Excluded from subscriber counts and exports.</p>}
       <p>Accepted means Resend received the email. Delivered means the recipient’s mail server accepted it. Inbox placement is unknown.</p>
