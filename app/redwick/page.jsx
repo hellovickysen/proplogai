@@ -1,5 +1,5 @@
 import { paymentPage } from '@/lib/redwick/automation.mjs';
-import { name, disclaimer, lastSixMonths, lastTwelveMonths, calendar2026, monthlyResults, monthlyEquity, formatPips } from '@/lib/redwick/product.mjs';
+import { name, disclaimer, lastTwelveMonths, calendar2026, monthlyResults, monthlyEquity, formatPips } from '@/lib/redwick/product.mjs';
 
 import EquityCurve from './EquityCurve';
 import perf from './performance.module.css';
@@ -29,7 +29,7 @@ const questions = [
   ['Do I need a paid TradingView subscription?', 'GoldPulse supports both free and paid TradingView plans, including Premium. You need your own TradingView account. Chart and alert limits depend on your TradingView plan.'],
   ['Does GoldPulse execute orders?', 'No. GoldPulse marks setups on your chart. You decide whether to enter, set position size and place your own orders.'],
   ['How can I use GoldPulse with end-of-day drawdown rules?', 'Compare the historical EOD and estimated intraday drawdown figures with your own firm’s rules. Before entering, calculate the potential stop loss at your position size and check your remaining daily and overall limits. GoldPulse cannot see your actual account equity or firm limits.'],
-  ['How should I read the backtest?', 'The calendar-year results cover 1 January through 18 December 2026. The six-month highlights and rolling 12-month detailed table both end on 18 December 2026. The cumulative curve uses monthly reporting points. Actual results can differ because of costs, price feeds and execution. Past results do not guarantee future results.'],
+  ['How should I read the backtest?', 'The calendar-year results cover 1 January through 18 December 2026. The summary and drawdown statistics cover the same calendar-year period. The rolling 12-month detailed table also ends on 18 December 2026. The cumulative curve uses monthly reporting points. Actual results can differ because of costs, price feeds and execution. Past results do not guarantee future results.'],
   ['How much does GoldPulse cost?', 'Monthly and annual pricing will be revealed at launch. The annual plan saves approximately 58% compared with twelve monthly purchases. Join the waitlist to receive an early launch discount. The final price and any applicable taxes will be shown before payment.'],
   ['How will I receive access after payment?', 'After checkout, provide your correct TradingView username and payment reference through the stated support channel. We aim to activate your invite-only access within 48 hours on business days once both have been verified.'],
   ['How long will my access last?', 'Monthly access lasts for one month and annual access lasts for one year from activation. The proposed arrangement is manual renewal. Final billing and renewal arrangements will be stated before purchase.'],
@@ -73,11 +73,11 @@ function TraderPitch({live, url}) {
     <h2>Your prop firm rules deserve <em>a clearer plan.</em></h2>
     <p>When your prop firm measures drawdown at the end of the day, every decision affects your remaining buffer. GoldPulse marks the entry, stop and target so you can assess each gold setup against your own risk limits.</p>
     <a href="#performance" className={s.eodHighlight}>
-      <span>Last 6 months · Simulated backtest</span>
-      <strong>{lastSixMonths.eod.toFixed(2)} <small>pips</small></strong>
+      <span>2026 · Simulated backtest</span>
+      <strong>{calendar2026.eod.toFixed(2)} <small>pips</small></strong>
       <b>Maximum end-of-day drawdown</b>
-      <span>Largest decline between daily closes, measured from a previous peak. Six months through 18 Dec 2026.</span>
-      <span>Estimated floating drawdown {lastSixMonths.intraday.toFixed(2)} pips · View full results ↓</span>
+      <span>Largest decline between daily closes, measured from a previous peak. 1 Jan – 18 Dec 2026.</span>
+      <span>Estimated floating drawdown {calendar2026.intraday.toFixed(2)} pips · View full results ↓</span>
     </a>
     <ul>
       {audiences.map(({title,copy,icon})=><li key={title}>
@@ -137,7 +137,7 @@ const metrics = [
 ];
 
 function Performance() {
-  const r=lastSixMonths;
+  const r=calendar2026;
   const risks=[
     ['Max EOD drawdown',r.eod,'Largest decline from a previous peak, measured at daily closes.'],
     ['Max estimated floating drawdown',r.intraday,'Includes floating losses during trading.'],
@@ -149,11 +149,11 @@ function Performance() {
     <h2><em className={s.positivePips}>{calendar2026.net} net pips</em> in 2026</h2>
     <p>XAUUSD · {calendar2026.period} · {calendar2026.trades} trades</p>
     <div className={s.report}>
-      <h3 className={perf.summaryTitle}>Last 6 months <span>{r.net} net pips</span></h3>
+      <h3 className={perf.summaryTitle}>2026 performance <span>{r.net} net pips</span></h3>
       <div className={s.stats}>{[[r.dayAccuracy,'Day accuracy'],[r.profitFactor,'Profit factor'],[r.trades,'Trades'],[r.winRate,'Trade accuracy']].map(([v,k])=>
         <div key={k}><small>{k}</small><strong>{v}</strong></div>)}</div>
       <MonthlyResults months={monthlyResults}/>
-      <h3 className={perf.riskTitle}>Drawdown and risk <span>Last 6 months</span></h3>
+      <h3 className={perf.riskTitle}>Drawdown and risk <span>2026</span></h3>
       <dl className={perf.risks}>{risks.map(([label,value,detail])=>
         <div key={label}><dt>{label}</dt><dd>{value.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})} <span>pips</span></dd><dd>{detail}</dd></div>)}</dl>
       <div className={perf.streaks}><span>Consecutive losing days <b>{r.losingDayStreak}</b></span>
@@ -172,7 +172,7 @@ function Performance() {
       <strong className={s.warning}>{disclaimer}</strong>
     </div>
     <EquityCurve points={monthlyEquity}/>
-    <p className={perf.source}>Source · Supplied 2026 monthly results and six- and twelve-month XAUUSD simulated backtests. One pip represents a $0.10 move in the gold price. The report values are expressed in pips using the supplied one-dollar-per-pip basis. Trading costs and actual fills can change live outcomes.</p>
+    <p className={perf.source}>Source · Supplied 2026 and rolling 12-month XAUUSD simulated backtests. One pip represents a $0.10 move in the gold price. The report values are expressed in pips using the supplied one-dollar-per-pip basis. Trading costs and actual fills can change live outcomes.</p>
     <aside className={s.riskNotice} aria-label="Trading risk disclosure">
       <strong>Trading risk &amp; historical performance</strong>
       <p>GoldPulse is an educational charting tool. Gold trading involves the risk of significant losses. Historical backtests and Bar Replay are simulated. Individual trading outcomes and actual drawdowns can differ. {disclaimer} Always assess your own risk and prop firm rules.</p>
