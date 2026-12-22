@@ -33,11 +33,17 @@ test('welcome hides pricing, launch includes the unique code, opt-out and valida
       assert.match(body,/XAUUSD/);
       assert.match(body,/403 trades in 2026 · 178 wins · 209 losses · 16 breakeven/);
       assert.match(body,/13,942\.08/);
+      assert.match(body,/0 losing months in 2026/);
+      assert.match(body,/11 of 11 completed months profitable\. December is ongoing\./);
+      assert.match(body,/Average holding time: 56 min 13 sec/);
+      assert.match(body,/Max estimated floating drawdown: 395\.82 pips/);
+      assert.match(body,/https:\/\/proplogai\.com\/redwick\/RedWick-Gold-Pulse-v1-2026-Performance\.pdf/);
       assert.doesNotMatch(body,/\b(?:New York|Asian|NY)\b/i);
       assert.doesNotMatch(body,/Asian|11,814|bundle|payout|course|saas|elite|vicky|community|mentoring|trial|Hybrid|19,999/i);
     }
   }
   assert.match(welcome.html,/redwick#replays/);
+  assert.match(welcome.html,/Download 2026 performance report \(PDF\)/);
   assert.match(welcome.html,/align="center" class="email" width="640"/);
   assert.match(welcome.html,/gold-candles-email\.png/);
   assert.match(welcome.html,/table-layout:fixed/);
