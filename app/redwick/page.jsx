@@ -31,12 +31,12 @@ const questions = [
   ['Does GoldPulse execute orders?', 'No. GoldPulse marks setups on your chart. You decide whether to enter, set position size and place your own orders.'],
   ['How can I use GoldPulse with end-of-day drawdown rules?', 'Compare the historical EOD and estimated intraday drawdown figures with your own firm’s rules. Before entering, calculate the potential stop loss at your position size and check your remaining daily and overall limits. GoldPulse cannot see your actual account equity or firm limits.'],
   ['How should I read the backtest?', 'The calendar-year results cover 1 January through 18 December 2026. The summary and drawdown statistics cover the same calendar-year period. The rolling 12-month detailed table also ends on 18 December 2026. The cumulative curve begins in January 2025 and connects monthly reporting points. Actual results can differ because of costs, price feeds and execution. Past results do not guarantee future results.'],
-  ['How much does GoldPulse cost?', 'Monthly and annual pricing will be revealed at launch. The annual plan saves approximately 58% compared with twelve monthly purchases. Join the waitlist to receive an early launch discount. The final price and any applicable taxes will be shown before payment.'],
+  ['How much does GoldPulse cost?', 'Monthly and annual pricing will be revealed at launch. Join the waitlist to receive an early launch discount. The final price and any applicable taxes will be shown before payment.'],
   ['How will I receive access after payment?', 'After checkout, provide your correct TradingView username and payment reference through the stated support channel. We aim to activate your invite-only access within 48 hours on business days once both have been verified.'],
   ['How long will my access last?', 'Monthly access lasts for one month and annual access lasts for one year from activation. The proposed arrangement is manual renewal. Final billing and renewal arrangements will be stated before purchase.'],
   ['Can I request a refund?', <>Yes. Request a refund within seven calendar days after activation. Refunded access is revoked. Other applicable consumer remedies remain available. Read the <a href="/redwick/refund-policy">GoldPulse refund policy</a> for details.</>],
   ['Where can I get support?', <>Email <a href="mailto:support@proplogai.com">support@proplogai.com</a> for access, payment or account questions. Never share your TradingView password or card details.</>],
-  ['What happens when I join the waitlist?', 'You’ll receive a welcome email from Varun and a personal discount link when GoldPulse launches. Joining is free. You can unsubscribe at any time.', 'waitlist'],
+  ['What happens when I join the waitlist?', 'You’ll receive a welcome email, GoldPulse launch and discount information, and GoldPulse and RedWick updates, including trading content. Joining is free. You can unsubscribe at any time.', 'waitlist'],
 ];
 
 function Brand() {
@@ -164,7 +164,7 @@ function Performance() {
       <p className={perf.riskIntro}>A prop firm challenge is about protecting your trading buffer as well as growing it. Drawdown is how far trading equity falls from a previous high. GoldPulse gives you clear chart levels to plan your risk, and these historical figures show how the strategy behaved during losing periods.</p>
       <dl className={perf.risks}>{risks.map(([label,value,detail])=>
         <div key={label}><dt>{label}</dt><dd>{value.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})} <span>pips</span></dd><dd>{detail}</dd></div>)}</dl>
-      <div className={perf.riskExample}><strong>What does {r.eod.toFixed(2)} pips mean for your account?</strong><p>At an illustrative value of $1 per pip, the maximum EOD drawdown in this backtest was about ${Math.round(r.eod)}. Compare that with the drawdown allowance remaining on your prop firm account. Your dollar risk depends on position size, and future drawdowns may be larger.</p></div>
+      <div className={perf.riskExample}><strong>What does {r.eod.toFixed(2)} pips mean for your account?</strong><p>At an illustrative value of $1 per pip, the maximum EOD drawdown in this backtest was about ${Math.round(r.eod)}. Compare that with the drawdown allowance remaining on your prop firm account. Dollar risk depends on position size and contract specifications. Your firm may calculate its limits differently, including open equity. Future drawdowns may be larger.</p></div>
       <section className={perf.streakPanel} aria-labelledby="streak-heading">
         <h4 id="streak-heading">Be ready for winning and losing streaks</h4>
         <p className={perf.streakIntro}>How many profitable or losing days and trades occurred in a row? Here are the longest streaks in the 2026 backtest.</p>
@@ -223,7 +223,6 @@ function AccessPlans() {
         <Access live={false} location="monthly_plan"/>
       </article>
       <article className={s.plan} data-featured="true">
-        <span className={s.saving}>Save 58%</span>
         <h3>Annual access</h3>
         <LockedPrice/>
         <p>One year of GoldPulse V1 access.</p>
@@ -263,7 +262,7 @@ export default function Redwick() {
         </div>
         <div className={s.label}>TradingView indicator &nbsp; / &nbsp; XAUUSD only</div>
         <h1>RedWick <em>GoldPulse V1</em></h1>
-        <p><strong>Built for prop firm traders.</strong> See the entry, stop-loss and target for gold setups. Check the risk against your daily loss limit before you trade.</p>
+        <p><strong>Built for prop firm traders.</strong> See the entry, stop-loss and target for gold setups. Use the displayed levels to assess each setup against your own risk limits.</p>
         <a className={s.guideLink} href="#traders">Who is GoldPulse for? <span aria-hidden="true">↓</span></a>
         <BacktestHighlight/>
         <small className={s.caution}>{disclaimer}</small>

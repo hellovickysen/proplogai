@@ -71,6 +71,6 @@ export default function Waitlist() {
         status==='error' ? 'We couldn’t save your registration. Please try again in a moment.' :
         'Join the waitlist for your exclusive early launch discount.'}
     </small>
-    <small id="waitlist-privacy">By joining, you request GoldPulse launch emails and discount details. Unsubscribe anytime. <a href="/redwick/privacy">Privacy notice</a>.</small>
+    <small id="waitlist-privacy">By joining, you request emails about GoldPulse launches, discounts and updates, and RedWick trading content and updates. Unsubscribe anytime. <a href="/redwick/privacy">Privacy notice</a>.</small>
   </form>;
 }
