@@ -39,10 +39,13 @@ test('welcome hides pricing, launch includes the unique code, opt-out and valida
       assert.match(body,/Max estimated floating drawdown: 395\.82 pips/);
       assert.match(body,/https:\/\/proplogai\.com\/redwick\/RedWick-Gold-Pulse-v1-2026-Performance\.pdf/);
       assert.doesNotMatch(body,/\b(?:New York|Asian|NY)\b/i);
-      assert.doesNotMatch(body,/Asian|11,814|bundle|payout|course|saas|elite|vicky|community|mentoring|trial|Hybrid|19,999/i);
+      assert.doesNotMatch(body,/Asian|11,814|bundle|payout|course|saas|elite|vicky|mentoring|trial|Hybrid|19,999/i);
     }
   }
-  assert.match(welcome.html,/redwick#replays/);
+  assert.match(welcome.html,/redwick#community/);
+  assert.match(welcome.text,/follow RedWick across social media and join our Telegram and Discord communities/);
+  assert.doesNotMatch(welcome.html,/Use the distance to the stop|including Premium|Candles only/);
+  assert.doesNotMatch(welcome.html,/href="https?:\/\/(?:www\.)?(?:youtube\.com|instagram\.com|t\.me|discord\.gg|discord\.com)\//i);
   assert.match(welcome.html,/Download 2026 performance report \(PDF\)/);
   assert.match(welcome.html,/align="center" class="email" width="640"/);
   assert.match(welcome.html,/gold-candles-email\.png/);

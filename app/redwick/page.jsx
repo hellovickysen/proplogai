@@ -307,6 +307,22 @@ export default function Redwick() {
         <div>{questions.filter(([, ,scope])=>!live || scope!=='waitlist').map(([question,answer])=>
           <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div>
       </section>
+      <section id="community" className={s.community}>
+        <div className={s.label}>Stay connected</div>
+        <h2>Follow <em>RedWick</em></h2>
+        <p>Get GoldPulse launch announcements, trading content and the latest community updates.</p>
+        <div className={s.socialLinks}>
+          {[
+            ['YouTube','Trading videos and walkthroughs','https://www.youtube.com/@itsredwick'],
+            ['Instagram','Reels and trading updates','https://www.instagram.com/itsredwick/'],
+            ['Telegram','GoldPulse news and updates','https://t.me/itsredwick'],
+            ['Discord','RedWick community','https://discord.gg/RMn7A36Mj6'],
+            ['PropLogAI','Trading journal','https://proplogai.com/']
+          ].map(([label,detail,href])=><a key={label} href={href} target="_blank" rel="noopener noreferrer">
+            <div><strong>{label}</strong><small>{detail}</small></div><span aria-hidden="true">↗</span>
+          </a>)}
+        </div>
+      </section>
       <div className={s.final}><h2>{live?'Get RedWick GoldPulse V1.':'Unlock your early launch discount.'}</h2>
         <Access live={live} url={url} location="footer"/>
       </div>
