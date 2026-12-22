@@ -1,12 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { calendar2026, formatPips } from '@/lib/redwick/product.mjs';
+import { formatPips } from '@/lib/redwick/product.mjs';
 import s from './performance.module.css';
 
 const dateFormat=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 
-export default function EquityCurve({points}) {
+export default function EquityCurve({points,tradeCount}) {
   const [selected,setSelected]=useState(null);
   const last=points.length-1;
   const index=selected ?? last;
@@ -30,7 +30,7 @@ export default function EquityCurve({points}) {
   }
   return <figure className={s.equity}>
     <figcaption>
-      <div><h3>Cumulative equity curve in pips</h3><span>{calendar2026.period} · {calendar2026.trades} trades</span></div>
+      <div><h3>Cumulative equity curve in pips</h3><span>{dateFormat.format(start)} – {dateFormat.format(end)} · {tradeCount} trades</span></div>
       <div><strong data-negative={pips<0}>{formatPips(pips)} pips</strong><span>{index===0?'Start':'Through '+dateFormat.format(Date.parse(date))}</span></div>
     </figcaption>
     <div className={s.plot} role="slider" tabIndex={0} aria-label="Cumulative net pips at monthly reporting points"
@@ -51,7 +51,7 @@ export default function EquityCurve({points}) {
       </svg>
       <i style={{left:x(date)/10+'%',top:y(pips)/270*100+'%'}}/>
     </div>
-    <div className={s.axis}><span>Jan ’26</span><span>Mar ’26</span><span>Jun ’26</span><span>Sep ’26</span><span>Dec ’26*</span></div>
-    <small>Cumulative net pips from monthly totals. The curve connects monthly reporting points and does not show individual trades or intraday changes. Hover, tap or use arrow keys to explore.</small>
+    <div className={s.axis}><span>Jan ’25</span><span>Jul ’25</span><span>Jan ’26</span><span>Jul ’26</span><span>Dec ’26*</span></div>
+    <small>Cumulative net pips across both calendar years, including months with losses in 2025. The chart connects monthly totals. Individual trades and intraday fluctuations are not visible. Hover, tap or use arrow keys to explore.</small>
   </figure>;
 }

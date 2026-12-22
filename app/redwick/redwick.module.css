@@ -73,8 +73,8 @@
 .stats {display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .stats strong {display:block;font-size:30px;letter-spacing:-.04em}
 .stats div:first-child strong {color:#45e1b0}
-.report p {font-size:12px;color:var(--sub)}
-.report p {margin-top:24px;border-top:1px solid var(--line);padding-top:20px;line-height:1.8}
+.report > p:last-of-type {font-size:12px;color:var(--sub)}
+.report > p:last-of-type {margin-top:24px;border-top:1px solid var(--line);padding-top:20px;line-height:1.8}
 .split {display:grid;grid-template-columns:4fr 5fr;gap:9%}
 .split p {font-size:15px;line-height:1.85}
 .split small {display:block;margin-top:20px}
@@ -199,7 +199,10 @@
 .monthNote {display:block;margin:8px 0 10px;color:#dedad2;font-size:13px}
 .monthNote span {display:inline-block;color:#ffda99}
 .summary {display:flex;justify-content:center;align-items:center;gap:6px 16px;flex-wrap:wrap;padding-top:10px;border-top:1px solid #f6c57429;font-size:13px;color:#e2ded6}
-.summary b {font-weight:600;color:#45e1b0;font-size:15px}
+.summary b {font-weight:600;color:#f6c574;font-size:13px}
+.heroNet {display:grid;justify-items:center;gap:2px;margin:13px 0 15px;padding:4px 0 13px;border-bottom:1px solid #f6c57429}
+.heroNet b {font-size:clamp(38px,7vw,57px);font-weight:700;line-height:1.08;letter-spacing:-.045em;color:#45e1b0;font-variant-numeric:tabular-nums;text-shadow:0 0 28px #45e1b02b}
+.heroNet>span {color:#b3ebd8;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 @media(max-width:560px) {
   .highlight {padding:13px 12px 11px;margin-top:15px}
   .period {font-size:clamp(9px,2.5vw,11px);letter-spacing:.07em}

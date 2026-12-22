@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { lastSixMonths, lastTwelveMonths, calendar2026, monthlyResults, monthlyEquity } from '../lib/redwick/product.mjs';
+import { lastSixMonths, lastTwelveMonths, calendar2026, monthlyResults, monthlyEquity, equityTradeCount } from '../lib/redwick/product.mjs';
 import { performance } from '../lib/redwick/performance.mjs';
 
 const {trades,examples}=JSON.parse(await readFile('app/redwick/history.json','utf8'));
@@ -24,11 +24,14 @@ test('the combined 2026 month-by-month results reconcile with the report',()=>{
   assert.equal(calendar2026.net,'+13,942.08');
   assert.equal(calendar2026.losingMonths,0);
   assert.equal(calendar2026.months[1].trades,18);
-  assert.deepEqual(monthlyEquity[0],['2026-01-01',0]);
-  assert.deepEqual(monthlyEquity[1],['2026-01-31',632.57]);
-  assert.deepEqual(monthlyEquity.at(-1),['2026-12-18',13942.08]);
-  assert.equal(monthlyEquity.length,13);
-  assert.ok(monthlyEquity.every(([date])=>date.startsWith('2026-')));
+  assert.deepEqual(monthlyEquity[0],['2025-01-01',0]);
+  assert.deepEqual(monthlyEquity[12],['2025-12-31',2352.91]);
+  assert.deepEqual(monthlyEquity[13],['2026-01-31',2985.48]);
+  assert.deepEqual(monthlyEquity.at(-1),['2026-12-18',16294.99]);
+  assert.equal(monthlyEquity.length,25);
+  assert.equal(equityTradeCount,755);
+  assert.ok(monthlyEquity[5][1]<monthlyEquity[4][1]);
+  assert.ok(monthlyEquity[11][1]<monthlyEquity[10][1]);
 });
 
 test('all three combined report windows preserve accuracy, breakevens and drawdown',()=>{

@@ -95,7 +95,7 @@ export const policies = {
         'You are responsible for evaluating the information, deciding whether to trade, determining position size and complying with market, jurisdiction and prop firm requirements. Seek independent professional advice where appropriate.'
       ]],
       ['Historical and simulated performance', [
-        'The performance page presents the 2026 simulated XAUUSD monthly results from 1 January through 18 December. The summary and drawdown statistics use the same calendar-year period. The rolling 12-month detailed statistics also end on 18 December. The cumulative curve uses monthly reporting points. All completed months were profitable and December was ongoing at the reporting cutoff.',
+        'The performance page presents the 2026 simulated XAUUSD monthly results from 1 January through 18 December. The summary and drawdown statistics use the same calendar-year period. The rolling 12-month detailed statistics also end on 18 December. The cumulative curve starts on 1 January 2025 and connects monthly reporting points. All completed months in 2026 were profitable and December 2026 was ongoing at the reporting cutoff.',
         'Candlestick feed differences, spreads, commissions, slippage, liquidity, volatility and order execution can change actual outcomes. TradingView Bar Replay illustrates selected historical setups. Past results do not guarantee future results.',
         'Certificates shown on the website are examples of personal trading achievements. Each individual experience and trading outcome can vary.'
       ]],
