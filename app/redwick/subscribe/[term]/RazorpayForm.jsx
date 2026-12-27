@@ -24,8 +24,10 @@ export default function RazorpayForm({plan}) {
         signal:AbortSignal.timeout(25000),
       });
       if (!response.ok) {
+        const {code} = await response.json().catch(() => null) || {};
+        const ref = /^GP-[A-Z]+(-[0-9]{3})?$/.test(code) ? code : 'HTTP ' + response.status;
         setStatus(response.status === 429 ? 'Please wait five minutes before trying again.'
-          : 'Checkout is unavailable. Please try again later or contact support.');
+          : 'Checkout is unavailable. Contact support with reference ' + ref + '.');
         pending.current = false;
         setBusy(false);
         return;
