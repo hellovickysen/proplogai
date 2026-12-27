@@ -1,13 +1,29 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import s from '../../redwick.module.css';
 
 export default function RazorpayForm({buttonId, plan}) {
   const checkout = useRef(null);
   const [status, setStatus] = useState('loading');
+  const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
+
+  async function copyPlan() {
+    setCopyFailed(false);
+    setCopied(false);
+    const link = new URL(window.location.pathname, window.location.origin);
+    try {
+      await navigator.clipboard.writeText(link.href);
+      setCopied(true);
+    } catch {
+      setCopyFailed(true);
+    }
+  }
 
   useEffect(() => {
     const form = checkout.current;
+    setStatus('loading');
     const script = document.createElement('script');
     script.src = 'https://cdn.razorpay.com/static/widget/subscription-button.js';
     script.setAttribute('data-subscription_button_id', buttonId);
@@ -48,8 +64,8 @@ export default function RazorpayForm({buttonId, plan}) {
 
     form.addEventListener('click', onBuy, true);
     const timer = setTimeout(() => {
-      observer.disconnect();
-      setStatus('failed');
+      // A slow script may still finish; keep watching for its real button.
+      setStatus('slow');
     }, 18000);
     const observer = new MutationObserver(() => {
       if (form.querySelector('button, input[type="submit"]')) {
@@ -66,6 +82,7 @@ export default function RazorpayForm({buttonId, plan}) {
     };
     form.appendChild(script);
     return () => {
+      script.onerror = null;
       form.removeEventListener('click', onBuy, true);
       stopWatching();
       observer.disconnect();
@@ -75,14 +92,20 @@ export default function RazorpayForm({buttonId, plan}) {
   }, [buttonId]);
 
   return <>
-    <form ref={checkout} aria-label={plan + ' Razorpay checkout'}/>
+    <form ref={checkout} className={s.paymentSlot} aria-label={plan + ' Razorpay checkout'}/>
     {status === 'loading' && <p role="status">Loading Razorpay…</p>}
     {status === 'opening' && <p role="status">Opening Razorpay…</p>}
     {status === 'stalled' && <p role="alert">
-      If checkout didn’t appear, check whether your browser blocked the Razorpay form.
-      Only <button type="button" onClick={() => window.location.reload()}>reload checkout</button> if you haven’t authorised payment.
-      If you already approved a payment, contact support before trying again.
+      If checkout didn’t open, try again in a browser only if you haven’t authorised payment.
+      If you’ve already approved a payment, contact support before trying again.
     </p>}
-    {status === 'failed' && <p role="alert">Razorpay didn’t load. <button type="button" onClick={() => window.location.reload()}>Retry checkout</button></p>}
+    {(status === 'failed' || status === 'slow' || status === 'stalled') && <div className={s.checkoutHelp}>
+      {status === 'failed' && <p role="alert">Razorpay didn’t load.</p>}
+      {status === 'slow' && <p role="status">Razorpay is taking longer than usual. We’re still checking.</p>}
+      <p>On mobile, open the browser menu (⋮) and choose Open in Chrome, or copy this {plan} plan link into your browser.</p>
+      <button type="button" onClick={copyPlan}>{copied ? 'Plan link copied' : 'Copy plan link'}</button>
+      {copyFailed && <p role="status">Copy the address from your browser’s address bar.</p>}
+      {status !== 'stalled' && <button type="button" onClick={() => window.location.reload()}>Retry checkout</button>}
+    </div>}
   </>;
 }
