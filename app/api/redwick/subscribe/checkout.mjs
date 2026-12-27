@@ -38,7 +38,7 @@ async function razorpay(path, body) {
 }
 
 export async function checkout(request) {
-  if (process.env.VERCEL_ENV !== 'preview' || !trialCheckout() || request.headers.get('origin') !== new URL(request.url).origin
+  if (!['preview', 'production'].includes(process.env.VERCEL_ENV) || !trialCheckout() || request.headers.get('origin') !== new URL(request.url).origin
     || request.headers.get('content-type') !== 'application/json') return failure('GP-ORIGIN', 403);
 
   const {plan, username, token} = await request.json().catch(() => null) || {};
