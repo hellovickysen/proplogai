@@ -49,6 +49,7 @@ export default function RazorpayForm({plan}) {
       autoCapitalize="none" spellCheck={false} readOnly={Boolean(link)}/>
     {link ? <a className={s.access} href={link}>Continue to Razorpay</a>
       : <button className={s.access} disabled={busy}>Continue to Razorpay</button>}
+    <p>You’ll see PropLogAI at checkout</p>
     {status && <p role="status">{status}</p>}
   </form>;
 }
