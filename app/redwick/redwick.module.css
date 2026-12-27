@@ -368,3 +368,26 @@
 .duplicateNotice strong {color:#f0d4a7;font-weight:600}
 .successActions {display:flex;align-items:center;justify-content:center;gap:11px 18px;flex-wrap:wrap;margin-top:18px}
 @media(max-width:560px){.signupSuccess{margin-top:16px;padding:18px 14px}.successCheck{width:46px;height:46px;font-size:25px}.inboxNotice{padding:12px}.successActions{flex-direction:column;align-items:stretch}}
+
+.offer {min-width:0;max-width:490px;margin:32px auto 16px;background:linear-gradient(145deg,#241e16,#111318 60%);border:1px solid #997344;border-radius:18px;padding:18px clamp(15px,4vw,30px) 22px;text-align:center;color:#dcd7cb;font-size:14px}
+.offer legend {padding:0 12px;color:var(--accent);font-weight:600}
+.switcher {display:flex;gap:4px;background:#090a0c;border:1px solid #ffffff25;border-radius:12px;padding:4px;margin-bottom:18px}
+.switcher label {flex:1;position:relative;cursor:pointer;border-radius:8px;line-height:40px;font-weight:600}
+.switcher input {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.switcher label:has(:checked) {color:#211704;background:linear-gradient(105deg,#ffe0a2,#edb45e)}
+.switcher label:focus-within {outline:2px solid white}
+.offer:has([value=monthly]:checked) :is(.year,.personal),.offer:has([value=yearly]:checked) .month {display:none}
+.offer del {color:#c2bdba;font-size:16px}
+.offer b {display:inline-block;margin-left:6px;color:#55e5bf;background:#12332d;border-radius:6px;padding:4px 9px;font-size:12px}
+.offer strong {font-size:clamp(34px,5vw,46px);letter-spacing:-.04em;color:white}
+.offer .compare {color:var(--accent);font-size:14px;line-height:1.55;margin:8px auto 16px;max-width:355px}
+.offer ul {border-top:1px solid #ffffff25;text-align:left;padding-top:12px;list-style:none}
+.offer li {padding:5px 0}
+.offer li:before {content:'✓';color:#55e5bf;margin-right:10px}
+.offer li b {font-size:11px;color:var(--accent);background:#f6c57420}
+
+.offer .renew {font-size:13px;line-height:1.5;margin:12px 0;color:#dedbd6}
+.offer button {width:100%;cursor:pointer}
+.review {margin:auto;max-width:min(420px,90vw);padding:24px;border:1px solid #997344;background:#141416;color:white;border-radius:16px;text-align:center}
+.review::backdrop {background:#000b}
+.review p {margin:14px 0;font-size:14px;line-height:1.55}
