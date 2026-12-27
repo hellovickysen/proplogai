@@ -1,5 +1,5 @@
 import BuyPlan from './BuyPlan';
-import { trialLabel, trialPrice } from '@/lib/redwick/trial.mjs';
+import { trial, trialLabel, trialPrice } from '@/lib/redwick/trial.mjs';
 import { trialCheckout } from './subscriptions.mjs';
 import { disclaimer, lastTwelveMonths, calendar2026, monthlyResults, monthlyEquity, equityTradeCount, formatPips } from '@/lib/redwick/product.mjs';
 
