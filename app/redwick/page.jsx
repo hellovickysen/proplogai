@@ -1,6 +1,6 @@
 import BuyPlan from './BuyPlan';
-import { trial, trialLabel, trialPrice } from '@/lib/redwick/trial.mjs';
-import { paymentPage } from '@/lib/redwick/automation.mjs';
+import { trialLabel, trialPrice } from '@/lib/redwick/trial.mjs';
+import { trialCheckout } from './subscriptions.mjs';
 import { disclaimer, lastTwelveMonths, calendar2026, monthlyResults, monthlyEquity, equityTradeCount, formatPips } from '@/lib/redwick/product.mjs';
 
 import EquityCurve from './EquityCurve';
@@ -231,8 +231,8 @@ function AccessPricing() {
       <li>24/7 support</li>
       <li className={s.personal}>One-on-one guidance <b>Yearly only</b></li>
     </ul>
-    <div className={s.month}><BuyPlan term="month" price="₹2,999"/></div>
-    <div className={s.year}><BuyPlan term="year" price="₹29,990"/></div>
+    <div className={s.month}><BuyPlan plan="monthly"/></div>
+    <div className={s.year}><BuyPlan plan="yearly"/></div>
   </fieldset>;
 }
 
@@ -248,12 +248,7 @@ function TrialOffer({url}) {
 }
 
 export default function Redwick() {
-  const preview = process.env.VERCEL_ENV === 'preview';
-  const ready = process.env.REDWICK_SALES_OPEN === 'true'
-    && process.env.REDWICK_INDICATOR_READY === 'true'
-    && Number(process.env.REDWICK_EARLY_PRICE_INR) === trial.price;
-  const url = preview ? 'https://rzp.io/rzp/hDSKVhbT'
-    : ready && paymentPage(process.env.REDWICK_TRIAL_INR_URL);
+  const url = trialCheckout();
   const live = Boolean(url);
   return <main className={s.page}>
     {!live && <WaitlistTracking/>}

@@ -387,11 +387,12 @@
 .offer li b {font-size:11px;color:var(--accent);background:#f6c57420}
 
 .offer .renew {font-size:13px;line-height:1.5;margin:12px 0;color:#dedbd6}
-.offer button {width:100%;cursor:pointer}
 
-.offer .checkoutReview {border:0;padding:0;margin:0;text-align:center}
-.offer .checkoutReview summary {width:100%;list-style:none;cursor:pointer}
-.offer .checkoutReview summary::-webkit-details-marker {display:none}
-.offer .checkoutReview summary::after {display:none}
-.offer .checkoutReview p {font-size:13px;margin:12px auto}
-.offer .checkoutReview form {max-width:100%;margin:auto;color:white}
+
+
+.offer .access {width:100%;cursor:pointer}
+.checkoutReview {width:min(92%,480px);margin:0 auto;padding:8vh 0;text-align:center}
+.checkoutReview h1 {margin:25px 0 14px;font-size:30px;line-height:1.2;color:white}
+.checkoutReview p {font-size:15px;line-height:1.6;color:#dedbd6;margin:16px 0}
+.checkoutReview a,.checkoutReview button {color:var(--accent);cursor:pointer}
+.checkoutReview form {min-height:80px;margin:24px auto;width:100%}
