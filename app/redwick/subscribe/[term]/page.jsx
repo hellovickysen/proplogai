@@ -14,14 +14,14 @@ export function generateStaticParams() {
 export default function Subscribe({params}) {
   const plan = params.term;
   if (!trialCheckout() || !Object.hasOwn(subscriptions, plan)) notFound();
-  const {term, price, cycles, buttonId} = subscriptions[plan];
+  const {term, price, cycles} = subscriptions[plan];
   return <main className={s.page}>
     <section className={s.checkoutReview}>
       <a href="/redwick#pricing">← Back to plans</a>
       <h1>Gold Pulse · {plan} subscription</h1>
       <p>{price} per {term}, including applicable taxes. Renews automatically for up to {cycles} payments unless cancelled sooner.</p>
-      <p>Enter your exact TradingView username in Razorpay so we can activate access.</p>
-      <RazorpayForm buttonId={buttonId} plan={plan}/>
+      <p>Enter your exact TradingView username for access. You’ll review the subscription on Razorpay before authorising payment.</p>
+      <RazorpayForm plan={plan}/>
       <p>Need help? <a href="mailto:support@proplogai.com">support@proplogai.com</a></p>
     </section>
   </main>;

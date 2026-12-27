@@ -1,14 +1,9 @@
 import { paymentPage } from '../../lib/redwick/automation.mjs';
 import { trial } from '../../lib/redwick/trial.mjs';
 
-const buttonIds = {
-  month: 'pl_UH6TIH8fuqEbqh',
-  year: 'pl_UH6cIP3RA96bDA',
-};
-
 export const subscriptions = {
-  monthly: {term:'month', price:'₹2,999', cycles:60, buttonId:buttonIds.month},
-  yearly: {term:'year', price:'₹29,990', cycles:5, buttonId:buttonIds.year},
+  monthly: {term:'month', price:'₹2,999', cycles:60, amount:299900, planId:'plan_UH6DfKYsnpfSt2'},
+  yearly: {term:'year', price:'₹29,990', cycles:5, amount:2999000, planId:'plan_UH6GvzqdZQPnVe'},
 };
 
 export function trialCheckout() {
