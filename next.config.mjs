@@ -97,7 +97,7 @@ const nextConfig = {
             key: 'Content-Security-Policy',
             value: [
               "default-src 'self'",
-              `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''} https://cdn.jsdelivr.net https://checkout.razorpay.com https://www.googletagmanager.com`,
+              `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''} https://cdn.jsdelivr.net https://checkout.razorpay.com https://cdn.razorpay.com/static/widget/subscription-button.js https://www.googletagmanager.com`,
               "style-src 'self' 'unsafe-inline'",
               "font-src 'self'",
               `img-src 'self' data: blob: https://*.supabase.co https://*.supabase.in https://*.razorpay.com https://www.googletagmanager.com https://www.google-analytics.com${process.env.NODE_ENV === 'development' ? ' http://localhost:54321 http://127.0.0.1:54321' : ''}`,
