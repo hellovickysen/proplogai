@@ -31,7 +31,7 @@ export default function PolicyPage({ params }) {
           <Image src="/redwick/logo.png" alt="" width={48} height={48}/>
           <span>RED<b>WICK</b><small>by PropLogAI</small></span>
         </Link>
-        <Link href="/redwick#waitlist" className={s.back}>← Back to GoldPulse</Link>
+        <Link href="/redwick" className={s.back}>← Back to GoldPulse</Link>
       </div>
     </header>
     <div className={s.wrap}>
@@ -39,7 +39,7 @@ export default function PolicyPage({ params }) {
         <p className={s.eyebrow}>GoldPulse V1 · Policies</p>
         <h1>{policy.title}</h1>
         <p>{policy.intro}</p>
-        <div className={s.draft}>{params.policy === 'terms' || params.policy === 'refund-policy' ? 'Planned paid access · Final checkout terms will be provided before sales open.' : 'Waitlist notice · Updated 22 December 2026.'}</div>
+        <div className={s.draft}>RedWick Gold Pulse · Indicator access</div>
       </div>
       <div className={s.layout}>
         <nav className={s.nav} aria-label="GoldPulse policies">

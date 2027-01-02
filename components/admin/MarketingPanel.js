@@ -156,10 +156,10 @@ export default function MarketingPanel({data}) {
       </article>)}</div>}
     {tab==='Segments' && <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       <a href="/admin/redwick" className={card+' flex items-center justify-between gap-3 border-amber-300/40 hover:border-amber-300'}>
-        <span>RedWick waitlist <span aria-hidden="true">↗</span>
-          <span className="block text-xs text-white/65">Active · RedWick emails only</span>
+        <span>RedWick Gold Pulse <span aria-hidden="true">↗</span>
+          <span className="block text-xs text-white/65">Indicator access and customer emails</span>
         </span>
-        <strong className="text-amber-200">{data.redwickCount ?? 'Unavailable'}</strong>
+        <strong className="text-amber-200">Manage</strong>
       </a>
       {Object.entries(segments).map(([key,label])=>
       <button key={key} className={card+' flex items-center justify-between text-left hover:border-cyan-300'} onClick={()=>{

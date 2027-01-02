@@ -26,7 +26,7 @@ export default function AnalyticsPreferences() {
     {open && <aside className={s.notice} aria-label="Analytics preferences">
       <div>
         <strong>Your analytics choice</strong>
-        <p>Optional analytics help us measure visits and waitlist signups. You can join with essential storage only. <a href="/redwick/cookies">Cookie notice</a>.</p>
+        <p>Optional analytics help us measure visits. You can use this page with essential storage only. <a href="/redwick/cookies">Cookie notice</a>.</p>
         {error && <p role="alert">Your browser could not save the preference. Choose Essential only to continue.</p>}
       </div>
       <div className={s.actions}>
