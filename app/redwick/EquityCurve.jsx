@@ -51,7 +51,7 @@ export default function EquityCurve({points,tradeCount}) {
       </svg>
       <i style={{left:x(date)/10+'%',top:y(pips)/270*100+'%'}}/>
     </div>
-    <div className={s.axis}><span>Jan ’25</span><span>Jul ’25</span><span>Jan ’26</span><span>Jul ’26</span><span>Dec ’26*</span></div>
+    <div className={s.axis}><span>Jan ’25</span><span>Jul ’25</span><span>Jan ’26</span><span>Jul ’26</span><span>Dec ’26</span></div>
     <small>Cumulative net pips across both calendar years, including months with losses in 2025. The chart connects monthly totals. Individual trades and intraday fluctuations are not visible. Hover, tap or use arrow keys to explore.</small>
   </figure>;
 }

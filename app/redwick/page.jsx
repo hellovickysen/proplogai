@@ -33,7 +33,7 @@ const questions = [
   ['Do I need a paid TradingView subscription?', 'Gold Pulse supports both free and paid TradingView plans, including Premium. You need your own TradingView account. Chart and alert limits depend on your TradingView plan.'],
   ['Does Gold Pulse execute orders?', 'No. Gold Pulse marks setups on your chart. You decide whether to enter, set position size and place your own orders.'],
   ['How can I use Gold Pulse with end-of-day drawdown rules?', 'Compare the historical entry-date daily drawdown and estimated intraday figures with your own firm’s rules. Your firm may use different live equity or daily reset calculations. Before entering, calculate the potential stop loss at your position size and check your remaining daily and overall limits. Gold Pulse cannot see your actual account equity or firm limits.'],
-  ['How should I read the backtest?', 'The calendar-year results cover 1 January through 18 December 2026. The summary and drawdown statistics cover the same calendar-year period. The rolling 12-month detailed table also ends on 18 December 2026. The cumulative curve begins in January 2025 and connects monthly reporting points. Actual results can differ because of costs, price feeds and execution. Past results do not guarantee future results.'],
+  ['How should I read the backtest?', 'The calendar-year results cover 1 January through 31 December 2026. The summary and drawdown statistics cover the same calendar-year period. The rolling 12-month detailed table also ends on 31 December 2026. The cumulative curve begins in January 2025 and connects monthly reporting points. Actual results can differ because of costs, price feeds and execution. Past results do not guarantee future results.'],
   [`How does the ${trialLabel} work?`, `Pay ${trialPrice} once in Indian rupees. Your ${trial.days} days start when we activate the Gold Pulse Indicator on your TradingView account. Access expires automatically. There’s no recurring charge.`],
   ['How much does Gold Pulse cost after the trial?', 'You can subscribe directly for ₹2,999 a month or ₹29,990 a year. Monthly plans bill up to 60 times and yearly plans up to 5 times. Both renew automatically unless you cancel sooner. The ₹99 trial ends after 10 days without starting a subscription.'],
   ['How will I receive access after payment?', 'Enter your exact TradingView username at checkout. We verify your payment and grant access manually. We aim to activate your invite-only access within 48 hours on business days once both have been verified.'],
@@ -82,7 +82,7 @@ function TraderPitch({live, url}) {
       <span>2026 · Simulated backtest</span>
       <strong>{calendar2026.eod.toFixed(2)} <small>pips</small></strong>
       <b>Maximum end-of-day drawdown</b>
-      <span>Largest decline between daily results, grouped by trade entry date (IST). 1 Jan – 18 Dec 2026.</span>
+      <span>Largest decline between daily results, grouped by trade entry date (IST). 1 Jan – 31 Dec 2026.</span>
       <span>Estimated floating drawdown {calendar2026.intraday.toFixed(2)} pips · View full results ↓</span>
     </a>
     <ul>
@@ -103,9 +103,9 @@ function BacktestHighlight() {
     <strong><em>{r.losingMonths} losing months</em> in 2026</strong>
     <span className={s.monthStrip} aria-hidden="true">
       {r.months.map(({date,label,trades,net})=>
-        <span key={date} data-state={!trades?'idle':net<0?'loss':date==='2026-12-18'?'partial':'gain'}>{date==='2026-12-18'?'Dec*':label}</span>)}
+        <span key={date} data-state={!trades?'idle':net<0?'loss':'gain'}>{label}</span>)}
     </span>
-    <span className={s.monthNote}>11 of 11 completed months profitable. <span>*December is ongoing.</span></span>
+    <span className={s.monthNote}>12 of 12 completed months profitable.</span>
     <span className={s.summary}><span>{r.trades} trades in 2026</span><b>Explore the results ↓</b></span>
   </a>;
 }
@@ -156,7 +156,7 @@ function Performance() {
     <div className={s.label}>XAUUSD · Simulated backtest</div>
     <h2><em className={s.positivePips}>{calendar2026.net} net pips</em> in 2026</h2>
     <p>XAUUSD · {calendar2026.period} · {calendar2026.trades} trades</p>
-    <a className={perf.reportDownload} href="/redwick/RedWick-Gold-Pulse-v1-2026-Performance.pdf" download="RedWick-Gold-Pulse-v1-2026-Performance.pdf">
+    <a className={perf.reportDownload} href="/redwick/RedWick-Gold-Pulse-v1-2026-Performance.pdf?v=1.4" download="RedWick-Gold-Pulse-v1.4-2026-Performance by RedWick.pdf">
       <span><strong>2026 performance report</strong><small>PDF · 3 MB</small></span>
       <b>Download PDF ↓</b>
     </a>
@@ -195,15 +195,15 @@ function Performance() {
           <td data-positive={['netPips','grossProfit'].includes(key)} data-negative={['grossLoss','worstDay'].includes(key)}>{format?format(source[key]):source[key]}</td>
         </tr>)}</tbody>
       </table>
-      <p>The rolling 12-month detailed table ends on 18 December 2026. Average holding time covers calendar 2026. The monthly breakdown starts on 1 January 2026, and the cumulative equity curve starts on 1 January 2025. These reported drawdowns are historical estimates. Actual floating losses can differ.</p>
+      <p>The rolling 12-month detailed table ends on 31 December 2026. Average holding time covers calendar 2026. The monthly breakdown starts on 1 January 2026, and the cumulative equity curve starts on 1 January 2025. These reported drawdowns are historical estimates. Actual floating losses can differ.</p>
       <strong className={s.warning}>{disclaimer}</strong>
     </div>
     <EquityCurve points={monthlyEquity} tradeCount={equityTradeCount}/>
-    <p className={perf.source}>Source · Combined XAUUSD simulated backtest, January 2025 – December 2026. In these examples, 1 pip ≈ $1 at the illustrative position size. Actual dollar value per pip varies with trade size and broker specifications. The 2026 simulation used OANDA XAUUSD prices with zero commission and slippage. Spreads, fees, missed trades and fills can reduce real outcomes.</p>
+    <p className={perf.source}>Source · XAUUSD simulated backtest, 2025 historical results and 2026 v1.4 results. In these examples, 1 pip ≈ $1 at the illustrative position size. Actual dollar value per pip varies with trade size and broker specifications. The 2026 simulation used OANDA XAUUSD prices with zero commission and slippage. Spreads, fees, missed trades and fills can reduce real outcomes.</p>
     <aside className={s.riskNotice} aria-label="Trading risk disclosure">
       <strong>Trading risk &amp; historical performance</strong>
       <p>Gold Pulse is an educational charting tool. Gold trading involves the risk of significant losses. Historical backtests and Bar Replay are simulated. Individual trading outcomes and actual drawdowns can differ. {disclaimer} Always assess your own risk and prop firm rules.</p>
-      <p id="india-risk"><strong>For residents of India.</strong> Charting access does not establish permission to trade or fund an overseas contract. Verify the exact product, platform and payment route before committing money. See the <a href="https://www.rbi.org.in/Scripts/FAQDisplay.aspx?Id=146" target="_blank" rel="noopener noreferrer">RBI forex guidance</a> and page 9 of the performance report.</p>
+      <p id="india-risk"><strong>For residents of India.</strong> Charting access does not establish permission to trade or fund an overseas contract. Verify the exact product, platform and payment route before committing money. See the <a href="https://www.rbi.org.in/Scripts/FAQDisplay.aspx?Id=146" target="_blank" rel="noopener noreferrer">RBI forex guidance</a> and page 10 of the performance report.</p>
       <a href="/redwick/risk-disclaimer">Read the full risk disclosure ↗</a>
     </aside>
   </section>;
@@ -302,7 +302,7 @@ export default function Redwick() {
             <figcaption>Selected historical replay using TradingView · screenshot captured 18 Dec 2026 (IST).</figcaption>
           </figure>
           <div className={s.caption}>
-            <div><b>See Gold Pulse on a real TradingView chart</b><p>Follow the marked entry and target. The 2026 backtest includes all 209 losing trades and 16 breakeven trades.</p></div>
+            <div><b>See Gold Pulse on a real TradingView chart</b><p>Follow the marked entry and target. The 2026 backtest includes all 219 losing trades and 17 breakeven trades.</p></div>
             <a href="#performance">View backtest ↓</a>
           </div>
           <details className={s.extraReplays}>

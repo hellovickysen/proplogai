@@ -43,22 +43,22 @@ test('welcome confirms the signup; launch keeps the performance report and valid
   assert.match(welcome.html, /<strong>RedWick GoldPulse V1<\/strong>/);
   assert.match(welcome.text,/RedWick community updates: https:\/\/proplogai\.com\/redwick#community/);
   assert.match(welcome.html,/2026 performance report \(PDF\)/);
-  assert.doesNotMatch(welcome.html,/<img|cid:|13,942\.08|profit factor|0 losing months|discount|₹|RW-TEST|rzp.io/i);
+  assert.doesNotMatch(welcome.html,/<img|cid:|14,077\.47|profit factor|0 losing months|discount|₹|RW-TEST|rzp.io/i);
   assert.doesNotMatch(welcome.html,/href="https?:\/\/(?:www\.)?(?:youtube\.com|instagram\.com|t\.me|discord\.gg|discord\.com)\//i);
   assert.match(welcome.html,/Unsubscribe/);
   assert.match(launch.html,/redwick\/logo\.png/);
   for(const body of [launch.html,launch.text]) {
     assert.match(body,/XAUUSD/);
-    assert.match(body,/403 trades in 2026 · 178 wins · 209 losses · 16 breakeven/);
-    assert.match(body,/13,942\.08/);
+    assert.match(body,/426 trades in 2026 · 190 wins · 219 losses · 17 breakeven/);
+    assert.match(body,/14,077\.47/);
     assert.match(body,/0 losing months in 2026/);
-    assert.match(body,/11 of 11 completed months profitable\. December is ongoing\./);
-    assert.match(body,/Average holding time: 56 min 13 sec/);
-    assert.match(body,/Max estimated floating drawdown: 395\.82 pips/);
+    assert.match(body,/12 of 12 completed months profitable\./);
+    assert.match(body,/Average holding time: 55 min 03 sec/);
+    assert.match(body,/Max estimated floating drawdown: 421\.92 pips/);
   }
-  assert.match(launch.html,/2\.13/);
-  assert.match(launch.html,/53\.85%/);
-  assert.match(launch.html,/44\.17%/);
+  assert.match(launch.html,/2\.08/);
+  assert.match(launch.html,/54\.13%/);
+  assert.match(launch.html,/44\.60%/);
   assert.match(launch.html,/Max EOD drawdown: 345\.92 pips/);
   assert.match(launch.html,/₹17,999/);
   assert.match(launch.text,/RW-TEST/);
