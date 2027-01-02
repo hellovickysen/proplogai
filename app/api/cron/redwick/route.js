@@ -1,5 +1,6 @@
 import {waitlistDB} from '@/lib/redwick/db';
 import {accessProbe} from '@/lib/redwick/access-probe.mjs';
+import {runAdminAlerts} from '@/lib/redwick/admin-worker.mjs';
 import {runOrders} from '@/lib/redwick/service.mjs';
 
 export const dynamic='force-dynamic';
@@ -18,7 +19,11 @@ export async function POST(request){
         request.headers.get('x-test-inbox'),process.env);
       return Response.json(result);
     }
-    return Response.json({service:await runOrders(db,process.env)});
+    // A failure in one outbox must not prevent the other one being drained.
+    const [service,admin]=await Promise.allSettled([runOrders(db,process.env),runAdminAlerts(db,process.env)]);
+    const summary=result=>result.status==='fulfilled'?result.value:{error:'Queue unavailable'};
+    return Response.json({service:summary(service),admin:summary(admin)},
+      {status:service.status==='rejected'||admin.status==='rejected'?503:200});
   }catch{
     return Response.json({error:'Check RedWick configuration and database'},{status:503});
   }
