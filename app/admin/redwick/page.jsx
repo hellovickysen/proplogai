@@ -1,5 +1,5 @@
 import {adminDB} from './access';
-import {updateOrder,addOrder} from './orders/actions';
+import {updateOrder,addOrder,inspectTrial} from './orders/actions';
 import {accessEnabled,mailEnabled} from '@/lib/redwick/service.mjs';
 import OrderConsole from './orders/OrderConsole';
 
@@ -24,7 +24,7 @@ export default async function RedwickAdmin({searchParams}){
   return <>
     {alert&&<a href="/admin/redwick" className="text-amber-200">← All Gold Pulse orders</a>}
     <OrderConsole key={alert||page} initial={data} initialTime={Date.now()} onSave={updateOrder}
-      onAdd={addOrder} mailReady={mailEnabled(process.env)}/>
+      onInspect={inspectTrial} onAdd={addOrder} mailReady={mailEnabled(process.env)}/>
     <nav className="flex justify-between">{page>1&&<a href={'?page='+(page-1)}>Previous</a>}
     Page {page} of {Math.max(1,Math.ceil(count/100))} · {count} orders
     {count>100*page&&<a href={'?page='+(page+1)}>Next</a>}</nav></>;

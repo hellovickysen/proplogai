@@ -100,7 +100,23 @@ function TradingViewPanel({o,start,time,validTime,now,simulate,busy}){
   </div>;
 }
 
-function OrderActions({o,now,save,busy,preview}){
+function PaymentCheck({id,inspect}){
+  const [busy,setBusy]=useState(false);
+  const [message,setMessage]=useState('');
+  async function check(){
+    setBusy(true);setMessage('');
+    try{setMessage(await inspect(id));}
+    catch{setMessage('Unable to check Razorpay. Please try again.');}
+    finally{setBusy(false);}
+  }
+  return <div className={c.log}>
+    <button type="button" disabled={busy} onClick={check}>{busy?'Checking…':'Check Razorpay record'}</button>
+    <a href={'https://dashboard.razorpay.com/app/payments/'+encodeURIComponent(id)} target="_blank" rel="noopener noreferrer">Open payment ↗</a>
+    {message&&<p role="status">{message} No changes made.</p>}
+  </div>;
+}
+
+function OrderActions({o,now,save,busy,preview,onInspect}){
 
   const [name,setName]=useState('');
   const [email,setEmail]=useState(o.email||'');
@@ -116,11 +132,14 @@ function OrderActions({o,now,save,busy,preview}){
   const field=<input placeholder="Exact TradingView username" aria-label="TradingView username" value={name} onChange={e=>setName(e.target.value.trim())}/>;
   return <div className={c.actions}>
     <TradingViewPanel {...{o,start,time,validTime,now,busy}} simulate={preview?save:null}/>
+    {onInspect&&o.plan==='trial'&&<PaymentCheck id={o.id} inspect={onInspect}/>}
     {o.reason&&<p>{o.reason}</p>}
     {o.stage==='review'&&o.reviewable&&<>
       <label>Verified purchase email<input type="email" value={email} disabled={!!o.email} onChange={e=>setEmail(e.target.value.trim())}/></label>
+      {o.plan==='trial'&&!o.username&&<label>TradingView username from Razorpay (if supplied){field}</label>}
+      <p>Verification queues a receipt. If the username is missing, the receipt will ask the buyer for it.</p>
       {check('I matched the payment ID, checkout page, buyer and amount in Razorpay and ruled out refunds or prior fulfilment.')}
-      {button('Verify purchase','verifyPayment',!checked||!validAddress(email),{email})}
+      {button('Verify purchase','verifyPayment',!checked||!validAddress(email)||!!(name&&!validName(name)),{email,verifiedUsername:name})}
     </>}
     {o.stage==='username'&&<><p>Waiting for the buyer’s TradingView username.</p>{field}{button('Save username','correct',!validName(name),{username:name})}</>}
     {pending&&o.username&&<>
@@ -183,7 +202,7 @@ function MailLibrary({sample,kind,setKind,preview}){
   </div>;
 }
 
-export default function OrderConsole({initial,initialTime,onSave,onAdd,mailReady=false,preview=false,simulateAccess}){
+export default function OrderConsole({initial,initialTime,onSave,onAdd,onInspect,mailReady=false,preview=false,simulateAccess}){
   const [rows,setRows]=useState(initial);
   const [now,tick]=useState(initialTime);
   const [selected,select]=useState(initial[0]?.doc.id);
@@ -240,7 +259,7 @@ export default function OrderConsole({initial,initialTime,onSave,onAdd,mailReady
       const next=preview?{doc:transition(o,input,tab===2?'Buyer':'RedWick admin',now),version:row.version+1}:
         await onSave(o.id,{...input,version:row.version});
       setRows(old=>old.map(r=>r.doc.id===o.id?next:r));
-      filter(0);search('');select(o.id);tell(preview?'Saved in this preview only.':['activate','guide','expire'].includes(input.action)&&next.doc.mail.some(m=>m.state==='queued')?
+      filter(0);search('');select(o.id);tell(preview?'Saved in this preview only.':['activate','guide','expire','verifyPayment'].includes(input.action)&&next.doc.mail.some(m=>m.state==='queued')?
         mailReady?'Email queued. Refresh for delivery status.':'Queued while email delivery is paused.':'Order updated.');
     }catch{tell('Could not save. Check the details and reload the order.');}finally{lock(false);}
   }
@@ -278,9 +297,9 @@ export default function OrderConsole({initial,initialTime,onSave,onAdd,mailReady
             o.ends?['Trial end',when(o.ends)]:['Assigned to','RedWick admin']].map(([key,value])=><div key={key}><small>{key}</small><b>{value}</b></div>)}</div>
           {o.started&&<p>Setup · {o.setup} &nbsp; / &nbsp; Owner · RedWick admin</p>}
           <div role="status">{note}</div>
-          <OrderActions key={o.id+':'+row.version+':'+revision} {...{o,now,save,busy,preview}}/>
+          <OrderActions key={o.id+':'+row.version+':'+revision} {...{o,now,save,busy,preview,onInspect}}/>
           <h3>Message history</h3>
-          {!o.mail.length&&<p>No email queued.</p>}
+          {!o.mail.length&&<p>{o.stage==='review'?'Customer email paused until payment verification.':'No email queued.'}</p>}
           {o.mail.map(m=><div className={c.log} key={m.seq}>
             <button onClick={()=>{setKind(m.kind);show(1);}}>{labels[m.kind]} ↗</button>
             <small>{['held','converted'].includes(o.stage)&&m.state==='queued'?'Paused':preview&&m.state==='accepted'?'Simulated':m.state} · {when(m.submitted||m.retryAt||m.due)} {m.reason}</small>
