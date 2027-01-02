@@ -14,14 +14,15 @@ import { policyLinks } from './legal-content.mjs';
 import AnalyticsPreferences from './AnalyticsPreferences';
 import s from './redwick.module.css';
 
-const title = 'RedWick Gold Pulse Indicator | XAUUSD on TradingView';
-const description = `RedWick Gold Pulse Indicator is built for XAUUSD prop firm traders. Explore the 2026 simulated backtest with ${calendar2026.net} net pips, monthly results and drawdown metrics.`;
-const socialImage = '/redwick/tradingview-replay.png';
+const title = 'RedWick Gold Pulse | XAUUSD Indicator for TradingView';
+const description = `See entry, stop-loss and target levels for XAUUSD on TradingView. Review the 2026 simulated backtest: ${calendar2026.trades} trades, ${calendar2026.net} net pips and a ${calendar2026.profitFactor} profit factor.`;
+const socialAlt = `RedWick Gold Pulse for XAUUSD on TradingView. 12 of 12 profitable months in the 2026 simulated backtest. Equity curve from January to December: ${calendar2026.net} net pips, ${calendar2026.trades} trades, ${calendar2026.profitFactor} profit factor. ${disclaimer} Choose a plan.`;
 export const metadata = {
   title, description, alternates: { canonical: '/redwick' },
   openGraph: { title, description, url: '/redwick', type: 'website', siteName: 'RedWick by PropLogAI',
-    images: [{url:socialImage,width:2416,height:1142,alt:'RedWick Gold Pulse Indicator on a one-minute XAUUSD TradingView replay.'}] },
-  twitter: { card: 'summary_large_image', title, description, images:[socialImage] },
+    images: [{url:'/redwick/social-preview.png?v=1.4-12months',width:1200,height:630,type:'image/png',alt:socialAlt}] },
+  twitter: { card: 'summary_large_image', title, description,
+    images: [{url:'/redwick/gold-pulse-2026-x-v14.png?v=12months',alt:socialAlt}] },
 };
 
 const questions = [
