@@ -3,6 +3,7 @@ import {useState,useEffect} from 'react';
 import {task,plans,dateIST,DAY,HOUR,money,transition,validName,validAddress,relevant,manualOrder,canSendGuide} from '../../../../lib/redwick/access.mjs';
 import {subjects,serviceMail} from '../../../../lib/redwick/service-mail.mjs';
 import {SetupCard} from '../../../redwick/access/Portal';
+import {accessPeriod,profileUrl,scriptUrl} from '../../../../lib/redwick/tradingview.mjs';
 import c from './console.module.css';
 
 const labels={active:'Access granted + guide',guide:'Resend setup guide',ending:'3 days left',ended:'Trial expired',subscription:'Subscription confirmed',paid:'Trial payment received',missing:'Username needed',remind:'Username reminder',delay:'Activation delayed',check:'Setup check',help:'Support request'};
@@ -51,6 +52,54 @@ function disabledHTML(message,preview){
   return message.html.replace(/ href="[^"]+"/g,' aria-disabled="true"').replace('https://proplogai.com/redwick/logo.png',preview?window.reviewLogo:'/redwick/logo.png');
 }
 
+function CopyValue({label,value}){
+  const [feedback,report]=useState('');
+  useEffect(()=>{if(!feedback)return;const timer=setTimeout(()=>report(''),2500);return ()=>clearTimeout(timer);},[feedback]);
+  return <button type="button" className={c.copy} onClick={async()=>{
+    try{await navigator.clipboard.writeText(value);report('Copied');}
+    catch{report('Select and copy');}
+  }} title={value}>
+    <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+      <rect x="6" y="6" width="11" height="12" rx="2"/><path d="M13 4V3a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v8a1 1 0 0 0 1 1h1"/>
+    </svg><span aria-live="polite">{feedback||label}</span>
+  </button>;
+}
+
+function TradingViewPanel({o,start,time,validTime,now,simulate,busy}){
+  if(!profileUrl(o.username)||!['verify','ready','active','expired'].includes(o.stage))return null;
+  const ready=o.stage==='ready';
+  const period=accessPeriod(o,o.started||(ready?time?validTime?start:null:fromTime(inputTime(now)):null));
+  const estimate=period?.source==='estimate';
+  const label=estimate?'Estimated end':period?.source==='billing'?'Paid through':ready&&!time?'If granted now':'Access ends';
+  const elapsed=period?.end<=now;
+  const hint=estimate?'Confirm the paid period in Razorpay before setting an expiry.':
+    elapsed?'Check for a renewal or replacement before removing access.':
+    o.stage==='verify'?'Match the profile to the buyer before granting access.':
+    ready?'Choose Manage access on the script page. Set the expiry and confirm the grant below.':
+    'Check the saved date against TradingView before making changes.';
+  return <div className={c.tv}>
+    <div className={c.flex}><strong>TradingView</strong><small className={c.mode}>Manual · API off</small></div>
+    <div className={c.resource}><div><small>Account</small>
+      <a href={profileUrl(o.username)} target="_blank" rel="noopener noreferrer">{o.username} ↗</a></div>
+      <CopyValue value={o.username} label="Copy username"/></div>
+    {period&&<div className={c.resource}><div><small>{label}</small>
+      <b>{dateIST(period.end)}</b></div>
+      {!estimate&&<CopyValue key={period.end} value={dateIST(period.end)} label="Copy expiry"/>}</div>}
+    <a className={c.open} href={scriptUrl} target="_blank" rel="noopener noreferrer">Open Gold Pulse ↗</a>
+    <p>{hint}</p>
+    {simulate&&period&&!estimate&&!elapsed&&<div className={c.trials}>
+      {ready&&<button type="button" className={c.sim} disabled={busy}
+        onClick={()=>simulate({action:'simulate',intent:'grant'})}>Simulate API grant →</button>}
+      {o.stage==='active'&&<>
+        {o.plan!=='trial'&&<button type="button" className={c.sim} disabled={busy}
+          onClick={()=>simulate({action:'simulate',intent:'renew'})}>Simulate renewal →</button>}
+        <button type="button" className={c.sim} disabled={busy}
+          onClick={()=>simulate({action:'simulate',intent:'revoke'})}>Simulate refund & removal →</button>
+      </>}
+    </div>}
+  </div>;
+}
+
 function OrderActions({o,now,save,busy,preview}){
 
   const [name,setName]=useState('');
@@ -66,6 +115,7 @@ function OrderActions({o,now,save,busy,preview}){
   const button=(text,action,disabled=false,extra={})=><button className={c.primary} disabled={busy||disabled} onClick={()=>save({action,confirmed:checked,...extra})}>{text}</button>;
   const field=<input placeholder="Exact TradingView username" aria-label="TradingView username" value={name} onChange={e=>setName(e.target.value.trim())}/>;
   return <div className={c.actions}>
+    <TradingViewPanel {...{o,start,time,validTime,now,busy}} simulate={preview?save:null}/>
     {o.reason&&<p>{o.reason}</p>}
     {o.stage==='review'&&o.reviewable&&<>
       <label>Verified purchase email<input type="email" value={email} disabled={!!o.email} onChange={e=>setEmail(e.target.value.trim())}/></label>
@@ -75,13 +125,14 @@ function OrderActions({o,now,save,busy,preview}){
     {o.stage==='username'&&<><p>Waiting for the buyer’s TradingView username.</p>{field}{button('Save username','correct',!validName(name),{username:name})}</>}
     {pending&&o.username&&<>
       {o.stage==='ready'?<>
-        <p>Grant invite-only access in TradingView first. Type the username below to confirm the account.</p>
+        <p>Confirm the username you granted access to.</p>
         {field}
         <label>Actual grant time · IST {busy?null:<button type="button" onClick={()=>setTime(inputTime(now))}>Use current time</button>}<input type="datetime-local" value={time} min={inputTime(earliest)} max={inputTime(now)} onChange={e=>setTime(e.target.value)}/></label>
         {check('I granted Gold Pulse access and verified the access period.')}
+        {o.periodEnd&&o.periodEnd<=now?<p>The recorded billing period ended. Check for a renewal before activating.</p>:null}
         {time&&!validTime&&<p>Check the grant time. It must be within the purchase period and the trial must still be active.</p>}
         {validTime&&<GuidePreview preview={preview} kind="active" order={{...o,started:start,ends:o.plan==='trial'?start+10*DAY:null}}/>}
-        {button('Send access granted + setup guide','activate',!checked||name!==o.username||!validTime,{username:name,at:start})}
+        {button('Send access granted + setup guide','activate',!checked||name!==o.username||!validTime||!!(o.periodEnd&&o.periodEnd<=now),{username:name,at:start})}
         <small>Records activation and queues the email to {o.email}.</small>
       </>:<>
         {check('I verified this username on TradingView against the buyer’s details.')}
@@ -132,7 +183,7 @@ function MailLibrary({sample,kind,setKind,preview}){
   </div>;
 }
 
-export default function OrderConsole({initial,initialTime,onSave,onAdd,mailReady=false,preview=false}){
+export default function OrderConsole({initial,initialTime,onSave,onAdd,mailReady=false,preview=false,simulateAccess}){
   const [rows,setRows]=useState(initial);
   const [now,tick]=useState(initialTime);
   const [selected,select]=useState(initial[0]?.doc.id);
@@ -144,9 +195,11 @@ export default function OrderConsole({initial,initialTime,onSave,onAdd,mailReady
   const row=visible.find(r=>r.doc.id===selected)||visible[0];
   const o=row?.doc;
   const pick=id=>{select(id);tell('');};
-  const reset=()=>{setRows(initial);tick(initialTime);filter(0);search('');pick(initial[0].doc.id);show(0);setKind('active');};
+  const [revision,refresh]=useState(0);
+  const reset=()=>{refresh(n=>n+1);setRows(initial);tick(initialTime);filter(0);search('');pick(initial[0].doc.id);show(0);setKind('active');};
   function advance(days){
     if(!preview)return;
+    tell('');
     const future=now+days*DAY;
     setRows(old=>old.map(row=>{
       const doc=structuredClone(row.doc);
@@ -176,6 +229,14 @@ export default function OrderConsole({initial,initialTime,onSave,onAdd,mailReady
     if(busy||!row)return;
     lock(true);tell('');
     try{
+      if(preview&&simulateAccess&&input.action==='simulate'){
+        const result=await simulateAccess(o,input.intent,now);
+        if(!result.doc){tell(result.reason||'Simulation unavailable.');return;}
+        setRows(old=>old.map(r=>r.doc.id===o.id?{doc:result.doc,version:r.version+1}:r));
+        filter(0);search('');select(o.id);
+        tell(result.message);
+        return;
+      }
       const next=preview?{doc:transition(o,input,tab===2?'Buyer':'RedWick admin',now),version:row.version+1}:
         await onSave(o.id,{...input,version:row.version});
       setRows(old=>old.map(r=>r.doc.id===o.id?next:r));
@@ -217,7 +278,7 @@ export default function OrderConsole({initial,initialTime,onSave,onAdd,mailReady
             o.ends?['Trial end',when(o.ends)]:['Assigned to','RedWick admin']].map(([key,value])=><div key={key}><small>{key}</small><b>{value}</b></div>)}</div>
           {o.started&&<p>Setup · {o.setup} &nbsp; / &nbsp; Owner · RedWick admin</p>}
           <div role="status">{note}</div>
-          <OrderActions key={o.id+row.version} {...{o,now,save,busy,preview}}/>
+          <OrderActions key={o.id+':'+row.version+':'+revision} {...{o,now,save,busy,preview}}/>
           <h3>Message history</h3>
           {!o.mail.length&&<p>No email queued.</p>}
           {o.mail.map(m=><div className={c.log} key={m.seq}>
