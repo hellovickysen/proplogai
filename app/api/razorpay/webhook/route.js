@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { acceptGoldPulse } from '@/lib/redwick/payments.mjs';
 import { createClient } from '@supabase/supabase-js';
 import { verifyWebhookSignature } from '@/lib/razorpay';
 import { billingEmail } from '@/lib/email-jobs.mjs';
@@ -71,6 +72,11 @@ export async function POST(request) {
     const idempotencyKey = eventId ? `${eventType}:${eventId}:${event.created_at || ''}` : null;
 
     const supabase = getAdminClient();
+    try {
+      if (await acceptGoldPulse(supabase,event)) return NextResponse.json({received:true});
+    } catch {
+      return NextResponse.json({error:'Payment record unavailable'},{status:503});
+    }
 
     // Independent deduplication by refund ID also handles two partial refunds on one payment.
     let reviewFailed=false;

@@ -7,13 +7,10 @@ import EquityCurve from './EquityCurve';
 import perf from './performance.module.css';
 import MonthlyResults from './MonthlyResults';
 import Image from 'next/image';
-import Countdown from './Countdown';
 import Chart from './Chart';
 import CertificateGallery from './CertificateGallery';
-import Waitlist from './Waitlist';
 import historyData from './history.json';
 import { policyLinks } from './legal-content.mjs';
-import WaitlistTracking from './WaitlistTracking';
 import AnalyticsPreferences from './AnalyticsPreferences';
 import s from './redwick.module.css';
 
@@ -38,9 +35,8 @@ const questions = [
   ['How much does Gold Pulse cost after the trial?', 'You can subscribe directly for ₹2,999 a month or ₹29,990 a year. Monthly plans bill up to 60 times and yearly plans up to 5 times. Both renew automatically unless you cancel sooner. The ₹99 trial ends after 10 days without starting a subscription.'],
   ['How will I receive access after payment?', 'Enter your exact TradingView username at checkout. We verify your payment and grant access manually. We aim to activate your invite-only access within 48 hours on business days once both have been verified.'],
   ['How long will my access last?', 'Your 10-day trial starts at activation and expires automatically. A subscription renews monthly or yearly for up to five years unless you cancel sooner.'],
-  ['Can I request a refund?', <>Yes. Request a refund within seven calendar days after activation. Refunded access is revoked. Other applicable consumer remedies remain available. Read the <a href="/redwick/refund-policy">Gold Pulse refund policy</a> for details.</>],
+  ['Can I request a refund?', <>For monthly and yearly access, request a refund within seven calendar days after activation. For a ₹99 trial refund request, email support@proplogai.com for review. Refunded access is revoked. Other applicable consumer remedies remain available. Read the <a href="/redwick/refund-policy">Gold Pulse refund policy</a> for details.</>],
   ['Where can I get support?', <>Email <a href="mailto:support@proplogai.com">support@proplogai.com</a> for access, payment or account questions. Never share your TradingView password or card details.</>],
-  ['What happens when I join the waitlist?', 'Joining is free. We’ll email you when the paid trial opens. You decide whether to buy access. You can unsubscribe at any time.', 'waitlist'],
 ];
 
 function Brand() {
@@ -50,9 +46,9 @@ function Brand() {
   </span>;
 }
 
-function Access({live, location}) {
-  return <a className={s.access} href={live ? '#pricing' : '#waitlist'} data-waitlist-cta={live ? undefined : location}>
-    {live ? 'Choose a plan' : 'Join the waitlist'}
+function Access({live}) {
+  return <a className={s.access} href={live ? '#pricing' : 'mailto:support@proplogai.com'}>
+    {live ? 'Choose a plan' : 'Contact support'}
   </a>;
 }
 
@@ -251,13 +247,11 @@ export default function Redwick() {
   const url = trialCheckout();
   const live = Boolean(url);
   return <main className={s.page}>
-    {!live && <WaitlistTracking/>}
     <header><div className={s.wrap}>
       <div className={s.identity}><Brand/><span>by PropLogAI</span></div>
       <nav><a href="#indicator">Indicator</a><a href="#performance">Backtest</a><a href="#traders">Who it’s for</a><a href="#faq">FAQ</a></nav>
       <Access live={live} url={url} location="header"/>
     </div></header>
-    {!live && <Countdown/>}
     <div className={s.wrap}>
       <section className={s.hero} id="indicator">
         <div className={s.ambient} aria-hidden="true">
@@ -279,7 +273,7 @@ export default function Redwick() {
         <a className={s.guideLink} href="#traders">Who is Gold Pulse for? <span aria-hidden="true">↓</span></a>
         <BacktestHighlight/>
         <small className={s.caution}>Simulated backtest with zero commission and slippage. {disclaimer} <a href="#india-risk">India risk guidance</a>.</small>
-        {live ? <Access live={live} url={url}/> : <Waitlist/>}
+        <Access live={live}/>
       </section>
       <div className={s.showcase} id="replays">
         <div className={s.chartColumn}>
@@ -317,7 +311,7 @@ export default function Redwick() {
       {live && <TrialOffer url={url}/>}
       <section className={s.split} id="faq">
         <div className={s.faqIntro}><div className={s.label}>Before you join</div><h2>Frequently asked questions</h2><a href="mailto:support@proplogai.com">support@proplogai.com ↗</a><div className={s.faqAction}><Access live={live} url={url} location="faq"/></div></div>
-        <div>{questions.filter(([, ,scope])=>!live || scope!=='waitlist').map(([question,answer])=>
+        <div>{questions.map(([question,answer])=>
           <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div>
       </section>
       <section id="community" className={s.community}>
@@ -336,7 +330,7 @@ export default function Redwick() {
           </a>)}
         </div>
       </section>
-      <div className={s.final}><h2>{live?'Choose your Gold Pulse plan.':'Join the 10-day trial waitlist.'}</h2>
+      <div className={s.final}><h2>{live?'Choose your Gold Pulse plan.':'Questions about Gold Pulse access?'}</h2>
         <Access live={live} url={url} location="footer"/>
       </div>
       <footer><div><Brand/><span className={s.creator}>by PropLogAI</span></div><div className={s.policyLinks}>{policyLinks.map(({href,label})=><a key={href} href={href}>{label}</a>)}<a href="mailto:support@proplogai.com">Contact</a><AnalyticsPreferences/></div>

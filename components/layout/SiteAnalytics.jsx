@@ -7,10 +7,11 @@ import { analyticsChange, isRedwickPath, startRedwickAnalytics } from '@/lib/red
 export default function SiteAnalytics({gtmId}) {
   const pathname = usePathname();
   const redwick = isRedwickPath(pathname);
+  const privateAccess = pathname==='/redwick/access'||pathname==='/admin/redwick'||pathname==='/admin/redwick/orders';
   const previous = useRef(null);
 
   useEffect(() => {
-    if (!pathname) return;
+    if (!pathname || privateAccess) return;
     if (previous.current !== null && previous.current !== redwick) {
       // Keep the standalone RedWick analytics choice separate from the journal's GTM.
       window.location.reload();
@@ -30,9 +31,9 @@ export default function SiteAnalytics({gtmId}) {
     script.async = true;
     script.src = 'https://www.googletagmanager.com/gtm.js?id='+encodeURIComponent(gtmId);
     document.head.appendChild(script);
-  },[pathname,redwick,gtmId]);
+  },[pathname,redwick,gtmId,privateAccess]);
 
-  if (!pathname || redwick || !gtmId) return null;
+  if (!pathname || privateAccess || redwick || !gtmId) return null;
   return <noscript><iframe src={'https://www.googletagmanager.com/ns.html?id='+gtmId}
     height="0" width="0" style={{display:'none',visibility:'hidden'}}/></noscript>;
 }

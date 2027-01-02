@@ -1,0 +1,17 @@
+.back{min-height:100vh;background:#101217;padding:7vh 16px}
+.card{font:15px/1.55 Arial,sans-serif;margin:0 auto;max-width:475px;background:#fff;color:#232631;border-radius:18px;overflow:hidden;text-align:left;overflow-wrap:anywhere}
+.logo{background:#1c1e24;border-bottom:3px solid #eabe6a;display:flex;align-items:center;gap:10px;padding:18px 24px;font-size:20px;color:white;font-weight:bold}
+.logo span{font-size:12px;color:#b2b6c3;font-weight:400}
+.body{padding:clamp(18px,4vw,30px)}
+.body strong{font-size:11px;color:#885d17;letter-spacing:1.5px}
+.card .body h1{font-size:27px;line-height:1.15;margin:10px 0 20px;letter-spacing:-.8px;font-weight:700}
+.body p,.body li{margin:12px 0}
+.body ol{list-style:decimal;padding-left:20px}
+.line{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;background:#f6f4ee;padding:10px 14px;border-radius:8px;font-size:14px}
+.body label{display:block;font-size:13px;font-weight:bold;margin-top:16px}
+.body input,.body select,.body button{font:inherit;font-size:15px;display:block;border:1px solid #cdcfd5;background:white;color:#18191e;border-radius:8px;padding:12px;margin:6px 0 12px;width:100%;box-sizing:border-box}
+.card .body button{cursor:pointer;text-align:center;font-weight:bold;background:#f0c572;border:none}
+.body button:disabled{opacity:.6;cursor:default}
+.body summary{cursor:pointer;font-weight:600;color:#80530d}
+.card .body small,.card .body a{display:block;font-size:12px;color:#5d6270;margin-top:20px}
+.body a{margin-top:5px;text-decoration:underline}
