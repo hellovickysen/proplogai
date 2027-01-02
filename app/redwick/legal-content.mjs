@@ -98,7 +98,7 @@ export const policies = {
         'You are responsible for evaluating the information, deciding whether to trade, determining position size and complying with market, jurisdiction and prop firm requirements. Seek independent professional advice where appropriate.'
       ]],
       ['Historical and simulated performance', [
-        'The performance page presents the 2026 simulated XAUUSD monthly results from 1 January through 18 December. The summary and drawdown statistics use the same calendar-year period. The rolling 12-month detailed statistics also end on 18 December. The cumulative curve starts on 1 January 2025 and connects monthly reporting points. All completed months in 2026 were profitable and December 2026 was ongoing at the reporting cutoff.',
+        'The performance page presents the 2026 simulated XAUUSD monthly results from 1 January through 31 December. The summary and drawdown statistics use the same calendar-year period. The rolling 12-month detailed statistics also end on 31 December. The cumulative curve starts on 1 January 2025 and connects monthly reporting points. All 12 months in 2026 were profitable.',
         'The 2026 simulation used OANDA XAUUSD prices with zero commission and slippage. Spreads, fees, missed trades, price-feed differences, liquidity, volatility and order execution can change actual outcomes. TradingView Bar Replay illustrates selected historical setups. Past results do not guarantee future results.',
         'Certificates show the creator’s personal trading milestones. The creator has used Gold Pulse as part of their trading process. These individual outcomes do not establish typical results or a causal effect of the indicator.'
       ]],
@@ -108,7 +108,7 @@ export const policies = {
       ]],
       ['For residents of India', [
         'Forex transactions by Indian residents are subject to FEMA and RBI requirements. If undertaking permitted forex transactions electronically, verify that the platform and counterparties are authorised for the purpose. The Liberalised Remittance Scheme does not permit remittances for overseas margin or margin calls. Check the exact gold contract, provider, prop firm arrangement and payment route with your authorised dealer bank or a qualified Indian professional before opening or funding an account.',
-        'See the official RBI Foreign Exchange (Forex) Transactions FAQ linked on the landing page and the India risk notice on page 9 of the performance report. Chart access does not establish permission to trade.'
+        'See the official RBI Foreign Exchange (Forex) Transactions FAQ linked on the landing page and the India risk notice on page 10 of the performance report. Chart access does not establish permission to trade.'
       ]],
       ['Market and platform risk', [
         'Leveraged trading can lead to rapid losses. Price gaps, volatility and technical issues may cause orders to execute at different prices from chart levels. Consider whether your chosen market, broker or prop firm is lawful and appropriate in your jurisdiction.',
