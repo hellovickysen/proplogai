@@ -240,3 +240,27 @@ test('Retired signup and campaign paths cannot trigger mail',async()=>{
   assert.match(page,/OrderConsole/);
   assert.doesNotMatch(page,/waitlist/i);
 });
+
+test('Release samples use only the configured test address, never a live link or real order',async()=>{
+  const {accessProbe}=await import('../lib/redwick/access-probe.mjs');
+  const {createHash}=await import('node:crypto');
+  const to='demo@example.test',hash=createHash('sha256').update(to).digest('hex');
+  const settings={...env,EMAIL_TEST_RECIPIENT:to,RESEND_API_KEY:'fake',RESEND_FROM:'a@example.test',EMAIL_LEDGER_ENABLED:'true'};
+  let prior=null;
+  const db={from:table=>{assert.equal(table,'email_attempts');return {select:()=>({eq:()=>({maybeSingle:async()=>({data:prior})})})};}};
+  const samples=[];
+  const run=(mode,kind,match=hash)=>accessProbe(db,mode,kind,match,settings,async m=>{samples.push(m);return {ok:true};},
+    async()=>Response.json({last_event:'delivered',to:[to]}));
+  assert.equal((await run('status','active')).test,'ready');
+  assert.equal((await run('sample','active','other')).test,'wrong_inbox');
+  assert.equal((await run('sample','launch')).test,'invalid');
+  for(const kind of ['active','ending','ended','subscription'])assert.equal((await run('sample',kind)).test,'accepted');
+  prior={provider_id:'demo'};
+  assert.equal((await run('sample','active')).event,'delivered');
+  assert.equal(samples.length,4);
+  for(const m of samples){
+    assert.equal(m.to,to);assert.match(m.subject,/^\[TEST\]/);
+    assert.match(m.html,/TEST ONLY/);assert.doesNotMatch(m.html,/ href=/);
+    assert.doesNotMatch(m.text,/access#sample/);
+  }
+});
